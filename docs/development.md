@@ -27,6 +27,23 @@ quieras):
 mvn clean package -P instalador -Djpackage.options=src/packaging/windows/portable.txt
 ```
 
+### Release automática
+
+`.github/workflows/release.yml` hace en GitHub lo mismo que haría el usuario a mano. Al subir una
+etiqueta `vX.Y.Z`, en un Windows de GitHub:
+
+1. Instala Java 26 y WiX 3 (si la imagen no lo trae, con Chocolatey).
+2. Comprueba que la etiqueta coincide con la `<version>` del `pom.xml`.
+3. Pasa los tests y crea el instalador con `mvn clean package -P instalador`.
+4. Lo copia como `VN-Launcher-X.Y.Z.exe` y escribe `VN-Launcher-X.Y.Z.exe.sha256` con el formato de
+   `sha256sum` (`<hash en minúsculas>  <nombre>`). La función «Descargar e instalar» del roadmap usará
+   ese archivo para comprobar la descarga.
+5. Crea una release **en borrador** con los dos archivos y, como notas, la sección `## [X.Y.Z]` del
+   `CHANGELOG.md`.
+
+Lanzada a mano desde la pestaña Actions no crea la release: deja el instalador como artefacto.
+El instalador sigue sin firmar.
+
 Notas:
 - Antes de crear un instalador nuevo, sube la `<version>` del `pom.xml` (solo números, p. ej.
   `1.0.1`): Windows solo sustituye una instalación por otra de versión mayor. La misma versión sale
@@ -302,8 +319,8 @@ abierto» y esta se cierra. Si la app se cierra de golpe, el sistema suelta el b
 
 ## Estado y planes
 
-La 1.0.0 está publicada. Lo pendiente (GitHub Action, «Descargar e instalar», tamaño de las portadas,
-traducción al inglés, Discord Rich Presence, sincronizar con la lista de VNDB, Linux y Steam Deck)
+La 1.0.0 está publicada y la 1.0.1 está preparada. Lo pendiente («Descargar e instalar», tamaño de las
+portadas, traducción al inglés, Discord Rich Presence, sincronizar con la lista de VNDB, Linux y Steam Deck)
 está detallado en [`roadmap.md`](roadmap.md); la forma de trabajar y las decisiones que no se deben
 romper, en [`handoff.md`](handoff.md).
 

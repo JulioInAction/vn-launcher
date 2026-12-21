@@ -103,10 +103,19 @@ fondo blanco o esquinas negras, porque no hay compositor. En Windows se ven bien
 1. Subir `<version>` en el `pom.xml` (solo números: `1.0.1`, `1.1.0`). Windows solo sustituye una
    instalación por otra de versión mayor.
 2. En `CHANGELOG.md`, pasar `## [Sin publicar]` a `## [x.y.z] - fecha` y añadir el enlace del final.
-3. Fusionar en `main`, crear la etiqueta `vx.y.z` y la release. Mientras no exista la GitHub Action
-   (`roadmap.md`, punto 1), el usuario genera el instalador en Windows con
-   `mvn clean package -P instalador` (sale `target/instalador/VN Launcher-x.y.z.exe`) y lo sube
-   renombrado a `VN-Launcher-x.y.z.exe`.
+3. Fusionar en `main` y crear la etiqueta `vx.y.z`. La GitHub Action
+   (`.github/workflows/release.yml`) pasa los tests, construye el instalador y deja una release **en
+   borrador** con `VN-Launcher-x.y.z.exe`, `VN-Launcher-x.y.z.exe.sha256` y, de notas, la sección
+   `## [x.y.z]` del `CHANGELOG.md`. El usuario la revisa en GitHub y la publica: hasta entonces la
+   app no avisa a nadie (`/releases/latest` no devuelve borradores). Si la versión de la etiqueta no
+   coincide con la del `pom.xml`, o el `CHANGELOG.md` no tiene esa sección, la Action falla con un mensaje.
+   - Para probar sin publicar nada: en GitHub, Actions → Release → «Run workflow». No crea release;
+     deja el instalador como artefacto de la ejecución.
+   - Estado de una ejecución desde aquí: `gh api repos/JulioInAction/vn-launcher/actions/runs`.
+   - Si algo sale mal antes de publicar: borrar el borrador y la etiqueta, corregir y etiquetar de nuevo.
+   - Sin la Action (plan B): `mvn clean package -P instalador` en Windows deja
+     `target/instalador/VN Launcher-x.y.z.exe`; se sube renombrado a `VN-Launcher-x.y.z.exe`, con su
+     `.sha256` en el formato de `sha256sum`.
 4. Probar el instalador encima de la versión anterior: debe sustituirla y conservar los datos.
 
 ## 3. Mapa del código
@@ -235,3 +244,4 @@ hay una restauración o importación pendiente.
 | 1.0 · fases 10-12 | Vista previa de la ficha (008), buscador de la biblioteca, botón del ojo, orden recordado, aviso de actualizaciones |
 | 1.0 · fase 13 | Versión 1.0.0, licencia MIT, `CHANGELOG.md`, pantalla de licencia en el instalador; publicada el 22/11/2026 |
 | Después | Renombrado de archivos y carpetas a minúsculas, sin tildes y en inglés (`docs/design`, `installer.txt`...) |
+| 1.0.1 (preparada) | Roadmap puntos 0 y 1: iconos vectoriales y GitHub Action de la release. Falta probar la Action y etiquetar `v1.0.1` |
