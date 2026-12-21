@@ -79,6 +79,7 @@ public class SidebarController {
     @FXML private VBox statusBox;
     @FXML private VBox shelvesBox;
     @FXML private Button addShelfButton;
+    @FXML private Button newShelfButton;
     @FXML private Label vndbCountLabel;
     @FXML private ProgressBar vndbCountBar;
 
@@ -120,6 +121,8 @@ public class SidebarController {
             statusButtons.put(status, button);
             statusBox.getChildren().add(button);
         }
+        addShelfButton.setGraphic(Icons.plus());
+        newShelfButton.setGraphic(Icons.plus());
         addShelfButton.setTooltip(new Tooltip(NEW_SHELF));
         addShelfButton.setOnAction(event -> createShelf());
         Tooltip.install(vndbCountLabel, new Tooltip("Datos guardados en " + ctx.paths().root()));

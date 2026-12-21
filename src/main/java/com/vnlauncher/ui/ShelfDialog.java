@@ -123,8 +123,8 @@ final class ShelfDialog {
         if (editing != null && existing.size() > 1) {
             Label where = new Label();
             where.getStyleClass().add("text2");
-            Button up = new Button("↑  Subir");
-            Button down = new Button("↓  Bajar");
+            Button up = new Button("Subir", Icons.arrowUp());
+            Button down = new Button("Bajar", Icons.arrowDown());
             up.getStyleClass().add("small-button");
             down.getStyleClass().add("small-button");
             Runnable refresh = () -> {

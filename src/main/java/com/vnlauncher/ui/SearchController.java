@@ -337,7 +337,7 @@ public class SearchController {
         // Solo se marca lo que ya está en la biblioteca; para añadir, el botón del panel de la derecha
         Node action = null;
         if (inLibrary.contains(vn.id())) {
-            Label done = new Label("✓  En tu biblioteca");
+            Label done = new Label("En tu biblioteca", Icons.check());
             done.getStyleClass().add("in-library");
             done.setMinWidth(Region.USE_PREF_SIZE);
             action = done;
@@ -681,7 +681,7 @@ public class SearchController {
         }
         VisualNovel vn = selected.vn();
         if (inLibrary.contains(vn.id())) {
-            Label done = new Label("✓  En tu biblioteca");
+            Label done = new Label("En tu biblioteca", Icons.check());
             done.getStyleClass().add("in-library");
             Region spacer = new Region();
             HBox.setHgrow(spacer, Priority.ALWAYS);

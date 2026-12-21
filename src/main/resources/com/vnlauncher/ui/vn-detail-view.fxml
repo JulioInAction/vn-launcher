@@ -28,7 +28,7 @@
             fitToWidth="true" styleClass="plain-scroll">
 
     <VBox fx:id="pageContent" spacing="28" styleClass="page-content">
-        <Button fx:id="backButton" text="‹  Biblioteca" onAction="#onBack" styleClass="link-button"/>
+        <Button fx:id="backButton" text="Biblioteca" onAction="#onBack" styleClass="link-button"/>
 
         <!-- Avisos de "Actualizar desde VNDB" (sin conexión...). Solo ocupa sitio si hay alguno. -->
         <VBox fx:id="noticeBox" maxWidth="760"/>
@@ -66,7 +66,7 @@
                 <!-- 3. Acciones: «Jugar», «Opciones del juego» (engranaje) y «Más opciones» (⋯). A la
                         derecha, lo que pasa al actualizar desde VNDB: no mueve nada al aparecer -->
                 <HBox fx:id="actionsRow" spacing="10" alignment="CENTER_LEFT">
-                    <Button fx:id="playButton" text="▶  Jugar" onAction="#onPlay"
+                    <Button fx:id="playButton" text="Jugar" onAction="#onPlay"
                             styleClass="primary-button, big-button" minWidth="-Infinity"/>
                     <!-- Solo en la vista previa (vn-preview-*.png): «Añadir a la biblioteca» -->
                     <Button fx:id="addButton" text="Añadir a la biblioteca" onAction="#onAdd"

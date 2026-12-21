@@ -25,7 +25,7 @@ final class ErrorDialog {
 
     private static final String TITLE = "Algo ha fallado";
     private static final String DETAILS = "Detalles técnicos";
-    private static final String COPIED = "✓  Copiado";
+    private static final String COPIED = "Copiado";
     private static final String COPY = "Copiar detalles";
     private static final String NO_LOG = "(no disponible)";
     /** Chevron hacia la derecha (plegado); girado 90° = hacia abajo (desplegado). */
@@ -82,12 +82,16 @@ final class ErrorDialog {
         openLogs.setDisable(logFile == null);
         Button copy = dialog.button("copy", COPY, ModalDialog.ButtonKind.SECONDARY);
         PauseTransition resetCopy = new PauseTransition(Duration.seconds(2));
-        resetCopy.setOnFinished(event -> copy.setText(COPY));
+        resetCopy.setOnFinished(event -> {
+            copy.setText(COPY);
+            copy.setGraphic(null);
+        });
         copy.setOnAction(event -> {
             ClipboardContent content = new ClipboardContent();
             content.putString(details);
             Clipboard.getSystemClipboard().setContent(content);
             copy.setText(COPIED);
+            copy.setGraphic(Icons.check());
             resetCopy.playFromStart();
         });
         dialog.button("close", "Cerrar", ModalDialog.ButtonKind.PRIMARY);

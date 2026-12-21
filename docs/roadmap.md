@@ -29,81 +29,43 @@ cuantos menos haya cuando se monte la traducción, menos trabajo.
 
 ---
 
-## 0. Restos de la 1.0 (pequeño)
+## ~~0. Restos de la 1.0 (pequeño)~~ — hecho
 
-**Preguntar primero al usuario** si ya probó en Windows, con el `.exe` instalado:
-- restaurar una copia y importar un perfil (la app se reinicia sola);
-- abrir la app dos veces (debe salir «VN Launcher ya está abierto»);
-- exportar e importar el perfil;
-- el aviso de actualizaciones y el punto de la barra lateral en el **tema claro**.
+El usuario probó en Windows, con el `.exe` instalado, restaurar y exportar/importar el perfil, la
+instancia única y el aviso de actualizaciones en el tema claro: todo bien.
 
-Si algo falla, arreglarlo antes de seguir (reproducir en Linux si se puede).
-
-Arreglos pequeños:
-- El «+» de «MIS ESTANTERÍAS» y el de «+ Nueva estantería» en la barra lateral son texto. Pasarlos a
-  `Icons.plus()` (regla: iconos con `SVGPath`, nunca caracteres). Archivos: `ui/SidebarController.java`,
-  `src/main/resources/com/vnlauncher/ui/sidebar.fxml`, `styles.css`. Comprobar en Xvfb que quedan
-  centrados y del color del texto.
-- Revisar otros iconos de texto que queden («▶  Jugar», «✕» de `ModalDialog.titleWithClose`, «✓  En tu
-  biblioteca», chips «Estado: …  ✕»). Preguntar al usuario si quiere pasarlos todos a `Icons` o solo
-  el «+»; no cambiarlos sin preguntar.
+Decisión del usuario: pasar **todos** los iconos de texto a vectores (no solo el «+»). Hecho:
+«+», «✕», «✓», «‹», «▶» y las flechas de «Subir» y «Bajar» son ahora `Icons` y siguen el color de su
+botón con `-vn-icon` (regla en `handoff.md`, sección 4, y en `design.md`). Comprobado en Xvfb en los
+dos temas. Se dejó como texto la pista «← → para pasar» del visor de capturas, porque son flechas
+dentro de una frase, no un icono.
 
 ---
 
-## 1. GitHub Action que construye el instalador
+## ~~1. GitHub Action que construye el instalador~~ — hecho (falta la prueba real)
 
-**Objetivo:** al subir una etiqueta `vX.Y.Z`, GitHub construye el instalador de Windows, calcula su
-SHA-256 y deja una release en borrador con los dos archivos. El usuario solo revisa y publica.
-Hace falta para el punto 2 (el SHA-256 lo usa «Descargar e instalar»).
+Escrita en `.github/workflows/release.yml` y descrita en `development.md` («Release automática») y
+`handoff.md` («Publicar una versión»). Decisiones del usuario:
+- La release sale **en borrador**, para revisarla y publicarla él.
+- Solo el `.exe` y su `.sha256`; sin versión portable.
+- Estrena la **1.0.1** (con los iconos del punto 0): `pom.xml` y `CHANGELOG.md` ya están en 1.0.1.
 
-**Qué hay ya:**
-- Perfil `instalador` del `pom.xml`: `mvn clean package -P instalador` → `target/instalador/VN Launcher-X.Y.Z.exe`
-  (con espacio en el nombre). Opciones de `jpackage` en `src/packaging/windows/installer.txt`.
-- Necesita JDK 26 (`maven.compiler.release` = 26) y WiX Toolset 3 en Windows.
-- La release 1.0.0 se subió a mano con el nombre `VN-Launcher-1.0.0.exe` (con guion). Mantener ese nombre.
-- `UpdateService` lee `/releases/latest`, que **no** devuelve borradores ni prereleases: un borrador
-  no avisa a nadie hasta que el usuario lo publica.
+Lo que hace: comprobar que la etiqueta coincide con el `pom.xml`, pasar los tests, `mvn clean package
+-P instalador`, renombrar a `VN-Launcher-X.Y.Z.exe`, escribir el `.sha256` (formato de `sha256sum`) y
+crear el borrador con las notas sacadas del `CHANGELOG.md`. Con «Run workflow» a mano no crea release:
+sube el instalador como artefacto.
 
-**Propuesta:** `.github/workflows/release.yml`:
-1. Disparadores: `push` de etiquetas `v*` y `workflow_dispatch` (para probar sin publicar: en ese
-   caso sube el instalador como artefacto del workflow y no crea release).
-2. `runs-on: windows-latest` (o fijar `windows-2022` si en la imagen nueva no está WiX 3).
-   `permissions: contents: write`.
-3. `actions/checkout`, `actions/setup-java` (Temurin 26, caché de Maven).
-4. WiX: comprobar si la imagen lo trae (`candle.exe`/`light.exe` en el PATH). Si no, instalarlo
-   (`choco install wixtoolset` o la versión que admita el `jpackage` de JDK 26; comprobar en la
-   documentación de `jpackage` qué versiones de WiX acepta).
-5. Comprobar que la versión de la etiqueta coincide con la del `pom.xml`
-   (`mvn -q help:evaluate -Dexpression=project.version -DforceStdout`); si no, fallar con un mensaje claro.
-6. `mvn -B test` y después `mvn -B clean package -P instalador -DskipTests`.
-7. Renombrar a `VN-Launcher-X.Y.Z.exe` y escribir `VN-Launcher-X.Y.Z.exe.sha256` con el formato de
-   `sha256sum` (`<hash en minúsculas>  VN-Launcher-X.Y.Z.exe`), con `Get-FileHash -Algorithm SHA256`.
-8. Notas de la release: la sección `## [X.Y.Z]` de `CHANGELOG.md` (extraerla con un script pequeño).
-9. `gh release create vX.Y.Z --draft --title "VN Launcher X.Y.Z" --notes-file notas.md <exe> <sha256>`
-   con `GITHUB_TOKEN`.
+**Qué no se ha podido probar desde Linux** (queda para la primera ejecución real):
+- Que la imagen `windows-latest` traiga WiX 3 (si no, el paso lo instala con Chocolatey) y que
+  `setup-java` ofrezca Temurin 26.
+- Que los 270 tests pasen en Windows (nunca han corrido allí). Si alguno falla, se arregla el test o el
+  código; no se salta.
+- El instalador resultante. Lo prueba el usuario encima de la 1.0.0.
 
-**Cuidado:**
-- Los tests nunca han corrido en Windows. Si alguno falla allí (rutas, separadores, procesos), se
-  arregla el test o el código; **nunca** se salta ni se desactiva un test para que pase.
-- Subir archivos a `.github/workflows/` puede necesitar un permiso especial del token (`workflow`).
-  Si el push se rechaza por eso, decírselo al usuario (puede crear el archivo desde la web de GitHub
-  o dar ese permiso); no buscar otra vía.
-- Sin firma de código, SmartScreen seguirá avisando. Firmar cuesta dinero: no hacerlo sin que el
-  usuario lo pida.
-
-**Documentación a tocar:** `handoff.md` («Publicar una versión»), `development.md` («Instalador para
-Windows»), `README.md` si cambia algo de la instalación, `CHANGELOG.md`.
-
-**Comprobación:** lanzar el workflow a mano (`workflow_dispatch`) en la rama y mirar que el
-artefacto se descarga e instala. Después, con el usuario, publicar la 1.0.1 con la etiqueta
-`v1.0.1` (subir antes la versión del `pom.xml` y el `CHANGELOG.md`). Para ver el estado de una
-ejecución: `gh api repos/JulioInAction/vn-launcher/actions/runs` (en este entorno, `gh` solo funciona
-con `gh api`).
-
-**Preguntas para el usuario:**
-- ¿Borrador para revisarlo (propuesta) o publicar directamente?
-- ¿Subir también la versión portable (`.zip` con la carpeta)?
-- ¿Qué versión estrena la Action: 1.0.1 con los arreglos del punto 0, o esperar a la 1.1.0?
+**Para cerrar:** fusionar en `main` (la Action solo aparece en la pestaña Actions desde la rama por
+defecto), lanzarla a mano para ver que va, y después crear la etiqueta `v1.0.1` y publicar el borrador.
+Sin firma de código, SmartScreen seguirá avisando; firmar cuesta dinero y no se hace sin que el
+usuario lo pida.
 
 ---
 

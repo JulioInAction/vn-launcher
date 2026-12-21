@@ -5,6 +5,14 @@ Todos los cambios importantes de VN Launcher. El formato sigue
 
 ## [Sin publicar]
 
+## [1.0.1] - 2026-12-21
+
+### Cambios
+- Los iconos «+», «✕», «✓», «‹», «▶» y las flechas de «Subir» y «Bajar» ya no son letras, sino dibujos
+  vectoriales: quedan centrados y se ven nítidos a cualquier tamaño y en los dos temas.
+- El instalador de Windows ya no se hace a mano: GitHub lo construye al crear una etiqueta de versión y
+  publica junto a él su huella SHA-256, para poder comprobar que la descarga está intacta.
+
 ## [1.0.0] - 2026-11-22
 
 Primera versión estable.
@@ -41,4 +49,5 @@ La 0.1.0 ya incluía la búsqueda en VNDB, la biblioteca, los personajes, las ru
 Emulator opcional), el tiempo de juego, los temas claro y oscuro y el instalador para Windows. La
 instalación de la 1.0.0 sustituye a la de la 0.1.0 y conserva tus datos.
 
+[1.0.1]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.0.1
 [1.0.0]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.0.0

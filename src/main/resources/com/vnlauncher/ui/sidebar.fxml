@@ -80,10 +80,10 @@
                     <VBox.margin><Insets bottom="4"/></VBox.margin>
                     <Label text="MIS ESTANTERÍAS" styleClass="caps"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button fx:id="addShelfButton" text="+" styleClass="sidebar-add"/>
+                    <Button fx:id="addShelfButton" styleClass="sidebar-add"/>
                 </HBox>
                 <VBox fx:id="shelvesBox" spacing="0"/>
-                <Button text="+   Nueva estantería" onAction="#createShelf" styleClass="new-shelf"
+                <Button fx:id="newShelfButton" text="Nueva estantería" onAction="#createShelf" styleClass="new-shelf"
                         maxWidth="Infinity"/>
             </VBox>
         </ScrollPane>

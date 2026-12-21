@@ -34,7 +34,7 @@
                 <!-- El ojo: muestra u oculta las imágenes sensibles mientras dure la sesión (no cambia el ajuste) -->
                 <ToggleButton fx:id="revealToggle" styleClass="eye-button"/>
                 <Region minWidth="12"/>
-                <Button fx:id="addButton" text="+  Añadir VN" onAction="#onAddVn"/>
+                <Button fx:id="addButton" text="Añadir VN" onAction="#onAddVn"/>
             </HBox>
             <ProgressBar fx:id="coversBar" progress="0" maxWidth="Infinity" styleClass="thin-bar"/>
         </VBox>

@@ -64,11 +64,9 @@ terminado y, si hace falta, de lanzarla con Locale Emulator para que el texto ja
 
 ### Windows
 
-```
-# 1. Descarga el instalador (VN-Launcher-x.y.z.exe) de la última release y ábrelo.
-# 2. El instalador no está firmado, así que SmartScreen avisará la primera vez:
-#    «Más información» → «Ejecutar de todas formas».
-```
+1. Descarga `VN-Launcher-x.y.z.exe` desde la [última release](https://github.com/JulioInAction/vn-launcher/releases/latest) y ábrelo.
+2. El instalador no está firmado, así que Windows SmartScreen te avisará la primera vez: pulsa
+   «Más información» y luego «Ejecutar de todas formas».
 
 Se instala solo para tu usuario, sin pedir permisos de administrador, y lleva su propio Java dentro,
 así que no hace falta tener nada más instalado. Para actualizar basta con instalar la versión nueva
@@ -86,15 +84,15 @@ Algunas novelas japonesas solo funcionan bien con el sistema en japonés. Si es 
 
 - JDK 26
 - Maven 3.9 o posterior
-- Para el instalador de Windows, además, WiX Toolset 3:
+- Para crear el instalador de Windows, además, WiX Toolset 3:
 
-```
+```bash
 winget install --id WiXToolset.WiXToolset
 ```
 
 ### Compilar
 
-```
+```bash
 # Ejecutar los tests
 mvn test
 
