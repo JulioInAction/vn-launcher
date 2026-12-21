@@ -3,6 +3,8 @@
 Todos los cambios importantes de VN Launcher. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones, [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
 ## [1.0.0] - 2026-11-22
 
 Primera versión estable.
