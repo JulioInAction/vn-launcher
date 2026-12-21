@@ -29,7 +29,7 @@ import java.util.function.Consumer;
 final class ShelfChips {
 
     static final String ADD_TOOLTIP = "Añadir a estantería";
-    static final String NEW_SHELF = "+   Nueva estantería…";
+    static final String NEW_SHELF = "Nueva estantería…";
     /** «Sacar de Favoritas» */
     static final String REMOVE_TOOLTIP = "Sacar de «%s»";
 
@@ -75,7 +75,7 @@ final class ShelfChips {
 
     private HBox chip(Shelf shelf) {
         Label name = new Label(shelf.name());
-        Button remove = new Button("✕");
+        Button remove = new Button(null, Icons.close());
         remove.getStyleClass().add("chip-remove");
         remove.setTooltip(new Tooltip(String.format(REMOVE_TOOLTIP, shelf.name())));
         remove.setOnAction(event -> onRemove.accept(shelf));
@@ -92,7 +92,7 @@ final class ShelfChips {
 
     /**
      * Las filas de la lista: cada estantería con una casilla (marcada si la VN ya está) y, al final,
-     * «+ Nueva estantería…». Las usa también el menú de clic derecho de las portadas.
+     * «Nueva estantería…» (con su «+»). Las usa también el menú de clic derecho de las portadas.
      */
     static List<MenuItem> menuItems(List<Shelf> mine, List<Shelf> all, Consumer<Shelf> onAdd,
                                     Consumer<Shelf> onRemove, Runnable onNewShelf) {
@@ -116,7 +116,7 @@ final class ShelfChips {
         if (!all.isEmpty()) {
             items.add(new SeparatorMenuItem());
         }
-        MenuItem create = new MenuItem(NEW_SHELF);
+        MenuItem create = new MenuItem(NEW_SHELF, Icons.plus());
         create.getStyleClass().add("accent-item");
         create.setOnAction(event -> onNewShelf.run());
         items.add(create);

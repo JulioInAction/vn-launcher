@@ -109,6 +109,7 @@ De arriba abajo:
 - **Difuminar imágenes:** «No difuminar», «Solo explícitas» y «Sugerentes y explícitas» corresponden a la valoración `image.sexual` de VNDB (1 = sugerente, 2 = explícita; es una media, así que se compara con un umbral).
 - **Diálogos:** ventana modal (`Stage` con `initModality(Modality.WINDOW_MODAL)` o un `Dialog`) con esquinas de 16 px, sombra y `-vn-backdrop` detrás. Los botones van abajo a la derecha, con la acción principal en rosa a la derecha del todo. «Eliminar ruta» va abajo a la izquierda en `-vn-danger`.
 - **Diálogo de ruta:** la heroína se elige con tarjetas de radio (avatar + nombre) entre los personajes «primary», más «Sin heroína» para rutas comunes o True End.
+- **Iconos:** todos son vectores (`SVGPath`) de la clase `Icons`, nunca caracteres de texto: «+», «✕», «✓», «‹», «▶», las flechas de «Subir» y «Bajar», el engranaje, el ojo... Los de trazo (`icon-glyph`) y el triángulo de «Jugar» (`icon-glyph-fill`) toman su color de `-vn-icon`, que por defecto es `-vn-text`. Cada botón o etiqueta lo cambia a la vez que su `-fx-text-fill` (rosa en los botones principales, apagado en los enlaces...), y el icono que lleva dentro lo recoge. Un icono nuevo que deba seguir el color del texto usa `icon-glyph`, no un color propio.
 - **Estados vacíos:** siempre explican qué ha pasado y qué hacer, con un botón para hacerlo.
 - **Errores:** los de red son avisos dentro de la pantalla (naranja si es un problema, azul si solo hay que esperar); los que bloquean una acción, como lanzar el juego, son diálogos con icono en `-vn-danger`.
 

@@ -121,10 +121,10 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
     private static final String REFRESHING = "Actualizando…";
     /** «Esperando al límite de VNDB (1:42)…» */
     private static final String WAITING = "Esperando al límite de VNDB (%d:%02d)…";
-    private static final String REFRESHED = "✓  Actualizado";
+    private static final String REFRESHED = "Actualizado";
 
     // --- Ejecutable perdido (fase 7)
-    private static final String PLAY = "▶  Jugar";
+    private static final String PLAY = "Jugar";
     private static final String CHOOSE_EXE = "Elegir ejecutable";
     private static final String EXE_MISSING_TITLE = "No se encuentra el ejecutable";
     private static final String FIND_EXE = "Buscar el .exe";
@@ -259,6 +259,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
         addButton.setGraphic(Icons.plus());
         addButton.setGraphicTextGap(10);
         backButton.setText(back.label());
+        backButton.setGraphic(Icons.chevronLeft());
         refreshSpinner.setVisible(false);
         refreshDoneHide.setOnFinished(event -> clearRefreshStatus());
 
@@ -750,16 +751,18 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
         node.setManaged(visible);
     }
 
-    /** "▶ Jugar", "Lanzando..." o "Jugando..." según el estado. */
     /**
-     * «▶ Jugar», «Lanzando...» o «Jugando...». Sin ejecutable elegido, el botón principal es
+     * «Jugar» (con su triángulo), «Lanzando...» o «Jugando...». Sin ejecutable elegido, el botón principal es
      * «Elegir ejecutable»; con uno que ya no está, «Jugar» se queda desactivado (el aviso de
      * encima explica por qué y deja buscarlo).
      */
     private void renderPlayButton() {
         boolean running = ctx.launchService().isRunning(vnId);
         boolean noExe = entry != null && !entry.hasExecutable();
+        boolean plain = running || launching || noExe;
         playButton.setText(running ? "Jugando..." : launching ? "Lanzando..." : noExe ? CHOOSE_EXE : PLAY);
+        playButton.setGraphic(plain ? null : Icons.play());
+        playButton.setGraphicTextGap(10);
         playButton.setDisable(entry == null || running || launching || files.exeMissing());
     }
 
@@ -941,6 +944,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
     private void showRefreshProgress() {
         refreshDoneHide.stop();
         refreshStatus.getStyleClass().remove("done");
+        refreshStatus.setGraphic(null);
         refreshSpinner.setVisible(true);
         stopCountdown();
         Runnable tick = () -> {
@@ -959,11 +963,12 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
         }
     }
 
-    /** «✓ Actualizado» en azul, que se va solo a los 3 segundos. */
+    /** «Actualizado» con su ✓, en azul, que se va solo a los 3 segundos. */
     private void showRefreshDone() {
         stopCountdown();
         refreshSpinner.setVisible(false);
         refreshStatus.setText(REFRESHED);
+        refreshStatus.setGraphic(Icons.check());
         refreshStatus.getStyleClass().add("done");
         refreshDoneHide.playFromStart();
     }
@@ -972,6 +977,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
         stopCountdown();
         refreshSpinner.setVisible(false);
         refreshStatus.setText("");
+        refreshStatus.setGraphic(null);
         refreshStatus.getStyleClass().remove("done");
     }
 
@@ -1151,7 +1157,8 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
         if (characters.isEmpty()) {
             // Estado vacío (empty-characters-dark.png): las rutas se pueden crear igualmente. En la vista
             // previa no hay rutas: solo se dice que no hay personajes.
-            Button addRoute = new Button("+  Añadir ruta");
+            Button addRoute = new Button("Añadir ruta", Icons.plus());
+            addRoute.setGraphicTextGap(10);
             addRoute.setOnAction(event -> routesPane.openCreateDialog());
             VBox empty = routeActions
                     ? EmptyState.create(null, NO_CHARACTERS_PREVIEW, addRoute,

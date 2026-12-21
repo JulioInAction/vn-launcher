@@ -1,0 +1,155 @@
+# Construye el instalador de Windows y prepara la release.
+#
+# · Al subir una etiqueta vX.Y.Z: pasa los tests, crea el instalador, calcula su SHA-256 y deja una
+#   release EN BORRADOR con el .exe y su .sha256. Nadie recibe el aviso de actualización hasta que
+#   tú la publiques en GitHub.
+# · A mano (Actions → Release → Run workflow): hace lo mismo, pero no crea ninguna release; deja el
+#   instalador como artefacto de la ejecución, para probarlo.
+#
+# La etiqueta tiene que coincidir con la <version> del pom.xml (v1.0.1 ↔ 1.0.1) y el CHANGELOG.md
+# tiene que traer su sección «## [1.0.1]»: de ahí salen las notas de la release.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows-installer:
+    name: Instalador de Windows
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Java 26
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "26"
+          cache: maven
+
+      # jpackage necesita WiX 3 (candle.exe y light.exe) para crear el .exe. Si la imagen no lo trae
+      # a mano, se instala con Chocolatey.
+      - name: Preparar WiX Toolset 3
+        shell: pwsh
+        run: |
+          function Find-WixBin {
+            $found = Get-Command candle.exe -ErrorAction SilentlyContinue
+            if ($found) { return Split-Path $found.Source }
+            $dir = Get-ChildItem -Path ${env:ProgramFiles(x86)}, $env:ProgramFiles -Directory `
+              -Filter "WiX Toolset v3*" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($dir) { return Join-Path $dir.FullName "bin" }
+            return $null
+          }
+          $bin = Find-WixBin
+          if (-not $bin) {
+            Write-Host "WiX no está en la imagen: se instala con Chocolatey."
+            choco install wixtoolset --no-progress -y
+            if ($LASTEXITCODE -ne 0) { throw "No se ha podido instalar WiX Toolset 3." }
+            $bin = Find-WixBin
+          }
+          if (-not $bin) { throw "No encuentro candle.exe ni light.exe después de instalar WiX." }
+          Write-Host "WiX en $bin"
+          Add-Content -Path $env:GITHUB_PATH -Value $bin
+
+      # La versión sale del pom.xml. Si hay etiqueta, tiene que ser la misma (sin la «v»).
+      - name: Comprobar la versión
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(mvn -q -B help:evaluate -Dexpression=project.version -DforceStdout)
+          echo "Versión del pom.xml: $VERSION"
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            TAG_VERSION="${GITHUB_REF_NAME#v}"
+            if [[ "$TAG_VERSION" != "$VERSION" ]]; then
+              echo "::error::La etiqueta $GITHUB_REF_NAME no coincide con la versión del pom.xml ($VERSION). Sube la versión en el pom.xml, o borra la etiqueta y créala con el número que toca."
+              exit 1
+            fi
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      # Los tests nunca se saltan: si alguno falla en Windows, se arregla el test o el código.
+      - name: Pasar los tests
+        shell: bash
+        run: mvn -B test
+
+      - name: Crear el instalador
+        shell: bash
+        run: mvn -B clean package -P instalador -DskipTests
+
+      # El instalador sale como «VN Launcher-X.Y.Z.exe» (con espacio). En la release se llama
+      # VN-Launcher-X.Y.Z.exe, igual que la 1.0.0, y junto a él va su SHA-256 en el formato de
+      # sha256sum: «<hash en minúsculas>  <nombre>».
+      - name: Renombrar y calcular el SHA-256
+        shell: pwsh
+        run: |
+          $source = Join-Path "target/instalador" "VN Launcher-$env:VERSION.exe"
+          if (-not (Test-Path $source)) {
+            Get-ChildItem target/instalador | Out-Host
+            throw "No se ha creado $source."
+          }
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          $name = "VN-Launcher-$env:VERSION.exe"
+          $exe = Join-Path "dist" $name
+          Copy-Item -LiteralPath $source -Destination $exe
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLower()
+          $utf8 = New-Object System.Text.UTF8Encoding $false
+          [System.IO.File]::WriteAllText((Join-Path (Get-Location) "dist/$name.sha256"), "$hash  $name`n", $utf8)
+          Write-Host "$hash  $name"
+          Get-ChildItem dist | Format-Table Name, Length | Out-Host
+
+      # Las notas de la release son la sección «## [X.Y.Z]» del CHANGELOG.md.
+      - name: Sacar las notas del CHANGELOG
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          set -euo pipefail
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found && /^\[[0-9][^]]*\]:/ { exit }
+            found { print }
+          ' CHANGELOG.md | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > release-notes.md
+          if [[ ! -s release-notes.md ]]; then
+            echo "::error::CHANGELOG.md no tiene una sección «## [$VERSION]» con contenido. Pasa «Sin publicar» a «[$VERSION]» antes de crear la etiqueta."
+            exit 1
+          fi
+          echo "---- Notas de la release ----"
+          cat release-notes.md
+
+      # Borrador: lo revisas en GitHub y lo publicas tú. /releases/latest no devuelve borradores,
+      # así que hasta entonces la app no avisa a nadie.
+      - name: Crear la release en borrador
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "::error::Ya existe una release para $GITHUB_REF_NAME. Bórrala (o usa otra etiqueta) y vuelve a lanzar esto."
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" \
+            --draft --verify-tag \
+            --title "VN Launcher $VERSION" \
+            --notes-file release-notes.md \
+            "dist/VN-Launcher-$VERSION.exe" \
+            "dist/VN-Launcher-$VERSION.exe.sha256"
+
+      # Ejecución a mano: sin release, el instalador queda como artefacto para descargarlo y probarlo.
+      - name: Subir el instalador como artefacto
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: VN-Launcher-${{ env.VERSION }}
+          path: dist/*
+          if-no-files-found: error
