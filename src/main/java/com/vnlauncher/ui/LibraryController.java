@@ -21,6 +21,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ProgressBar;
@@ -66,12 +67,12 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
     /** MessageFormat con {@code choice}: «1 novela», «9 novelas». */
     private static final String COUNT = "{0,choice,0#0 novelas|1#1 novela|1<{0,number,integer} novelas}";
     private static final String MISSING_TOOLTIP = "No se encuentra el ejecutable. Ábrelo en su ficha para buscarlo.";
-    private static final String STATUS_FILTER = "Estado: %s   ✕";
-    private static final String SHELF_FILTER = "Estantería: %s   ✕";
+    private static final String STATUS_FILTER = "Estado: %s";
+    private static final String SHELF_FILTER = "Estantería: %s";
     private static final String EMPTY_SHELF = "La estantería «%s» está vacía. Añade novelas desde su ficha, "
             + "con «+ Añadir a estantería».";
     private static final String NONE_IN_SHELF_WITH_TAG = "Ninguna novela de «%s» tiene la etiqueta «%s».";
-    private static final String TAG_FILTER = "Etiqueta: %s   ✕";
+    private static final String TAG_FILTER = "Etiqueta: %s";
     private static final String NONE_MATCHING = "Ninguna novela coincide con «%s».";
     private static final String SHOW_SENSITIVE = "Mostrar imágenes sensibles";
     private static final String HIDE_SENSITIVE = "Ocultar imágenes sensibles";
@@ -134,6 +135,8 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
     private void initialize() {
         showCoversProgress(false);
         grid.setPrefTileWidth(COVER_WIDTH);
+        addButton.setGraphic(Icons.plus());
+        addButton.setGraphicTextGap(10);
         // Un "listener" se ejecuta cada vez que cambia la propiedad (aquí, marcar/desmarcar).
         // El ojo: solo dura la sesión; no toca el ajuste de difuminado
         revealToggle.selectedProperty().addListener((obs, oldValue, selected) -> {
@@ -422,7 +425,7 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
 
     /**
      * Los filtros activos, cada uno en un chip que lo quita al pulsarlo: «Estado: Jugando ✕» y
-     * «Etiqueta: Drama ✕». Si se filtra por etiqueta y hay VNs cuya ficha nunca se ha abierto (sus
+     * «Etiqueta: Drama» con su ✕. Si se filtra por etiqueta y hay VNs cuya ficha nunca se ha abierto (sus
      * etiquetas aún no se han descargado), un aviso debajo.
      */
     private void renderActiveFilters() {
@@ -456,7 +459,9 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
     }
 
     private static Button filterChip(String text, Runnable remove) {
-        Button chip = new Button(text);
+        Button chip = new Button(text, Icons.close());
+        chip.setContentDisplay(ContentDisplay.RIGHT);
+        chip.setGraphicTextGap(10);
         chip.getStyleClass().addAll("chip", "active", "tag-filter");
         chip.setMinWidth(Region.USE_PREF_SIZE);
         chip.setTooltip(new Tooltip(REMOVE_FILTER));
@@ -530,7 +535,8 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
         HBox.setHgrow(texts, Priority.ALWAYS);
         texts.setMinWidth(0);
 
-        Button play = new Button(running ? "Jugando..." : "▶  Jugar");
+        Button play = running ? new Button("Jugando...") : new Button("Jugar", Icons.play());
+        play.setGraphicTextGap(10);
         play.getStyleClass().addAll("primary-button", "big-button");
         play.setMinWidth(Region.USE_PREF_SIZE); // el botón nunca se corta ("Ju..."); cede el texto
         // Si el ejecutable ya no está, no se puede jugar: la ficha explica qué pasa y deja buscarlo
@@ -543,6 +549,7 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
         play.setOnAction(event -> {
             play.setDisable(true);
             play.setText("Lanzando...");
+            play.setGraphic(null);
             new LaunchFlow(ctx, navigator, play).play(vn.id(), vn.title(),
                     () -> {
                         load(false);

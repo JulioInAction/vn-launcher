@@ -29,24 +29,16 @@ cuantos menos haya cuando se monte la traducción, menos trabajo.
 
 ---
 
-## 0. Restos de la 1.0 (pequeño)
+## ~~0. Restos de la 1.0 (pequeño)~~ — hecho
 
-**Preguntar primero al usuario** si ya probó en Windows, con el `.exe` instalado:
-- restaurar una copia y importar un perfil (la app se reinicia sola);
-- abrir la app dos veces (debe salir «VN Launcher ya está abierto»);
-- exportar e importar el perfil;
-- el aviso de actualizaciones y el punto de la barra lateral en el **tema claro**.
+El usuario probó en Windows, con el `.exe` instalado, restaurar y exportar/importar el perfil, la
+instancia única y el aviso de actualizaciones en el tema claro: todo bien.
 
-Si algo falla, arreglarlo antes de seguir (reproducir en Linux si se puede).
-
-Arreglos pequeños:
-- El «+» de «MIS ESTANTERÍAS» y el de «+ Nueva estantería» en la barra lateral son texto. Pasarlos a
-  `Icons.plus()` (regla: iconos con `SVGPath`, nunca caracteres). Archivos: `ui/SidebarController.java`,
-  `src/main/resources/com/vnlauncher/ui/sidebar.fxml`, `styles.css`. Comprobar en Xvfb que quedan
-  centrados y del color del texto.
-- Revisar otros iconos de texto que queden («▶  Jugar», «✕» de `ModalDialog.titleWithClose`, «✓  En tu
-  biblioteca», chips «Estado: …  ✕»). Preguntar al usuario si quiere pasarlos todos a `Icons` o solo
-  el «+»; no cambiarlos sin preguntar.
+Decisión del usuario: pasar **todos** los iconos de texto a vectores (no solo el «+»). Hecho:
+«+», «✕», «✓», «‹», «▶» y las flechas de «Subir» y «Bajar» son ahora `Icons` y siguen el color de su
+botón con `-vn-icon` (regla en `handoff.md`, sección 4, y en `design.md`). Comprobado en Xvfb en los
+dos temas. Se dejó como texto la pista «← → para pasar» del visor de capturas, porque son flechas
+dentro de una frase, no un icono.
 
 ---
 

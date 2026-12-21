@@ -204,8 +204,10 @@ hay una restauración o importación pendiente.
 
 **Interfaz y código**
 - Colores solo con tokens `-vn-*` definidos en `.root` y `.root.tema-claro`. Iconos dibujados con
-  `SVGPath` (`Icons`), nunca caracteres de texto. Excepción: el fondo al 1 % de `ModalDialog`
-  (no es un color, es «sin fondo» que recoge clics).
+  `SVGPath` (`Icons`), nunca caracteres de texto (los botones con icono y texto se crean con
+  `new Button(texto, Icons.xxx())`). Los iconos de trazo siguen el color de su botón con `-vn-icon`
+  (ver `design.md`): al ponerle color de texto a un botón o etiqueta nuevos, ponerle también
+  `-vn-icon`. Excepción: el fondo al 1 % de `ModalDialog` (no es un color, es «sin fondo» que recoge clics).
 - Diálogos (`ModalDialog`): se cierran con Esc, la ✕ o un clic fuera de la tarjeta (pulsar y soltar
   fuera). Su ventana cubre la de la app. El visor de capturas también se cierra con un clic fuera de la
   imagen, los botones y las miniaturas.

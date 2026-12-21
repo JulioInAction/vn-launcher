@@ -153,7 +153,7 @@ class ModalDialog {
         }
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        Button close = new Button("✕");
+        Button close = new Button(null, Icons.close());
         close.getStyleClass().add("modal-close");
         close.setOnAction(event -> close(null));
         header.getChildren().addAll(texts, spacer, close);
