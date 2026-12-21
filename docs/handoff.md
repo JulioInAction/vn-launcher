@@ -1,46 +1,155 @@
-# Traspaso: VN Launcher camino de la 1.0 y la 1.1
+# Traspaso: VN Launcher después de la 1.0
 
-Estado a 22/11/2026. Rama `claude/sharp-goodall-doj9gv` (fase 10 sin fusionar en `main`). 270 tests en verde
-(`mvn -q -B test`; en el entorno de pruebas Linux: `JAVA_HOME=…java-25… -Dmaven.compiler.release=25`).
+Estado a 21/12/2026. **La 1.0.0 está publicada** (etiqueta `v1.0.0`, release «VN Launcher 1.0.0» con
+`VN-Launcher-1.0.0.exe`). `main` compila y pasa sus 270 tests.
 
-## 1. Hecho y verificado
+Este documento es para empezar una conversación nueva sin contexto. Léelo entero antes de tocar nada.
+El trabajo pendiente, con el detalle de cada tarea, está en [`roadmap.md`](roadmap.md). Para arrancar
+basta con decir: «Lee `docs/handoff.md` y haz el punto N de `docs/roadmap.md`».
 
-Todo probado con tests y en la app real (Linux, Xvfb). **Falta una pasada en Windows** (ver paso 5).
+Más documentación:
+- [`README.md`](../README.md): qué es la app, instalación y compilación.
+- [`development.md`](development.md): cómo funciona por dentro (tiempo de juego, búsqueda, ficha, copias, perfiles).
+- [`design.md`](design.md): guía visual (colores, tipografía, medidas, componentes). Maquetas en `docs/design/mockups/`.
+- [`CHANGELOG.md`](../CHANGELOG.md): cambios de cada versión.
 
-| Fase | Qué |
+## 1. Cómo trabajar con el usuario
+
+- **Idioma:** se habla en español. Textos de la app, comentarios y documentación, en español. Los
+  mensajes de commit, en inglés (ver «Commits»).
+- **Si hay dudas, preguntar antes de tocar nada.** El usuario lo pide expresamente. Antes de
+  preguntar, investigar (leer el código, reproducir el problema): a veces la duda se resuelve sola o
+  el usuario solo quiere saber si funciona.
+- **Sin diseño para algo nuevo:** proponer opciones concretas y preguntar. El usuario a veces responde
+  con una especificación detallada; seguirla al pie de la letra.
+- **Probar de verdad:** además de los tests, arrancar la app en Xvfb, manejarla y mirar capturas
+  (sección 2). Contar qué se probó y qué no.
+- **Windows:** el entorno de trabajo es Linux. Lo que dependa de Windows (instalador, reinicio,
+  `explorer.exe`, aspecto real de las ventanas transparentes) lo prueba el usuario; dejarlo apuntado.
+- **Al terminar una tarea:** actualizar este documento y `roadmap.md` (marcar lo hecho y anotar las
+  decisiones nuevas), y añadir la línea correspondiente a `CHANGELOG.md` bajo `## [Sin publicar]`.
+
+### Ramas, commits y pull requests
+
+- Se trabaja en la rama de desarrollo que indique la sesión (`claude/...`). Si su pull request ya se
+  fusionó, la rama se reinicia desde `main`.
+- Un commit por tarea, con push. Pull request solo si el usuario lo pide.
+- Conventional Commits, en inglés: `tipo: descripción`, con el tipo en minúscula (`feat`, `fix`,
+  `docs`, `refactor`, `test`, `chore`), la descripción en minúscula, en imperativo, sin punto final y
+  con 72 caracteres como máximo en la primera línea. Si hace falta explicar algo más, va en el cuerpo,
+  separado por una línea en blanco.
+- Los commits anteriores no se reescriben.
+- Terminan con las líneas `Co-Authored-By` y `Claude-Session` que indique la sesión. Sin
+  identificadores de modelo en el asunto ni en el cuerpo; las dos líneas de atribución sí llevan el
+  nombre del modelo y se dejan como están.
+
+## 2. Entorno de pruebas (Linux en la nube)
+
+El `pom.xml` pide Java 26; el entorno tiene JDK 25 y 21. Maven necesita red (en modo offline faltan plugins).
+
+```bash
+# Tests (unos 2 minutos)
+JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn -q -B test -Dmaven.compiler.release=25
+
+# Solo compilar
+JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn -q -B compile -Dmaven.compiler.release=25
+
+# Recuento de tests tras ejecutarlos
+grep -h "tests=" target/surefire-reports/*.xml | sed -E 's/.*tests="([0-9]+)".*/\1/' | paste -sd+ | bc
+```
+
+### Probar la interfaz
+
+1. Pantalla virtual: `Xvfb :99 -screen 0 1920x1080x24 &`
+2. Arrancar la app con una carpeta de datos propia (nunca la del usuario) y dibujo por software:
+
+   ```bash
+   export DISPLAY=:99 JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64
+   export JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -Dvnlauncher.home=<scratchpad>/home -Dprism.order=sw"
+   nohup mvn -q -B javafx:run -Dmaven.compiler.release=25 > <scratchpad>/app.log 2>&1 &
+   ```
+
+   Tarda unos 35-40 s en abrir. La API de VNDB real responde desde el entorno.
+3. Manejarla con [`tools/ui-driver/Drive.java`](../tools/ui-driver/Drive.java) (clics, teclas,
+   capturas). Necesita el JDK 21, porque el 25 del entorno no trae AWT para X11:
+
+   ```bash
+   DISPLAY=:99 /usr/lib/jvm/java-21-openjdk-amd64/bin/java tools/ui-driver/Drive.java \
+       click:180:214 wait:1000 click:700:212 type:fate key:ENTER wait:7000 shot:<scratchpad>/s.png
+   ```
+
+   Coordenadas con la ventana por defecto (1920×1080): barra lateral «Biblioteca» (180, 168),
+   «Buscar» (180, 214), «Ajustes» (180, 260); campo de Buscar (700, 212); primer resultado (700, 372);
+   pie del panel de Buscar: «Añadir a la biblioteca» (1428, 945), «Ver ficha» (1677, 945). Si no
+   cuadran, hacer una captura y medir.
+4. Mirar las capturas con la herramienta de leer archivos (recortarlas con PIL si hace falta).
+5. Al terminar, parar lo que se arrancó: `pkill -f javafx:run; pkill -f com.vnlauncher; pkill Xvfb`.
+
+Limitaciones conocidas de Xvfb (no son fallos): las ventanas transparentes (diálogos) salen con
+fondo blanco o esquinas negras, porque no hay compositor. En Windows se ven bien (comprobado).
+
+### Opciones `-D` útiles
+
+| Opción | Para qué |
 |---|---|
-| 1 | Registro de errores (`logs/vn-launcher0.log`), diálogo «Algo ha fallado» con detalles técnicos, manejador global |
-| 2 | Copias automáticas (`backups/`): antes de migrar, semanal (desactivable), antes de restaurar/importar; se guardan 5 |
-| 3 | Restaurar una copia **reiniciando la app**; una sola instancia (`vn-launcher.lock`) |
-| 4 | Exportar/importar perfil (`.zip`: `manifest.json` + `library.db` + `covers/`), diálogo «Importar perfil» |
-| 5 | Estado manual (migración 006): 5 estados, bloque «Estado» en la barra, filtros activos con ✕, selector en la ficha |
-| 6 | Estanterías (migración 007): barra «Mis estanterías» (arrastrar, clic derecho → Editar), diálogo, chips en la ficha; navegación sin números |
-| — | Ficha simplificada (`vn-detail-*`) + diálogo «Opciones del juego» (`game-options-*`) |
-| 7 | Ejecutables perdidos: insignia «No encontrado», aviso rojo en la ficha, campo marcado en Opciones |
-| 8 | Quitar una VN borra su portada propia de `covers/` |
-| 9 | Menú de clic derecho en las portadas (Jugar, Abrir configuración, Abrir carpeta, Estantería, Estado, Quitar) |
-| 10 | Vista previa de la ficha (migración 008): «Ver ficha» / doble clic en Buscar, tarjetas, «Añadir» en el sitio, limpieza de la caché a los 30 días |
-| 11 | Buscador en la biblioteca (título, original, desarrollador; sin mayúsculas, tildes ni ancho completo; Ctrl+F y Esc), botón del ojo de 44 px (solo la sesión) y «Ordenar por» recordado (`library.sort`, viaja con el perfil; si no se reconoce, «Último jugado») |
-| 12 | Aviso de actualizaciones (`UpdateService`, solo en Ajustes → Acerca de): recuadro azul «Hay una versión nueva» con «Ver novedades» (abre la release en el navegador), línea «Tienes la última versión · comprobado hoy a las 18:07» o «No se ha podido comprobar…», «Comprobar ahora», interruptor «Buscar actualizaciones al arrancar» (`updates.on_start`) y punto de 8 px junto a «Ajustes» (`updates.notified`) |
-| — | Retoques: filas de rutas (centrado, píldora única, lápiz), línea de datos sin cortes, «+» centrado |
+| `-Dvnlauncher.home=<carpeta>` | Carpeta de datos (por defecto `%LOCALAPPDATA%\VNLauncher` o `~/.vnlauncher`) |
+| `-Dvnlauncher.vndb.maxRequests=3` | Bajar el límite de VNDB para ver el aviso de límite |
+| `-Dvnlauncher.updates.url=http://127.0.0.1:8765/x` | Apuntar la comprobación de versiones a un servidor local que devuelva `{"tag_name": "v9.9.9", "html_url": "..."}` |
+| `-Dvnlauncher.debug.fallo=arranque\|fx\|tarea\|hilo` | Provocar un error para ver el diálogo «Algo ha fallado» |
+| `-Dvnlauncher.log.level=FINE` | Más detalle en el registro |
 
-## 2. Archivos relevantes (`src/main/java/com/vnlauncher/`)
+### Publicar una versión
 
-- **app/** `Main` (orden de arranque), `AppContext`, `SingleInstance`, `Relauncher`, `LogSetup`, `SystemInfo`
-- **db/** `Database` (`inspect`, `backupTo`, lista `MIGRATIONS`), `repo/LibraryRepository`, `repo/ShelfRepository`;
-  `resources/.../db/migration/006_library_status_override.sql`, `007_shelves.sql`
-- **service/** `UpdateService`, `PreviewService`, `CacheCleanupService`, `BackupService`, `RestoreService`, `PendingOperation(s)`, `ProfileService`, `ShelfService`,
-  `LibraryQuery`, `GameFiles`, `LibraryService`, `CoverService`
-- **model/** `PlayStatus`, `LibraryEntry`, `LibraryItem`, `Shelf`, `ShelfColor`, `ProfileManifest`, `BackupKind`
-- **ui/** `ErrorReporter`, `ErrorDialog`, `StartupNotices`, `SettingsController`, `ImportProfileDialog`,
-  `SidebarController`, `LibraryController`, `LibraryTileMenu`, `LibraryRemoval`, `VnDetailController`,
-  `GameOptionsDialog`, `DetailLayout`, `StatusPicker`, `StatusVisuals`, `ShelfChips`, `ShelfDialog`, `TagChips`, `RichText`,
-  `Icons`, `RoutesPane`, `CoverView`, `ModalDialog`
-- **util/** `AppPaths`, `Formats`, `DisplayPaths`, `ErrorDetails`
-- **recursos:** `styles.css`, `vn-detail-view.fxml`, `sidebar.fxml`, `library-view.fxml`, `settings-view.fxml`
-- **docs:** `README.md`, `docs/design.md`
+1. Subir `<version>` en el `pom.xml` (solo números: `1.0.1`, `1.1.0`). Windows solo sustituye una
+   instalación por otra de versión mayor.
+2. En `CHANGELOG.md`, pasar `## [Sin publicar]` a `## [x.y.z] - fecha` y añadir el enlace del final.
+3. Fusionar en `main`, crear la etiqueta `vx.y.z` y la release. Mientras no exista la GitHub Action
+   (`roadmap.md`, punto 1), el usuario genera el instalador en Windows con
+   `mvn clean package -P instalador` (sale `target/instalador/VN Launcher-x.y.z.exe`) y lo sube
+   renombrado a `VN-Launcher-x.y.z.exe`.
+4. Probar el instalador encima de la versión anterior: debe sustituirla y conservar los datos.
 
-## 3. Decisiones cerradas (no romper)
+## 3. Mapa del código
+
+Java 26 + JavaFX 26, módulo `com.vnlauncher`, SQLite (`sqlite-jdbc`), Jackson, Maven. Instalador con
+`jlink` + `jpackage` + WiX 3 (perfil `instalador` del `pom.xml`, opciones en
+`src/packaging/windows/installer.txt`).
+
+`src/main/java/com/vnlauncher/`:
+- **app/** arranque y servicios compartidos: `Main` (orden de arranque), `AppContext` (crea y conecta
+  todo; inyección manual), `SingleInstance`, `Relauncher`, `LogSetup`, `SystemInfo`, `AppInfo`
+  (versión), `ExternalOpener` (navegador o explorador de archivos).
+- **api/** cliente de VNDB (`VndbClient`, `RateLimiter`: 190 de 200 peticiones cada 5 min) y DTOs.
+- **db/** `Database` (migraciones en la lista `MIGRATIONS`, copias con `VACUUM INTO`) y `repo/*`.
+- **service/** lógica sin interfaz y con tests: `LibraryService`, `LibraryQuery` (filtros),
+  `LibrarySort`, `CatalogService` (búsqueda), `VnDetailsService`, `CharacterService`, `RouteService`,
+  `LaunchService`, `PlaytimeTracker`, `CoverService`, `ScreenshotService`, `ImageCacheService`,
+  `SettingsService`, `ContentFilter`, `ShelfService`, `BackupService`, `RestoreService`,
+  `ProfileService`, `PendingOperations`, `PreviewService`, `CacheCleanupService`, `UpdateService`.
+- **model/** records y enums (`VisualNovel`, `LibraryEntry`, `LibraryItem`, `PlayStatus`, `Shelf`...).
+- **ui/** controladores y componentes JavaFX. Pantallas: `MainController` (implementa `Navigator`),
+  `SidebarController`, `LibraryController`, `SearchController`, `VnDetailController` (con
+  `DetailLayout`), `SettingsController`. Componentes: `ModalDialog` (base de todos los diálogos),
+  `Notice`, `EmptyState`, `CoverView`, `ScreenshotGallery`/`ScreenshotViewer`, `TagChips`,
+  `StatusPicker`, `ShelfChips`, `Icons` (iconos SVG), `RichText`, `Switch`, `Segmented`,
+  `BackgroundTasks` (trabajo en segundo plano), `ErrorReporter`.
+- **util/** `AppPaths`, `Formats` (fechas y tamaños), `VnFacts`, `RelativeTime`, `PlayTime`,
+  `ErrorDetails`, `DisplayPaths`, `VndbMarkup`.
+
+Recursos: `src/main/resources/com/vnlauncher/ui/` (`styles.css` y un `.fxml` por pantalla),
+`.../db/migration/001`–`008` y `src/main/resources/fonts/`.
+
+Tablas: `vn`, `developer`, `vn_developer`, `character`, `vn_character`, `vn_tag`, `vn_screenshot`
+(caché de VNDB); `library_entry`, `route`, `play_session`, `shelf`, `shelf_entry`, `setting` (del
+usuario). Claves de `setting`: `theme`, `content.blur`, `content.show_spoilers`,
+`locale_emulator.path`, `window`, `backup.weekly`, `library.sort`, `updates.on_start`,
+`updates.notified`.
+
+Datos en disco (`AppPaths`): `library.db`, `images/` (caché), `covers/` (portadas propias),
+`backups/`, `logs/`, `vn-launcher.lock`, y `pendiente/` + `operacion-pendiente.properties` mientras
+hay una restauración o importación pendiente.
+
+## 4. Decisiones cerradas (no romper)
 
 **Datos**
 - Las migraciones publicadas no se tocan: solo se añaden. Antes de migrar se hace la copia «Antes de actualizar».
@@ -52,78 +161,75 @@ Todo probado con tests y en la app real (Linux, Xvfb). **Falta una pasada en Win
 - El bloqueo de instancia única se coge antes de preparar el registro.
 - Ajustes de este ordenador al restaurar/importar: la ventana, siempre la local; LEProc.exe del perfil
   solo si existe aquí; el resto viene del perfil.
-- Un zip importado no es de fiar:
-  - solo nombres conocidos y nada fuera de `pendiente/`;
-  - como mucho 2 GB, contando los bytes reales;
-  - `integrity_check` + `foreign_key_check`;
-  - esquema y formato no más nuevos que la app;
-  - los campos desconocidos del manifest se ignoran.
+- Un zip importado no es de fiar: solo nombres conocidos y nada fuera de `pendiente/`; como mucho
+  2 GB, contando los bytes reales; `integrity_check` + `foreign_key_check`; esquema y formato no más
+  nuevos que la app; los campos desconocidos del manifest se ignoran.
 - La portada propia solo se borra si está de verdad dentro de `covers/` (`CoverService.customCoverFile`).
 - Ruta vacía ≠ ejecutable perdido. Las comprobaciones de disco van fuera del hilo de la interfaz.
+- La caché de VNDB (`vn` y lo que cuelga de ella) solo guarda lo visto: «Ver ficha» y «Añadir». Las
+  VNs fuera de la biblioteca se borran a los 30 días sin verse (`vn.last_viewed_at`,
+  `CacheCleanupService`, al arrancar). Nunca se borra un personaje con ruta. Quitar una VN de la
+  biblioteca cuenta como «verla».
 
 **Estados, estanterías y filtros**
 - Estados: los automáticos son Jugando, Pendiente y Completada. En pausa y Abandonada son solo manuales.
 - Lo fijado a mano manda hasta elegir «Automático».
-- Listas de VNDB: Playing 1, Finished 2, Stalled 3, Dropped 4; Pendiente, ninguna.
-- Estanterías:
-  - el color se guarda como una de 8 claves (`rosa`…) y se pinta con `-vn-shelf-*`;
-  - nombre de 1 a 40 caracteres, único sin distinguir mayúsculas ni tildes.
-- Filtros (`LibraryQuery`, sin interfaz): estado **o** estantería; la etiqueta y el texto se combinan con
-  cualquiera. «Biblioteca» los limpia todos.
+- Listas de VNDB (para la futura sincronización): Playing 1, Finished 2, Stalled 3, Dropped 4; Pendiente, ninguna.
+- Estanterías: el color se guarda como una de 8 claves (`rosa`…) y se pinta con `-vn-shelf-*`;
+  nombre de 1 a 40 caracteres, único sin distinguir mayúsculas ni tildes.
+- Filtros (`LibraryQuery`, sin interfaz): estado **o** estantería; la etiqueta y el texto se combinan
+  con cualquiera. «Biblioteca» y pulsar una etiqueta vacían el texto; un estado o una estantería lo conservan.
+- Buscador de la biblioteca: título, título original y desarrollador; sin mayúsculas, tildes ni ancho
+  completo (`LibraryQuery.normalize`); el dakuten japonés sí cuenta. Ctrl+F lo enfoca, Esc lo vacía.
+- «Ordenar por» se guarda (`library.sort`) y viaja con el perfil; si no se reconoce, «Último jugado».
 - Sin ejecutable, el botón principal es «Elegir ejecutable».
 
+**Ficha y búsqueda**
+- `VnDetailController` tiene dos modos (`DetailLayout.Mode`): `PREVIEW` (resultado de Buscar que no
+  está en la biblioteca) y `LIBRARY`. Qué se ve en cada uno lo decide `DetailLayout`, con tests.
+  «Añadir a la biblioteca» pasa la misma ficha a `LIBRARY` sin cambiar de pantalla; quitarla desde
+  una ficha que empezó como vista previa la devuelve a `PREVIEW`.
+- La vista previa no tiene estado, estanterías, engranaje, rutas, «Cambiar portada» ni «Actualizar
+  desde VNDB»; el «⋯» solo tiene «Ver en VNDB». Lleva tarjetas de Duración, Valoración e Idiomas
+  (solo las que tienen dato) en el sitio de la línea de datos.
+- La búsqueda se descarta al cambiar de pestaña, pero no al abrir una ficha desde ella: «‹ Buscar»
+  vuelve a ella intacta y `SearchController.libraryChanged()` refresca «✓ En tu biblioteca».
+- Las tarjetas de resultado no tienen botón «Añadir»: se añade desde el panel de la derecha.
+- Etiquetas y capturas de la búsqueda se guardan enteras desde memoria (`CatalogService.cachedDetails`)
+  al «Ver ficha» o al añadir (`PreviewService.remember`), sin otra petición a VNDB.
+
+**Contenido sensible**
+- Lo decide el ajuste «Difuminar imágenes» (`ContentFilter`); el ojo de la biblioteca solo destapa,
+  durante la sesión, lo que el ajuste difumina. Con «No difuminar» no hay nada que destapar.
+
 **Interfaz y código**
-- Colores solo con tokens `-vn-*` definidos en `.root` y `.root.tema-claro`. Iconos dibujados con `SVGPath`
-  (`Icons`), nunca caracteres de texto.
-- i18n: frases completas con `String.format`/`MessageFormat` (plurales con `choice`), sin concatenar trozos.
-  Las negritas, con plantillas `<b>…</b>` (`RichText`).
-- Fechas `dd/MM/yyyy, HH:mm` (`Formats`), sin `jdk.localedata`.
-- Errores:
-  - los inesperados, con `ErrorReporter`;
-  - los esperados (sin red, VNDB, al lanzar), con aviso en pantalla;
-  - `BackgroundTasks.runAndHandle` cuando quien llama informa, para no registrar dos veces;
-  - los diálogos se abren con `Platform.runLater`.
-- Búsqueda: se descarta al cambiar de pestaña; si vienes de Buscar, vuelves a Buscar.
-- Commits:
-  - uno por tarea, con push;
-  - Conventional Commits, en inglés: `tipo: descripción`, con el tipo en minúscula (`feat`, `fix`, `docs`,
-    `refactor`, `test`, `chore`), la descripción en minúscula, en imperativo, sin punto final y con 72
-    caracteres como máximo en la primera línea;
-  - si hace falta explicar algo más, va en el cuerpo, separado del asunto por una línea en blanco;
-  - los commits anteriores no se reescriben;
-  - terminan con las líneas `Co-Authored-By` y `Claude-Session`;
-  - sin identificadores de modelo en el asunto ni en el cuerpo; las líneas de atribución del final
-    (`Co-Authored-By`, `Claude-Session`) sí llevan el nombre del modelo y se mantienen visibles.
+- Colores solo con tokens `-vn-*` definidos en `.root` y `.root.tema-claro`. Iconos dibujados con
+  `SVGPath` (`Icons`), nunca caracteres de texto. Excepción: el fondo al 1 % de `ModalDialog`
+  (no es un color, es «sin fondo» que recoge clics).
+- Diálogos (`ModalDialog`): se cierran con Esc, la ✕ o un clic fuera de la tarjeta (pulsar y soltar
+  fuera). Su ventana cubre la de la app. El visor de capturas también se cierra con un clic fuera de la
+  imagen, los botones y las miniaturas.
+- Carpetas y enlaces externos, siempre con `ExternalOpener` (en Windows, `showDocument` abre las
+  carpetas en el navegador).
+- Actualizaciones (`UpdateService`): última release de GitHub, comparación numérica por partes
+  (1.0.10 > 1.0.9), ignora la «v» y los sufijos; sin red o error → «No se ha podido comprobar», sin
+  color de error; un 404 cuenta como «al día»; solo se abre un enlace de nuestro repositorio. El punto
+  junto a «Ajustes» sale si hay versión nueva no avisada (`updates.notified`) y se va al entrar en Ajustes.
+- i18n: frases completas con `String.format`/`MessageFormat` (plurales con `choice`), sin concatenar
+  trozos. Las negritas, con plantillas `<b>…</b>` (`RichText`).
+- Fechas `dd/MM/yyyy, HH:mm` (`Formats`), sin `jdk.localedata` (el instalador no lo lleva).
+- Errores: los inesperados, con `ErrorReporter`; los esperados (sin red, VNDB, al lanzar), con aviso
+  en pantalla; `BackgroundTasks.runAndHandle` cuando quien llama informa, para no registrar dos veces;
+  los diálogos se abren con `Platform.runLater`.
+- Nada lento en el hilo de la interfaz: red, disco y base de datos van con `BackgroundTasks`.
 
-## 4. Siguientes pasos (en orden)
+## 5. Historia
 
-1. ~~**Fase 10 · Vista previa de la ficha**~~ — hecha. Notas para quien siga:
-   - `VnDetailController` tiene dos modos (`DetailLayout.Mode`): `PREVIEW` y `LIBRARY`. Lo que se ve en cada uno lo decide `DetailLayout` (con tests); al «Añadir» la misma ficha pasa a `LIBRARY` en el sitio.
-   - La búsqueda **no se descarta** al abrir una ficha desde ella (`Navigator.showVnPreview` / `showVnDetailFromSearch`); «‹ Buscar» (`backToSearch`) vuelve intacta y `SearchController.libraryChanged()` refresca «✓ En tu biblioteca».
-   - Etiquetas y capturas se guardan **enteras** (con spoilers y todas las capturas) desde `CatalogService.cachedDetails`, sin otra petición, al «Ver ficha» o al añadir (`PreviewService.remember`). Mientras se navega por los resultados no se escribe nada.
-   - Migración 008: `vn.last_viewed_at` (rellenada con `fetched_at`). `CacheCleanupService` corre al arrancar (`startBackgroundMaintenance`): borra VNs fuera de la biblioteca con 30 días sin verse, sus personajes y desarrolladores huérfanos y sus imágenes; nunca un personaje con ruta. Quitar una VN de la biblioteca cuenta como «vista».
-   - Diferencia con la imagen del diseño: «Ver en VNDB» va solo en el «⋯» (como pide este traspaso), no también como enlace junto al año.
-2. ~~Recordar «Ordenar por»~~ y 3. ~~**Fase 11**~~ — hechos (ver tabla). El texto del buscador es parte de `LibraryQuery`; «Biblioteca» y pulsar una etiqueta lo vacían, y un estado o estantería lo conservan.
-4. ~~**Fase 12 · Aviso de actualizaciones**~~ — hecha. Notas:
-   - Última release de GitHub (`/releases/latest` de `JulioInAction/vn-launcher`), comparación numérica por partes, ignora la «v» y los sufijos. Sin red o error → «No se ha podido comprobar…» sin color de error; un 404 (aún no hay releases) cuenta como «al día». Solo se abre un enlace de nuestro repositorio; si no, se usa el de la etiqueta.
-   - El punto de la barra lateral sale al arrancar si hay versión nueva y no se avisó de ella; entrar en Ajustes guarda `updates.notified` y no vuelve hasta que salga otra.
-   - Para probar a mano: `-Dvnlauncher.updates.url=http://127.0.0.1:8765/x` apunta la comprobación a un servidor local.
-5. **Pasada en Windows:**
-   - reinicio con el `.exe` instalado (restaurar e importar);
-   - instancia única;
-   - exportar/importar;
-   - «Abrir carpeta» (arreglado tras probar el instalado: abría el navegador; ahora `ExternalOpener` usa `explorer.exe`; volver a comprobarlo con el nuevo `.exe`);
-   - aspecto de menús y diálogos: **comprobado en Windows, se ve bien** (las esquinas negras y el borde blanco son solo de Xvfb).
-6. **Fase 13 · Publicar la 1.0.0.** Hecho en el código: versión 1.0.0 en el `pom.xml` (con su licencia), `LICENSE` (MIT, Julio Morales Rodriguez), `CHANGELOG.md`, README (licencias de terceros) y pantalla de licencia en el instalador. **Falta a mano, en Windows:**
-   - `mvn clean package -P instalador` y probar el `VN Launcher-1.0.0.exe` instalándolo encima de la 0.1.0 (debe sustituirla y conservar los datos);
-   - repasar lo que queda de la pasada de Windows (reinicio al restaurar/importar, instancia única, exportar/importar, tema claro del aviso de actualizaciones);
-   - fusionar la rama en `main`, crear la etiqueta `v1.0.0` y la release en GitHub con el `.exe` y el texto del `CHANGELOG`.
-7. **Después de la 1.0:**
-   - GitHub Action que construya el instalador al subir la etiqueta y publique junto a él su SHA-256 (p. ej. `VN-Launcher-1.0.1.exe.sha256`).
-   - **Botón «Descargar e instalar»** (en el recuadro azul de Ajustes → Acerca de, una vez exista la Action): baja el `.exe` de la release a una carpeta temporal con barra de progreso, comprueba su SHA-256 contra el publicado por la Action, lo lanza y cierra la app. Si el hash no coincide, borrar el archivo y avisar sin ejecutar nada. `UpdateService` ya devuelve la release; habrá que leer también sus `assets` (URL del `.exe` y del `.sha256`). Hasta entonces «Ver novedades» solo abre la página.
-8. **1.1:**
-   - traducción completa al inglés (ResourceBundle, selector de idioma, `MessageFormat`, fechas según el idioma);
-   - deslizador del tamaño de las portadas: en tiempo real y con Ctrl+rueda. Cada portada se carga una vez a 260 px × escala con suavizado y la reduce el `ImageView`. Si va a tirones, avisar antes de cambiar de enfoque.
-9. **1.x (por decidir):** Discord Rich Presence. Hay que mover su plan del README a lo pendiente.
-
-**Opcional:** el «+» de «MIS ESTANTERÍAS» en la barra lateral sigue siendo texto; se puede pasar a `Icons.plus()`.
+| Versión / fase | Qué |
+|---|---|
+| 0.1.0 | Búsqueda en VNDB, biblioteca, personajes, rutas, lanzamiento (con Locale Emulator), tiempo de juego, temas, instalador |
+| 1.0 · fases 1-4 | Registro de errores, copias automáticas, restaurar una copia reiniciando, exportar/importar perfil, instancia única |
+| 1.0 · fases 5-9 | Estado manual (migración 006), estanterías (007), ejecutables perdidos, borrar la portada propia al quitar, menú de clic derecho |
+| 1.0 · fases 10-12 | Vista previa de la ficha (008), buscador de la biblioteca, botón del ojo, orden recordado, aviso de actualizaciones |
+| 1.0 · fase 13 | Versión 1.0.0, licencia MIT, `CHANGELOG.md`, pantalla de licencia en el instalador; publicada el 22/11/2026 |
+| Después | Renombrado de archivos y carpetas a minúsculas, sin tildes y en inglés (`docs/design`, `installer.txt`...) |

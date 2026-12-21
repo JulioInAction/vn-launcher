@@ -300,46 +300,12 @@ de seguridad (`ProfileService`):
 `vn-launcher.lock` (`FileChannel.tryLock`). Si otra VN Launcher lo tiene, sale «VN Launcher ya está
 abierto» y esta se cierra. Si la app se cierra de golpe, el sistema suelta el bloqueo solo.
 
-## Estado del desarrollo
+## Estado y planes
 
-- [x] Fase 0: esqueleto (ventana JavaFX + base de datos SQLite con migraciones)
-- [x] Fase 1: cliente VNDB y búsqueda (rehecha con el diseño definitivo)
-- [x] Fase 2: biblioteca local
-- [x] Fase 3: personajes
-- [x] Fase 4: rutas
-- [x] Fase 5: lanzamiento (+ ficha de VN rediseñada)
-- [x] Diseño: temas claro/oscuro, fuentes, barra lateral común, búsqueda nueva
-- [x] Fase 6: tiempo de juego (+ biblioteca del diseño: Continuar, filtros, orden)
-- [x] Diseño (2.ª parte): Ajustes, diálogo de ruta, diálogos de error al lanzar, estados vacíos,
-  de carga y de error, tema «Según el sistema»
-- [x] Fase 7: pulido («Actualizar desde VNDB», programa de configuración, instalador)
-- [ ] Fase 8: Discord Rich Presence
-- [x] Versión 1.0: registro de errores ✓, copias de seguridad automáticas ✓, restaurar
-  una copia ✓, exportar e importar el perfil ✓, estado manual ✓, estanterías ✓, ejecutables perdidos ✓,
-  limpieza al quitar una VN ✓, menú de clic derecho en las portadas ✓, vista previa de la ficha ✓,
-  búsqueda en la biblioteca ✓, orden recordado ✓, botón del ojo ✓, aviso de actualizaciones ✓
-- Después de la 1.0: GitHub Action que construya el instalador al subir una etiqueta; en la 1.1,
-  traducción completa al inglés (ResourceBundle, selector de idioma, plurales con MessageFormat y
-  fechas según el idioma). Por eso el código nuevo escribe cada frase como una plantilla completa
-  (String.format o MessageFormat), sin pegar trozos de texto.
-
-## Pendiente
-
-- La tarjeta «Cuenta de VNDB» de Ajustes está desactivada («Próximamente»): servirá para
-  sincronizar la lista de VNDB con un token, más adelante.
-
-## Plan de la Fase 8: Discord Rich Presence
-
-- Mientras un juego está abierto (lo sabe el registro de tiempo de la Fase 6), mostrar en el
-  perfil de Discord "Jugando a *VN* · *ruta en curso*" con el tiempo transcurrido y la portada.
-- Idea: hablar con Discord por su canal local (IPC; en Windows, la tubería con nombre
-  `\\.\pipe\discord-ipc-0`) enviando mensajes JSON. Se puede hacer en Java puro, sin librerías
-  nativas, y es un buen ejercicio de protocolos.
-- Hace falta crear una aplicación en el Discord Developer Portal para obtener su *client ID*
-  (lo tendrá que hacer el usuario).
-- Opción en Ajustes para activarlo/desactivarlo; si Discord no está abierto, no hacer nada.
-- El tema del sistema, que antes estaba en esta fase, ya está hecho con la API de JavaFX
-  (`Platform.getPreferences().getColorScheme()`), así que no hace falta jSystemThemeDetector.
+La 1.0.0 está publicada. Lo pendiente (GitHub Action, «Descargar e instalar», tamaño de las portadas,
+traducción al inglés, Discord Rich Presence, sincronizar con la lista de VNDB, Linux y Steam Deck)
+está detallado en [`roadmap.md`](roadmap.md); la forma de trabajar y las decisiones que no se deben
+romper, en [`handoff.md`](handoff.md).
 
 ## Licencias
 
