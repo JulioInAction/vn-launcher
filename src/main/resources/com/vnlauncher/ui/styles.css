@@ -15,6 +15,10 @@
 /* ===================================================================== Temas */
 
 .root {
+    /* Color de los iconos de trazo de Icons (+, ✕, ✓, ‹, ▶...): por defecto el del texto. Cada botón o
+       etiqueta lo cambia con su propio color de texto, y el icono, que va dentro, lo recoge. */
+    -vn-icon: -vn-text;
+
     -vn-bg: #121318;
     -vn-side: #16171D;
     -vn-surface: #1F2129;
@@ -313,13 +317,14 @@
     -fx-background-color: transparent;
     -fx-padding: 0 4 0 4;
     -fx-min-height: 24;
-    -fx-font-size: 20px;
     -fx-text-fill: -vn-muted;
+    -vn-icon: -vn-muted;
     -fx-cursor: hand;
 }
 
 .button.sidebar-add:hover {
     -fx-text-fill: -vn-text;
+    -vn-icon: -vn-text;
 }
 
 /* «+ Nueva estantería», en rosa, alineado con los nombres de las estanterías */
@@ -331,6 +336,8 @@
     -fx-min-height: 44;
     -fx-alignment: center-left;
     -fx-text-fill: -vn-accent-ink;
+    -vn-icon: -vn-accent-ink;
+    -fx-graphic-text-gap: 12;
     -fx-font-family: "Inter Medium";
     -fx-cursor: hand;
 }
@@ -390,6 +397,23 @@
     -fx-fill: transparent;
     -fx-stroke-width: 1.6;
     -fx-stroke-line-cap: round;
+}
+
+/* Iconos de trazo de Icons que cambian de color con su botón (-vn-icon, ver .root) */
+.icon-glyph {
+    -fx-stroke: -vn-icon;
+    -fx-fill: transparent;
+    -fx-stroke-width: 1.8;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+/* El triángulo de «Jugar»: relleno, con un trazo del mismo color para redondear las esquinas */
+.icon-glyph-fill {
+    -fx-fill: -vn-icon;
+    -fx-stroke: -vn-icon;
+    -fx-stroke-width: 1.6;
+    -fx-stroke-line-join: round;
 }
 
 /* ===================================================================== Botones */
@@ -466,6 +490,7 @@
     -fx-background-color: -vn-accent;
     -fx-border-color: -vn-accent;
     -fx-text-fill: -vn-on-accent;
+    -vn-icon: -vn-on-accent;
 }
 
 .primary-button:hover,
@@ -479,6 +504,7 @@
     -fx-background-color: -vn-accent-dim;
     -fx-border-color: -vn-accent-dim;
     -fx-text-fill: -vn-on-accent-dim;
+    -vn-icon: -vn-on-accent-dim;
 }
 
 .big-button {
@@ -492,13 +518,16 @@
     -fx-background-color: transparent;
     -fx-border-color: transparent;
     -fx-text-fill: -vn-muted;
+    -vn-icon: -vn-muted;
     -fx-font-family: "Inter Medium";
     -fx-padding: 0 4 0 0;
+    -fx-graphic-text-gap: 8;
 }
 
 .link-button:hover {
     -fx-background-color: transparent;
     -fx-text-fill: -vn-text;
+    -vn-icon: -vn-text;
 }
 
 .hyperlink {
@@ -535,6 +564,8 @@
 /* "✓ En tu biblioteca": texto azul sin borde */
 .in-library {
     -fx-text-fill: -vn-blue;
+    -vn-icon: -vn-blue;
+    -fx-graphic-text-gap: 8;
     -fx-font-family: "Inter Medium";
     -fx-font-size: 16px;
 }
@@ -732,14 +763,15 @@
     -fx-background-color: transparent;
     -fx-background-radius: 999;
     -fx-padding: 2 7 2 7;
-    -fx-font-size: 13px;
     -fx-text-fill: -vn-muted;
+    -vn-icon: -vn-muted;
     -fx-cursor: hand;
 }
 
 .button.chip-remove:hover {
     -fx-background-color: -vn-sel;
     -fx-text-fill: -vn-text;
+    -vn-icon: -vn-text;
 }
 
 /* «+» redondo de 34 px con borde discontinuo: añadir a una estantería */
@@ -757,27 +789,11 @@
     -fx-pref-height: 34;
     -fx-max-height: 34;
     -fx-text-fill: -vn-accent-ink;
-    -fx-font-size: 20px;
+    -vn-icon: -vn-accent-ink;
 }
 
 .button.add-shelf-round:hover {
     -fx-background-color: -vn-sel;
-}
-
-/* El «+» de dentro (Icons.plus): trazo rosa con los extremos redondeados */
-.icon-plus {
-    -fx-stroke: -vn-accent-ink;
-    -fx-stroke-width: 1.8;
-    -fx-stroke-line-cap: round;
-}
-
-/* El «+» dentro de un botón principal (Añadir a la biblioteca): del color del texto del botón */
-.primary-button .icon-plus {
-    -fx-stroke: -vn-on-accent;
-}
-
-.primary-button:disabled .icon-plus {
-    -fx-stroke: -vn-on-accent-dim;
 }
 
 /* Punto de «hay versión nueva» junto a «Ajustes» en la barra lateral */
@@ -886,6 +902,8 @@
 
 .action-status.done {
     -fx-text-fill: -vn-blue;
+    -vn-icon: -vn-blue;
+    -fx-graphic-text-gap: 6;
 }
 
 .progress-indicator.small-spinner {
@@ -998,6 +1016,8 @@
 
 .context-menu .menu-item.accent-item .label {
     -fx-text-fill: -vn-accent-ink;
+    -vn-icon: -vn-accent-ink;
+    -fx-graphic-text-gap: 10;
 }
 
 /* ---- Diálogo de estantería (ShelfDialog, shelf-dialog-*.png) */
@@ -1324,6 +1344,7 @@
     -fx-background-color: -vn-chip-on-bg;
     -fx-border-color: -vn-chip-on-bg;
     -fx-text-fill: -vn-chip-on-text;
+    -vn-icon: -vn-chip-on-text;
 }
 
 .chip.active .chip-count {
@@ -1919,6 +1940,7 @@
     -fx-background-color: transparent;
     -fx-border-color: transparent;
     -fx-text-fill: -vn-muted;
+    -vn-icon: -vn-muted;
     -fx-min-width: 44;
     -fx-padding: 0;
 }
@@ -1926,6 +1948,7 @@
 .modal-close:hover {
     -fx-background-color: -vn-sel;
     -fx-text-fill: -vn-text;
+    -vn-icon: -vn-text;
 }
 
 /* Capa que tapa la ventana principal mientras hay un diálogo abierto */
@@ -2272,12 +2295,16 @@
 
 .status-ok {
     -fx-text-fill: -vn-blue;
+    -vn-icon: -vn-blue;
+    -fx-graphic-text-gap: 8;
     -fx-font-family: "Inter Medium";
     -fx-font-size: 16px;
 }
 
 .status-error {
     -fx-text-fill: -vn-danger;
+    -vn-icon: -vn-danger;
+    -fx-graphic-text-gap: 8;
     -fx-font-family: "Inter Medium";
     -fx-font-size: 16px;
 }

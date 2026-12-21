@@ -5,6 +5,10 @@ Todos los cambios importantes de VN Launcher. El formato sigue
 
 ## [Sin publicar]
 
+### Cambios
+- Los iconos «+», «✕», «✓», «‹», «▶» y las flechas de «Subir» y «Bajar» ya no son letras, sino dibujos
+  vectoriales: quedan centrados y se ven nítidos a cualquier tamaño y en los dos temas.
+
 ## [1.0.0] - 2026-11-22
 
 Primera versión estable.

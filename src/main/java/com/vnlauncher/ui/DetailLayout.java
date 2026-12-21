@@ -26,10 +26,10 @@ final class DetailLayout {
         PREVIEW
     }
 
-    /** A dónde lleva «‹» de arriba: de dónde se vino. */
+    /** A dónde lleva el «‹» de arriba: de dónde se vino. El icono lo pone quien dibuja el botón. */
     enum Back {
-        LIBRARY("‹  Biblioteca"),
-        SEARCH("‹  Buscar");
+        LIBRARY("Biblioteca"),
+        SEARCH("Buscar");
 
         private final String label;
 

@@ -43,10 +43,48 @@ final class Icons {
      * lo coloca según la línea base del texto y queda más bajo que el centro.
      */
     static Node plus() {
-        SVGPath plus = new SVGPath();
-        plus.setContent("M6 0V12 M0 6H12");
-        plus.getStyleClass().add("icon-plus");
-        return plus;
+        return glyph("M6 0V12 M0 6H12");
+    }
+
+    /** «✕» de 10 px (cerrar, quitar un filtro o una estantería, «no se encuentra»). */
+    static Node close() {
+        return glyph("M1 1L9 9 M9 1L1 9");
+    }
+
+    /** «✓» de 12 px (hecho, copiado, «en tu biblioteca»). */
+    static Node check() {
+        return glyph("M1 6.5L4.5 10L11 2");
+    }
+
+    /** «‹» de 8 × 12 px, para volver atrás. */
+    static Node chevronLeft() {
+        return glyph("M7 1L2 6L7 11");
+    }
+
+    /** Flecha hacia arriba, de 12 px («Subir»). */
+    static Node arrowUp() {
+        return glyph("M6 11V1 M2 5L6 1L10 5");
+    }
+
+    /** Flecha hacia abajo, de 12 px («Bajar»). */
+    static Node arrowDown() {
+        return glyph("M6 1V11 M2 7L6 11L10 7");
+    }
+
+    /** Triángulo de «Jugar», de 12 px, relleno y con las esquinas redondeadas. */
+    static Node play() {
+        SVGPath play = new SVGPath();
+        play.setContent("M2.5 1.2L10.5 6L2.5 10.8Z");
+        play.getStyleClass().add("icon-glyph-fill");
+        return play;
+    }
+
+    /** Un icono de trazo fino, redondeado, del color {@code -vn-icon} del botón o la etiqueta que lo lleva. */
+    private static Node glyph(String content) {
+        SVGPath glyph = new SVGPath();
+        glyph.setContent(content);
+        glyph.getStyleClass().add("icon-glyph");
+        return glyph;
     }
 
     /** «i» dentro de un círculo, de 16 px (avisos suaves como «No está en tu biblioteca»). */

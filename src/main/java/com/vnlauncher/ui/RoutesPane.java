@@ -76,7 +76,8 @@ class RoutesPane extends VBox {
         subtitle.getStyleClass().add("muted");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        Button addButton = new Button("+  Añadir ruta");
+        Button addButton = new Button("Añadir ruta", Icons.plus());
+        addButton.setGraphicTextGap(10);
         addButton.getStyleClass().add("secondary-button");
         addButton.setOnAction(event -> openCreateDialog());
         HBox header = new HBox(10, title, subtitle, spacer, addButton);

@@ -86,7 +86,7 @@ public class SettingsController {
     private static final String RESTART_MANUALLY = "La copia está lista, pero VN Launcher no ha podido "
             + "reiniciarse solo. Se va a cerrar: ábrelo otra vez para terminar de restaurarla.";
     private static final String COPY_SYSTEM_INFO = "Copiar información del sistema";
-    private static final String COPIED = "✓  Copiada";
+    private static final String COPIED = "Copiada";
 
     private final AppContext ctx;
     private final ThemeManager themeManager;
@@ -314,17 +314,20 @@ public class SettingsController {
         save(() -> ctx.settingsService().setLocaleEmulatorPath(path));
     }
 
-    /** "✓ Encontrado" (azul), "No se encuentra en esa ruta" (-vn-danger) o "Sin configurar". */
+    /** «Encontrado» con ✓ (azul), «No se encuentra en esa ruta» con ✕ (-vn-danger) o «Sin configurar». */
     private void renderLocaleEmulatorStatus(Path path) {
         leStatusLabel.getStyleClass().removeAll("status-ok", "status-error", "meta");
         if (path == null) {
             leStatusLabel.setText("Sin configurar");
+            leStatusLabel.setGraphic(null);
             leStatusLabel.getStyleClass().add("meta");
         } else if (Files.isRegularFile(path)) {
-            leStatusLabel.setText("✓  Encontrado");
+            leStatusLabel.setText("Encontrado");
+            leStatusLabel.setGraphic(Icons.check());
             leStatusLabel.getStyleClass().add("status-ok");
         } else {
-            leStatusLabel.setText("✕  No se encuentra en esa ruta");
+            leStatusLabel.setText("No se encuentra en esa ruta");
+            leStatusLabel.setGraphic(Icons.close());
             leStatusLabel.getStyleClass().add("status-error");
         }
     }
@@ -589,8 +592,12 @@ public class SettingsController {
                     content.putString(info);
                     Clipboard.getSystemClipboard().setContent(content);
                     copySystemInfoButton.setText(COPIED);
+                    copySystemInfoButton.setGraphic(Icons.check());
                     PauseTransition reset = new PauseTransition(Duration.seconds(2));
-                    reset.setOnFinished(event -> copySystemInfoButton.setText(COPY_SYSTEM_INFO));
+                    reset.setOnFinished(event -> {
+                        copySystemInfoButton.setText(COPY_SYSTEM_INFO);
+                        copySystemInfoButton.setGraphic(null);
+                    });
                     reset.play();
                 },
                 "No se ha podido leer la información del sistema.");
