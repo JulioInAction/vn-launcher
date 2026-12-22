@@ -36,8 +36,8 @@ etiqueta `vX.Y.Z`, en un Windows de GitHub:
 2. Comprueba que la etiqueta coincide con la `<version>` del `pom.xml`.
 3. Pasa los tests y crea el instalador con `mvn clean package -P instalador`.
 4. Lo copia como `VN-Launcher-X.Y.Z.exe` y escribe `VN-Launcher-X.Y.Z.exe.sha256` con el formato de
-   `sha256sum` (`<hash en minúsculas>  <nombre>`). La función «Descargar e instalar» usará
-   ese archivo para comprobar la descarga.
+   `sha256sum` (`<hash en minúsculas>  <nombre>`). «Descargar e instalar» usa ese archivo para comprobar
+   la descarga.
 5. Crea una release **en borrador** con los dos archivos y, como notas, la sección `## [X.Y.Z]` del
    `CHANGELOG.md`.
 
@@ -317,9 +317,26 @@ de seguridad (`ProfileService`):
 `vn-launcher.lock` (`FileChannel.tryLock`). Si otra VN Launcher lo tiene, sale «VN Launcher ya está
 abierto» y esta se cierra. Si la app se cierra de golpe, el sistema suelta el bloqueo solo.
 
+## Actualizaciones
+
+`UpdateService` pregunta a GitHub por la última release (`/releases/latest`, que no devuelve borradores)
+y la compara con la versión instalada. Si trae el instalador (`VN-Launcher-X.Y.Z.exe` y su `.sha256`),
+`UpdateInstaller` lo descarga desde Ajustes → Acerca de:
+
+1. Baja la huella; si falta o no es un SHA-256, se para ahí.
+2. Baja el instalador a un `.part` dentro de una carpeta temporal (`vn-launcher-update…`), calculando el
+   SHA-256 mientras llega y avisando del progreso.
+3. Comprueba que pesa lo que dice la release y que el hash coincide con la huella. Si algo no cuadra, o se
+   cancela, se borra todo y no se ejecuta nada.
+4. Pide confirmación, lanza el `.exe` (asistente normal) y cierra la app.
+
+Al arrancar se borran las carpetas `vn-launcher-update…` de más de un día, porque la app no puede borrar
+el instalador que acaba de lanzar. Para probarlo sin una release real: `tools/fake-release-server/server.py`
+(ver `tools/fake-release-server/server.py`).
+
 ## Estado y planes
 
-La 1.0.0 está publicada y la 1.0.1 está preparada. Lo pendiente («Descargar e instalar», tamaño de las
+La 1.0.1 está publicada. Lo pendiente (tamaño de las
 portadas, traducción al inglés, Discord Rich Presence, sincronizar con la lista de VNDB, Linux y Steam Deck)
 queda para próximas versiones.
 

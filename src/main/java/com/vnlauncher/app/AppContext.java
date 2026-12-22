@@ -31,6 +31,7 @@ import com.vnlauncher.service.RouteService;
 import com.vnlauncher.service.ScreenshotService;
 import com.vnlauncher.service.SettingsService;
 import com.vnlauncher.service.ShelfService;
+import com.vnlauncher.service.UpdateInstaller;
 import com.vnlauncher.service.UpdateService;
 import com.vnlauncher.service.VnDetailsService;
 import com.vnlauncher.util.AppPaths;
@@ -90,6 +91,7 @@ public final class AppContext {
     private final PreviewService previewService;
     private final CacheCleanupService cacheCleanupService;
     private final UpdateService updateService;
+    private final UpdateInstaller updateInstaller;
     /** Si falló la copia de antes de actualizar (se avisa al abrir la ventana); si no, null. */
     private final Exception preMigrationBackupError;
 
@@ -132,6 +134,8 @@ public final class AppContext {
         this.previewService = previewService;
         this.cacheCleanupService = cacheCleanupService;
         this.updateService = updateService;
+        // Solo necesita el cliente HTTP, que ya existe: se crea aquí
+        this.updateInstaller = new UpdateInstaller(httpClient, null, UpdateInstaller.systemLauncher());
         this.preMigrationBackupError = preMigrationBackupError;
         // Solo necesita la caché de imágenes: se crea aquí, como RefreshService
         this.screenshotService = new ScreenshotService(imageCache);
@@ -215,7 +219,8 @@ public final class AppContext {
                 new ShelfService(new ShelfRepository(database), clock),
                 new PreviewService(vnRepository, new VnDetailsRepository(database), clock),
                 new CacheCleanupService(database, imageCache, clock),
-                new UpdateService(httpClient, updatesEndpoint(), AppInfo.VERSION, settingsService, clock),
+                new UpdateService(httpClient, updatesEndpoint(), AppInfo.VERSION, settingsService, clock,
+                        updatesDownloadPrefix()),
                 backupError);
     }
 
@@ -230,6 +235,8 @@ public final class AppContext {
             } catch (IOException | SQLException e) {
                 LOG.log(System.Logger.Level.WARNING, "No se pudo hacer la copia semanal", e);
             }
+            // Instaladores de actualizaciones anteriores: la app se cerró al lanzarlos y no pudo borrarlos
+            UpdateInstaller.cleanLeftovers(null, Duration.ofDays(1));
             try {
                 cacheCleanupService.cleanUp(); // VNs vistas en la búsqueda y no añadidas, tras 30 días
             } catch (SQLException e) {
@@ -242,6 +249,19 @@ public final class AppContext {
     private static URI updatesEndpoint() {
         String override = System.getProperty("vnlauncher.updates.url");
         return override == null ? UpdateService.LATEST_RELEASE : URI.create(override);
+    }
+
+    /**
+     * De dónde se aceptan descargas de instaladores: las releases del repositorio. Con
+     * {@code -Dvnlauncher.updates.url} (solo pruebas), el mismo servidor local al que apunta la comprobación.
+     */
+    private static String updatesDownloadPrefix() {
+        String override = System.getProperty("vnlauncher.updates.url");
+        if (override == null) {
+            return UpdateService.DOWNLOAD_PREFIX;
+        }
+        URI uri = URI.create(override);
+        return uri.getScheme() + "://" + uri.getAuthority() + "/";
     }
 
     /** Se llama al cerrar la ventana: corta las tareas y conexiones pendientes. */
@@ -324,6 +344,11 @@ public final class AppContext {
     /** Aviso de versiones nuevas (GitHub). */
     public UpdateService updateService() {
         return updateService;
+    }
+
+    /** «Descargar e instalar» una versión nueva. */
+    public UpdateInstaller updateInstaller() {
+        return updateInstaller;
     }
 
     /** «Mis estanterías». */
