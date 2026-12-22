@@ -103,6 +103,9 @@ public class SettingsController {
     @FXML private Label leStatusLabel;
     @FXML private HBox themeBox;
     @FXML private HBox namesBox;
+    @FXML private VBox scanFoldersBox;
+    @FXML private Button scanAddButton;
+    @FXML private Button scanAgainButton;
     @FXML private HBox languageBox;
     @FXML private HBox spoilersBox;
     @FXML private HBox blurBox;
@@ -148,6 +151,7 @@ public class SettingsController {
         themeBox.getChildren().add(theme);
         namesBox.getChildren().add(names);
         languageBox.getChildren().add(language);
+        renderScanFolders();
         language.setValue(Messages.language());
         language.valueProperty().addListener((obs, was, chosen) -> onLanguageChosen(chosen));
         spoilersBox.getChildren().add(spoilers);
@@ -206,6 +210,57 @@ public class SettingsController {
                             save(() -> ctx.settingsService().setWeeklyBackups(now)));
                 },
                 Messages.text("settings.no_han_podido_cargar_ajustes"));
+    }
+
+    // =========================================================== Carpetas de juegos
+
+    /** La lista de carpetas escaneadas, cada una con «Quitar». */
+    private void renderScanFolders() {
+        BackgroundTasks.run(ctx.background(), () -> ctx.settingsService().scanFolders(),
+                folders -> {
+                    scanFoldersBox.getChildren().clear();
+                    scanAgainButton.setDisable(folders.isEmpty());
+                    if (folders.isEmpty()) {
+                        Label none = new Label(Messages.text("settings.scan_none"));
+                        none.getStyleClass().add("muted");
+                        scanFoldersBox.getChildren().add(none);
+                    }
+                    for (Path folder : folders) {
+                        Label path = new Label(DisplayPaths.forDisplay(folder));
+                        path.getStyleClass().add("mono-box");
+                        path.setTooltip(new Tooltip(folder.toString()));
+                        path.setMaxWidth(Double.MAX_VALUE);
+                        HBox.setHgrow(path, Priority.ALWAYS);
+                        Button remove = new Button(Messages.text("settings.scan_remove"));
+                        remove.getStyleClass().add("small-button");
+                        remove.setMinWidth(Region.USE_PREF_SIZE);
+                        remove.setOnAction(event -> removeScanFolder(folders, folder));
+                        HBox row = new HBox(12, path, remove);
+                        row.setAlignment(Pos.CENTER_LEFT);
+                        scanFoldersBox.getChildren().add(row);
+                    }
+                },
+                Messages.text("scan.read_failed"));
+    }
+
+    private void removeScanFolder(List<Path> folders, Path folder) {
+        List<Path> remaining = folders.stream().filter(f -> !f.equals(folder)).toList();
+        BackgroundTasks.run(ctx.background(), () -> {
+                    ctx.settingsService().setScanFolders(remaining);
+                    return null;
+                },
+                saved -> renderScanFolders(),
+                Messages.text("settings.scan_save_failed"));
+    }
+
+    @FXML
+    private void onScanAdd() {
+        ScanFlow.scanNewFolder(scanAddButton, ctx, this::renderScanFolders);
+    }
+
+    @FXML
+    private void onScanAgain() {
+        ScanFlow.rescan(scanAgainButton, ctx, this::renderScanFolders);
     }
 
     // =========================================================== Idioma

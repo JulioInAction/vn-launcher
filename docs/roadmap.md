@@ -1,6 +1,6 @@
 # Plan después de la 1.0
 
-Estado a 22/12/2026: la 1.0.1 está publicada y la 1.1.0, preparada. Este documento recoge **todo lo pendiente**, en el orden
+Estado a 22/12/2026: la 1.1.0 está publicada. Este documento recoge **todo lo pendiente**, en el orden
 recomendado, con lo necesario para hacer cada punto en una conversación nueva.
 
 Cómo usarlo:
@@ -19,7 +19,7 @@ Cómo usarlo:
 | Versión | Contenido | Puntos |
 |---|---|---|
 | 1.0.1 | Construir el instalador con una GitHub Action, más arreglos pequeños | 0, 1 |
-| 1.1.0 (preparada) | Descargar e instalar desde la app, tamaño de las portadas, orden por sagas y nombres japoneses o localizados, traducción al inglés | 2, 3, 8, 4 |
+| 1.1.0 (publicada) | Descargar e instalar desde la app, tamaño de las portadas, orden por sagas y nombres japoneses o localizados, traducción al inglés | 2, 3, 8, 4 |
 | 1.2.0 | Discord Rich Presence | 5 |
 | 1.3.0 | Sincronizar con la lista de VNDB | 6 |
 | algún día | Linux y Steam Deck | 7 |
@@ -348,3 +348,47 @@ modos de nombre se ven bien en la biblioteca y la ficha. Queda que el usuario lo
 ### Pendiente (no se hizo, a petición o por alcance)
 - Otros sitios que aún enseñan el nombre romanizado: mensajes de error al lanzar, el diálogo de quitar, el de rutas.
 - Las relaciones que no son secuela/precuela no se guardan (si algún día hacen falta, habría que volver a pedirlas).
+
+---
+
+## ~~9. Escanear carpetas de juegos~~ — hecho (falta mirarlo en Windows)
+
+**Petición del usuario (22/12/2026):** poder elegir un directorio, escanear sus `.exe` para ver qué tiene instalado la
+persona y añadirlo a la biblioteca.
+
+Decisiones del usuario:
+- **Lista para revisar:** nada entra en la biblioteca sin confirmarlo. Cada juego sale con la novela de VNDB que se
+  propone, una casilla y «Cambiar…».
+- **Cada carpeta con un `.exe`, hasta 3 niveles** (`Juegos/CLANNAD/clannad.exe` o `Juegos/Key/CLANNAD/clannad.exe`).
+- **Se recuerdan las carpetas** (Ajustes → «Carpetas de juegos», con «Quitar», «Añadir carpeta…» y «Escanear de nuevo»);
+  solo se escanea cuando el usuario lo pide, sin vigilar en segundo plano.
+- Botón: «Añadir VN» pasa a ser un menú (Buscar en VNDB / Escanear una carpeta… / Escanear de nuevo mis carpetas) y la
+  biblioteca vacía ofrece las dos cosas.
+
+Cómo está hecho:
+- `GameFolderScanner` (lógica pura): cada carpeta con un ejecutable de juego es un juego y no se mira dentro de ella. Se
+  descartan instaladores, desinstaladores, configuración, redistribuibles y utilidades (`unins000`, `vcredist`, `DXSETUP`,
+  `config`, `設定`, `LEProc`…). Propone el `.exe` que más se parece al nombre de la carpeta y, si ninguno, el más grande; los
+  demás quedan como alternativas. No sigue enlaces simbólicos, ignora carpetas del sistema y tiene topes (20 000 carpetas,
+  1 000 juegos). Los juegos cuyo ejecutable ya está en la biblioteca no se proponen.
+- `GameNames`: limpia el nombre de la carpeta para buscar (`[Key] CLANNAD`, `Fate_stay_night v1.02`, `(RJ01234567)` →
+  texto limpio) y puntúa el parecido (Levenshtein + contención) contra el título romanizado, el original y el inglés.
+- `FolderScanService`: busca cada juego en VNDB (**una petición por juego**, con el límite compartido; con muchos tarda),
+  ordena por parecido y marca la confianza (segura ≥ 0,85, probable ≥ 0,6, dudosa, sin coincidencia). Se marcan de
+  entrada las seguras y probables. Una novela que ya está sin ejecutable solo recibe el de la carpeta; una que ya lo tiene
+  no se toca. Si VNDB falla a medias se muestra lo conseguido y el motivo.
+- Interfaz: `ScanFoldersDialog` (progreso, lista y «Añadir N novelas»), `PickNovelDialog` («Cambiar…», con las candidatas y
+  un buscador), `ScanFlow` (elegir carpeta, añadir, resumen y recordar carpetas).
+- La clave `library.scan_folders` es de este ordenador (rutas): `PendingOperations.keepLocalSettings` la conserva.
+
+Tests: `GameFolderScannerTest`, `GameNamesTest`, `FolderScanServiceTest` (con un VNDB falso local) y los de ajustes. En Xvfb,
+con una carpeta de juegos falsos y la API real de VNDB: encontró 7 juegos de 8 carpetas (descartó la de solo utilidades),
+acertó CLANNAD, Fate/stay night, Little Busters!, Ever17 y Muv-Luv, marcó «sin coincidencia» el inventado, ofreció poner
+ejecutable a Steins;Gate (que ya estaba sin él), y «Cambiar…» buscó y sustituyó la novela.
+
+**Falta:** mirarlo en Windows con una carpeta de juegos de verdad (el selector de carpetas es el del sistema, que en Xvfb no
+se pudo abrir; allí se probó con la carpeta ya guardada) y ver cuántos aciertos da con nombres reales.
+
+**Ideas para más adelante (no hechas):** buscar por código de DLsite (`RJ…`) o de Steam cuando la carpeta lo lleva, leer el
+título del `.exe` (propiedades del archivo) y mirar las instalaciones del registro de Windows.
+

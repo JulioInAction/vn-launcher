@@ -13,7 +13,7 @@
 
 <!-- Ajustes (docs/design/mockups/settings-*.png). Cada bloque es una tarjeta con filas de
      "etiqueta + explicación" a la izquierda y el control a la derecha.
-     Los HBox vacíos con fx:id (themeBox, namesBox, spoilersBox, blurBox) los rellena SettingsController con
+     Los HBox vacíos con fx:id (themeBox, namesBox, spoilersBox, blurBox, scanFoldersBox) los rellena SettingsController con
      controles propios (Segmented, Switch).
      minWidth="-Infinity" (= USE_PREF_SIZE) en botones y valores: si falta sitio, que se estreche la
      explicación de la izquierda y no el botón ("Exam...").
@@ -90,6 +90,17 @@
                            styleClass="settings-desc" wrapText="true"/>
                 </VBox>
                 <HBox fx:id="blurBox" maxHeight="-Infinity"/>
+            </HBox>
+        </VBox>
+
+        <!-- ================================================= Carpetas de juegos -->
+        <VBox styleClass="card, settings-card">
+            <Label text="%settingsview.scan_title" styleClass="settings-card-title"/>
+            <Label text="%settingsview.scan_desc" styleClass="settings-desc" wrapText="true"/>
+            <VBox fx:id="scanFoldersBox" spacing="8"/>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Button fx:id="scanAddButton" text="%settings.scan_add" onAction="#onScanAdd" minWidth="-Infinity"/>
+                <Button fx:id="scanAgainButton" text="%settings.scan_again" onAction="#onScanAgain" minWidth="-Infinity"/>
             </HBox>
         </VBox>
 

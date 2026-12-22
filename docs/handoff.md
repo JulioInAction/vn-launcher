@@ -1,7 +1,7 @@
 # Traspaso: VN Launcher después de la 1.0
 
-Estado a 22/12/2026. **La 1.0.1 está publicada** (etiqueta `v1.0.1`, con `VN-Launcher-1.0.1.exe`); la **1.1.0 está
-preparada** (versión y `CHANGELOG` listos; falta etiquetar `v1.1.0`). `main` compila y pasa sus 351 tests.
+Estado a 22/12/2026. **La 1.1.0 está publicada** (etiqueta `v1.1.0`, con `VN-Launcher-1.1.0.exe`). Lo que se añada desde entonces
+(escanear carpetas...) va en `## [Sin publicar]` del `CHANGELOG.md` hasta la siguiente versión. `main` compila y pasa sus 383 tests.
 
 Este documento es para empezar una conversación nueva sin contexto. Léelo entero antes de tocar nada.
 El trabajo pendiente, con el detalle de cada tarea, está en [`roadmap.md`](roadmap.md). Para arrancar
@@ -154,7 +154,7 @@ Recursos: `src/main/resources/com/vnlauncher/ui/` (`styles.css` y un `.fxml` por
 Tablas: `vn`, `developer`, `vn_developer`, `vn_relation`, `character`, `vn_character`, `vn_tag`, `vn_screenshot`
 (caché de VNDB); `library_entry`, `route`, `play_session`, `shelf`, `shelf_entry`, `setting` (del
 usuario). Claves de `setting`: `theme`, `content.blur`, `content.show_spoilers`,
-`locale_emulator.path`, `window`, `backup.weekly`, `library.sort`, `library.cover_size`, `display.names`, `language`, `updates.on_start`,
+`locale_emulator.path`, `window`, `backup.weekly`, `library.sort`, `library.cover_size`, `library.scan_folders`, `display.names`, `language`, `updates.on_start`,
 `updates.notified`.
 
 Datos en disco (`AppPaths`): `library.db`, `images/` (caché), `covers/` (portadas propias),
@@ -207,6 +207,9 @@ hay una restauración o importación pendiente.
   anterior a la 1.1 (`LinksBackfillService`). Guardar una VN con `linksFetched = false` no pisa lo guardado.
 - Nombres de las novelas (`display.names`: romanizado, original, localizado = título oficial en inglés), viaja con
   el perfil. Siempre con `ctx.names().title(vn)` / `subtitle(vn)` al dibujar un nombre, nunca `vn.title()` directo.
+- Escanear carpetas: nada entra en la biblioteca sin que el usuario lo vea en la lista (`ScanFoldersDialog`). Cada juego
+  cuesta una petición a VNDB. Las carpetas escaneadas (`library.scan_folders`) son rutas de este ordenador: no viajan con
+  el perfil. Una novela que ya tiene ejecutable no se toca.
 - Tamaño de las portadas (`library.cover_size`, 120–260, por defecto 176): **de este ordenador**, no viaja con
   el perfil (`PendingOperations.keepLocalSettings`). Cada portada se carga una vez a 260 px y se reduce
   (`CoverView.bindSize`). En el CSS del `Slider`, el radio de `.track` no puede ser 999 (ver `roadmap.md`).
@@ -269,4 +272,4 @@ hay una restauración o importación pendiente.
 | 1.0 · fase 13 | Versión 1.0.0, licencia MIT, `CHANGELOG.md`, pantalla de licencia en el instalador; publicada el 22/11/2026 |
 | Después | Renombrado de archivos y carpetas a minúsculas, sin tildes y en inglés (`docs/design`, `installer.txt`...) |
 | 1.0.1 | Roadmap puntos 0 y 1: iconos vectoriales y GitHub Action de la release. Publicada el 22/12/2026 |
-| 1.1.0 (preparada) | Punto 2: «Descargar e instalar» desde la app (falta probarlo en Windows con una release real). Punto 3: tamaño de las portadas. Punto 8: orden por sagas y nombres. Punto 4: traducción al inglés (falta revisar el inglés) |
+| 1.1.0 (publicada) | Punto 2: «Descargar e instalar» desde la app (falta probarlo en Windows con una release real). Punto 3: tamaño de las portadas. Punto 8: orden por sagas y nombres. Punto 4: traducción al inglés (falta revisar el inglés) |

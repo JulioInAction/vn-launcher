@@ -335,6 +335,20 @@ Los textos de la interfaz están en `src/main/resources/com/vnlauncher/i18n/mess
 - Tests: los dos idiomas con las mismas claves, plantillas formateables, `%clave` de los FXML existentes y ningún literal en
   español suelto en `ui/` o `model/`.
 
+## Escanear carpetas de juegos
+
+«Añadir VN → Escanear una carpeta…» (y «Carpetas de juegos» en Ajustes):
+
+1. `GameFolderScanner` recorre la carpeta (hasta 3 niveles): cada carpeta con un `.exe` que no sea un instalador, una
+   utilidad o un programa de configuración es un juego, y no se mira dentro de ella. Propone el `.exe` que más se parece
+   al nombre de la carpeta, o el más grande.
+2. `FolderScanService` busca cada juego en VNDB con el nombre de la carpeta limpio (`GameNames.searchText`: sin `[marca]`,
+   `(RJ…)`, versiones…) y puntúa el parecido con el título romanizado, el original y el inglés. **Una petición por juego.**
+3. `ScanFoldersDialog` enseña la lista: casilla, novela propuesta, qué tan segura es, y «Cambiar…» (`PickNovelDialog`).
+4. Al confirmar, `FolderScanService.apply` añade las novelas y les pone su ejecutable; las que ya tenían uno no se tocan.
+
+Las carpetas escaneadas se guardan en `library.scan_folders` para «Escanear de nuevo».
+
 ## Orden por sagas y nombres
 
 - **Sagas (`SagaOrder`):** «Ordenar por → Título» agrupa las novelas conectadas por secuelas y precuelas
@@ -365,7 +379,7 @@ el instalador que acaba de lanzar. Para probarlo sin una release real: `tools/fa
 
 ## Estado y planes
 
-La 1.0.1 está publicada y la 1.1.0 está preparada. Lo pendiente (Discord Rich Presence, sincronizar con la lista de
+La 1.1.0 está publicada. Lo pendiente (Discord Rich Presence, sincronizar con la lista de
 VNDB, Linux y Steam Deck) está detallado en [`roadmap.md`](roadmap.md); la forma de trabajar y las decisiones que no se deben
 romper, en [`handoff.md`](handoff.md).
 
