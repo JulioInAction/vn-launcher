@@ -379,7 +379,7 @@ el instalador que acaba de lanzar. Para probarlo sin una release real: `tools/fa
 
 ## Estado y planes
 
-La 1.1.0 está publicada. Lo pendiente (Discord Rich Presence, sincronizar con la lista de
+La 1.1.0 está publicada y la 1.2.0, preparada. Lo pendiente (Discord Rich Presence, sincronizar con la lista de
 VNDB, Linux y Steam Deck) queda para próximas versiones.
 
 ## Licencias
