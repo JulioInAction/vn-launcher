@@ -104,51 +104,36 @@ datos.
 
 ---
 
-## 3. Deslizador del tamaño de las portadas (1.1)
+## ~~3. Deslizador del tamaño de las portadas (1.1)~~ — hecho (falta mirarlo en Windows)
 
-**Objetivo:** cambiar en tiempo real el tamaño de las portadas de la biblioteca con un deslizador y
-con Ctrl + rueda del ratón.
+En la fila de «Ordenar por» de la biblioteca hay una cápsula con borde: lupa «−», pista rosa con su
+tirador y lupa «+». También se cambia con **Ctrl + rueda** sobre la biblioteca y **Ctrl + 0** vuelve al
+tamaño por defecto. Todas las portadas, los títulos y los chips de estado siguen el tamaño en vivo.
 
-**Qué hay ya:**
-- `ui/LibraryController.java`: `COVER_WIDTH = 176`, `COVER_HEIGHT = 264` (proporción 2:3), usados en
-  `createTile`, `grid.setPrefTileWidth` y los `maxWidth` de título y desarrollador.
-- `ui/CoverView.java`: tamaño fijo en el constructor (min, pref y max), recorte redondeado fijo, y la
-  imagen se pide ya al tamaño final por la escala de la pantalla (`new Image(url, width * scale, …)`).
-- La franja «Continuar» y las fichas no cambian.
+Decisiones del usuario:
+- Rango **120–260 px** de ancho (alto = ancho × 1,5), por defecto **176** (el de siempre).
+- Dónde va: como en la maqueta que mandó (cápsula con las dos lupas, a la derecha de «Ordenar por»).
+- El tamaño es **de este ordenador** (`library.cover_size`): `PendingOperations.keepLocalSettings` lo
+  conserva al restaurar o importar, y si aquí no había, vuelve el de por defecto.
+- Ctrl + 0 restablece, y Ctrl + rueda cambia el tamaño.
 
-**Decisión ya tomada (traspaso de la 1.0):** cada portada se carga **una sola vez** a 260 px × escala
-de pantalla, con suavizado, y el `ImageView` la reduce al tamaño elegido. Si así va a tirones,
-**avisar al usuario antes de cambiar de enfoque**.
+Cómo está hecho:
+- `service/CoverSize`: límites, redondeo, saltos de 8 px y la lectura del ajuste (si falta o está fuera del
+  rango, 176); `CoverSize.Wheel` acumula lo que manda la rueda (40 por muesca; un panel táctil manda muchos
+  valores pequeños). Con tests.
+- Cada portada se carga **una sola vez a 260 px** (× escala de pantalla) y el `ImageView` la reduce
+  (`CoverView.bindSize`): cambiar el tamaño no vuelve a leer imágenes. Si con muchas novelas fuera a tirones,
+  avisar al usuario antes de cambiar de enfoque.
+- `ui/CoverSizeControl`: la cápsula. Las lupas son botones (un salto cada clic). El relleno rosa de la pista
+  es un degradado puesto a mano, porque JavaFX no pinta esa parte.
+- Se guarda 400 ms después del último movimiento. Un valor que no se entienda vuelve al de por defecto.
+- Trampa: el radio de las esquinas de `.slider .track` **no puede ser 999** (como en las píldoras): `SliderSkin`
+  lo usa para calcular el largo de la pista y la dibuja kilométrica. Se queda en 2.
 
-**Propuesta:**
-1. Rango de 120 a 260 px de ancho (alto = ancho × 1,5), por defecto 176 (el de ahora).
-2. `LibraryController` tiene un `DoubleProperty coverWidth`. Lo enlazan:
-   - `grid.prefTileWidthProperty()` y los `maxWidth` de los textos;
-   - un `CoverView` redimensionable: constructor o fábrica nueva que reciba la propiedad y enlace
-     tamaño, recorte (`Rectangle` del clip) y `fitWidth`/`fitHeight` del `ImageView`. La etiqueta
-     «Sensible» y la insignia «No encontrado» se recolocan solas en el `StackPane`. El `CoverView` de
-     tamaño fijo se queda como está para el resto de pantallas.
-3. Deslizador en la fila de los filtros, entre los chips y «Ordenar por» (o en la cabecera, junto al
-   ojo): un `Slider` con iconos de portada pequeña y grande a los lados (`Icons`).
-4. Ctrl + rueda: filtro de `ScrollEvent` en el `ScrollPane` de la biblioteca; con `isShortcutDown()`
-   cambia el tamaño a saltos (por ejemplo, 8 px) y consume el evento para que no se desplace la página.
-5. Se guarda en `setting` (`library.cover_size`) con un retraso (`PauseTransition` de 400 ms) para no
-   escribir en cada movimiento. Un valor que no se entienda o esté fuera del rango vuelve al de por defecto.
-6. La lógica pura (límites, saltos de la rueda, leer el ajuste) en una clase sin interfaz con tests.
-
-**Tests:** límites y redondeo; Ctrl + rueda arriba y abajo; ajuste por defecto, guardado y valor raro;
-si es un ajuste de este ordenador, `PendingOperations.keepLocalSettings` lo conserva al importar un perfil.
-
-**Comprobación:** biblioteca con muchas novelas (200 o más) en Xvfb; mover el deslizador y mirar que
-no va a tirones ni se ven borrosas. Para tener tantas sin gastar peticiones a VNDB, preparar la base
-de datos de pruebas con un script que copie filas e imágenes locales.
-
-**Preguntas para el usuario:**
-- Rango y tamaño por defecto (propuesta: 120–260, 176).
-- ¿Dónde va el deslizador?
-- ¿El tamaño es de este ordenador (como la ventana: no cambia al importar un perfil) o viaja con el
-  perfil? Propuesta: de este ordenador, porque depende de la pantalla.
-- ¿Ctrl + 0 para volver al tamaño por defecto?
+Probado: tests de la lógica, del ajuste y de que importar un perfil no lo cambia; en Xvfb con 61 novelas, en
+los dos temas: lupas, Ctrl + rueda (cada dirección), Ctrl + 0, el mínimo de 120 y que se recuerda al
+reabrir. Con dibujo por software no se puede juzgar la fluidez: **queda que el usuario lo mire en
+Windows con muchas novelas** (200 o más) y avise si va a tirones o se ven borrosas.
 
 ---
 
