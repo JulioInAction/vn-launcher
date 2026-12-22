@@ -2,6 +2,7 @@ package com.vnlauncher.service;
 
 import com.vnlauncher.db.repo.LibraryRepository;
 import com.vnlauncher.model.LibraryEntry;
+import com.vnlauncher.util.Messages;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -94,19 +95,19 @@ public class LaunchService {
      */
     public LaunchedGame launch(String vnId, boolean withoutLocaleEmulator) throws LaunchException, SQLException {
         if (tracker.isRunning(vnId)) {
-            throw new LaunchException(LaunchException.Reason.ALREADY_RUNNING, "El juego ya está abierto.");
+            throw new LaunchException(LaunchException.Reason.ALREADY_RUNNING, Messages.text("launchsvc.juego_ya_esta_abierto"));
         }
         LibraryEntry entry = library.findByVnId(vnId)
                 .orElseThrow(() -> new IllegalArgumentException(vnId + " no está en la biblioteca"));
 
         if (!entry.hasExecutable()) {
             throw new LaunchException(LaunchException.Reason.NO_EXECUTABLE,
-                    "Elige primero el ejecutable del juego.");
+                    Messages.text("launchsvc.elige_primero_ejecutable_juego"));
         }
         Path exe = Path.of(entry.exePath());
         if (!Files.isRegularFile(exe)) {
             throw new LaunchException(LaunchException.Reason.EXECUTABLE_NOT_FOUND,
-                    "No se encuentra el ejecutable:\n" + exe + "\n¿Has movido o desinstalado el juego?", exe);
+                    Messages.format("launchsvc.exe_not_found", exe), exe);
         }
         Path gameDir = exe.toAbsolutePath().getParent();
 
@@ -133,12 +134,12 @@ public class LaunchService {
                 .orElseThrow(() -> new IllegalArgumentException(vnId + " no está en la biblioteca"));
         if (!entry.hasConfigExecutable()) {
             throw new LaunchException(LaunchException.Reason.NO_EXECUTABLE,
-                    "Elige primero el programa de configuración.");
+                    Messages.text("launchsvc.elige_primero_programa_configuracion"));
         }
         Path exe = Path.of(entry.configExePath());
         if (!Files.isRegularFile(exe)) {
             throw new LaunchException(LaunchException.Reason.EXECUTABLE_NOT_FOUND,
-                    "No se encuentra el programa de configuración:\n" + exe, exe);
+                    Messages.format("launchsvc.config_not_found", exe), exe);
         }
         boolean useLe = entry.useLocaleEmulator() && !withoutLocaleEmulator;
         List<String> command = buildCommand(useLe, entry.leProfile(), exe);
@@ -154,11 +155,11 @@ public class LaunchService {
             Optional<Path> leProc = settings.localeEmulatorPath();
             if (leProc.isEmpty()) {
                 throw new LaunchException(LaunchException.Reason.LOCALE_EMULATOR_NOT_CONFIGURED,
-                        "Indica dónde está LEProc.exe para usar Locale Emulator.");
+                        Messages.text("launchsvc.indica_donde_esta_leproc_exe"));
             }
             if (!Files.isRegularFile(leProc.get())) {
                 throw new LaunchException(LaunchException.Reason.LOCALE_EMULATOR_NOT_FOUND,
-                        "No se encuentra LEProc.exe en:\n" + leProc.get(), leProc.get());
+                        Messages.format("launchsvc.le_not_found", leProc.get()), leProc.get());
             }
             command.add(leProc.get().toString());
             if (leProfile != null && !leProfile.isBlank()) {
@@ -198,7 +199,7 @@ public class LaunchService {
                 }
             }
             throw new LaunchException(LaunchException.Reason.START_FAILED,
-                    "No se pudo arrancar el juego: " + e.getMessage(), e);
+                    Messages.format("launchsvc.start_failed", e.getMessage()), e);
         }
     }
 

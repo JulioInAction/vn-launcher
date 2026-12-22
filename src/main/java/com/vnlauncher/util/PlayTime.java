@@ -11,21 +11,24 @@ public final class PlayTime {
         long hours = seconds / 3600;
         long minutes = (seconds % 3600) / 60;   // % = resto de la división
         if (hours == 0) {
-            return minutes + " min";
+            return Messages.format("playtime.minutes", minutes);
         }
-        return minutes == 0 ? hours + " h" : hours + " h " + minutes + " min";
+        return minutes == 0 ? Messages.format("playtime.hours", hours)
+                : Messages.format("playtime.hours_minutes", hours, minutes);
     }
 
     /** Total de un perfil entero: «312 h», o en minutos si no llega a una hora («45 min», «0 min»). */
     public static String formatTotal(long seconds) {
-        return seconds < 3600 ? String.format("%d min", seconds / 60) : String.format("%d h", seconds / 3600);
+        return seconds < 3600 ? Messages.format("playtime.minutes", seconds / 60)
+                : Messages.format("playtime.hours", seconds / 3600);
     }
 
     /** Formato corto para las tarjetas: "36 h", "45 min" o "Sin jugar". */
     public static String formatShort(long seconds) {
         if (seconds < 60) {
-            return "Sin jugar";
+            return Messages.text("playtime.none");
         }
-        return seconds < 3600 ? seconds / 60 + " min" : seconds / 3600 + " h";
+        return seconds < 3600 ? Messages.format("playtime.minutes", seconds / 60)
+                : Messages.format("playtime.hours", seconds / 3600);
     }
 }

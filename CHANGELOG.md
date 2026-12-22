@@ -6,6 +6,9 @@ Todos los cambios importantes de VN Launcher. El formato sigue
 ## [Sin publicar]
 
 ### Novedades
+- **VN Launcher en inglés:** toda la aplicación está traducida. En Ajustes → Apariencia → Idioma eliges entre
+  español e inglés (la primera vez usa el idioma de tu sistema) y la aplicación se reinicia para cambiarlo. Los datos
+  que vienen de VNDB (descripciones, etiquetas, personajes) no se traducen.
 - **Orden por sagas:** «Ordenar por → Título» ya no es solo alfabético: las novelas que son secuela o precuela
   oficial una de otra salen juntas y en orden de lectura (por ejemplo, «Kara no Shoujo», «The Second Episode» y
   «The Last Episode»). Al actualizar, VN Launcher pide a VNDB los datos que faltan de tu biblioteca, en segundo plano.

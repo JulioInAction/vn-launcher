@@ -2,6 +2,7 @@ package com.vnlauncher.ui;
 
 import com.vnlauncher.api.VndbException;
 import com.vnlauncher.service.LaunchException;
+import com.vnlauncher.util.Messages;
 import javafx.application.Platform;
 import javafx.scene.Node;
 
@@ -34,10 +35,9 @@ public final class ErrorReporter {
 
     private static final System.Logger LOG = System.getLogger(ErrorReporter.class.getName());
 
-    static final String UNEXPECTED = "Ha ocurrido un error inesperado.";
-    static final String ADVICE_DATA_SAFE = "Tus datos no se han perdido: vuelve a intentarlo y, si sigue "
-            + "pasando, adjunta el registro al informar del problema.";
-    static final String ADVICE_GENERIC = "Si vuelve a pasar, adjunta el registro al informar del problema.";
+    static final String UNEXPECTED = Messages.text("errorreport.unexpected");
+    static final String ADVICE_DATA_SAFE = Messages.text("errorreport.advice_data_safe");
+    static final String ADVICE_GENERIC = Messages.text("errorreport.advice_generic");
     private static final String UNCAUGHT_LOG = "Error no capturado en el hilo %s";
 
     /** Mismo error repetido en menos de esto: no se vuelve a escribir en el registro. */

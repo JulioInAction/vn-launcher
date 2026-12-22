@@ -317,6 +317,24 @@ de seguridad (`ProfileService`):
 `vn-launcher.lock` (`FileChannel.tryLock`). Si otra VN Launcher lo tiene, sale «VN Launcher ya está
 abierto» y esta se cierra. Si la app se cierra de golpe, el sistema suelta el bloqueo solo.
 
+## Idiomas
+
+Los textos de la interfaz están en `src/main/resources/com/vnlauncher/i18n/messages_es.properties` y `messages_en.properties`
+(UTF-8) y se piden con `Messages.text(clave)` / `Messages.format(clave, argumentos)`; en los `.fxml`, con `%clave`
+(`Views.load` pasa los textos al `FXMLLoader`).
+
+- **El idioma se fija al arrancar** (`Main`): el de la clave `language` de Ajustes o, si nunca se eligió, el del sistema
+  (inglés si el sistema está en inglés, español en otro caso). Cambiarlo en Ajustes reinicia la app. Como no cambia con la
+  app abierta, las pantallas pueden guardar sus textos en constantes `static final`.
+- Son **plantillas completas**: `%s` para `String.format` y `{0}` para `MessageFormat` (con `choice` para los plurales; allí
+  los apóstrofos del inglés van dobles). Nunca se pegan trozos de frase.
+- Fechas, tamaños, números y nombres de idiomas y plataformas también salen de los textos (`format.*`, `lang.*`,
+  `platform.*`), porque el instalador no lleva `jdk.localedata`.
+- No se traducen: el registro de errores, los «Detalles técnicos» del diálogo de error, los identificadores guardados
+  (valores de `setting`, claves de color...) ni los datos de VNDB.
+- Tests: los dos idiomas con las mismas claves, plantillas formateables, `%clave` de los FXML existentes y ningún literal en
+  español suelto en `ui/` o `model/`.
+
 ## Orden por sagas y nombres
 
 - **Sagas (`SagaOrder`):** «Ordenar por → Título» agrupa las novelas conectadas por secuelas y precuelas

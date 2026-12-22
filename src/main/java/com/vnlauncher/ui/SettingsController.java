@@ -7,12 +7,14 @@ import com.vnlauncher.service.UpdateService;
 import com.vnlauncher.app.SystemInfo;
 import com.vnlauncher.model.BackupInfo;
 import com.vnlauncher.model.BlurLevel;
+import com.vnlauncher.model.Language;
 import com.vnlauncher.model.NamePreference;
 import com.vnlauncher.model.ProfilePreview;
 import com.vnlauncher.model.Theme;
 import com.vnlauncher.service.InvalidDataFileException;
 import com.vnlauncher.util.DisplayPaths;
 import com.vnlauncher.util.Formats;
+import com.vnlauncher.util.Messages;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.concurrent.Task;
@@ -62,38 +64,33 @@ public class SettingsController {
                           boolean weeklyBackups, List<BackupInfo> backups, NamePreference names) {
     }
 
-    private static final String NO_BACKUPS = "Todavía no hay copias. La primera semanal se hace al abrir la app.";
+    private static final String NO_BACKUPS = Messages.text("settings.no_backups");
     /** «Antes de actualizar a 1.0.0 · 2,4 MB» */
     private static final String BACKUP_DETAILS = "%s · %s";
-    private static final String RESTORE = "Restaurar";
-    private static final String GAME_RUNNING_TITLE = "Hay un juego abierto";
-    private static final String GAME_RUNNING = "Cierra el juego antes de seguir: VN Launcher tiene que "
-            + "reiniciarse y se perdería el tiempo de juego de esta partida.";
-    private static final String CANNOT_RESTORE_TITLE = "No se puede restaurar esta copia";
-    private static final String EXPORT_TITLE = "Exportar perfil";
-    private static final String EXPORT_FILTER = "Perfil de VN Launcher (*.zip)";
-    private static final String EXPORTING = "Exportando…";
-    private static final String EXPORT = "Exportar…";
-    private static final String EXPORTED_TITLE = "Perfil exportado";
+    private static final String RESTORE = Messages.text("settings.restore");
+    private static final String GAME_RUNNING_TITLE = Messages.text("settings.game_running_title");
+    private static final String GAME_RUNNING = Messages.text("settings.game_running");
+    private static final String CANNOT_RESTORE_TITLE = Messages.text("settings.cannot_restore_title");
+    private static final String EXPORT_TITLE = Messages.text("settings.export_title");
+    private static final String EXPORT_FILTER = Messages.text("settings.export_filter");
+    private static final String EXPORTING = Messages.text("settings.exporting");
+    private static final String EXPORT = Messages.text("settings.export");
+    private static final String EXPORTED_TITLE = Messages.text("settings.exported_title");
     /** «Se ha guardado en %USERPROFILE%\Documents\vn-launcher-perfil-2026-11-21.zip. …» */
-    private static final String EXPORTED = "Se ha guardado en %s. Para usarlo en otro ordenador, ábrelo "
-            + "allí con «Importar…».";
-    private static final String EXPORT_FAILED = "No se ha podido exportar el perfil.";
-    private static final String IMPORT_TITLE = "Importar perfil";
-    private static final String OPENING = "Abriendo…";
-    private static final String IMPORT = "Importar…";
-    private static final String CANNOT_IMPORT_TITLE = "No se puede importar este perfil";
-    private static final String CONFIRM_RESTORE_TITLE = "¿Restaurar esta copia?";
+    private static final String EXPORTED = Messages.text("settings.exported");
+    private static final String EXPORT_FAILED = Messages.text("settings.export_failed");
+    private static final String IMPORT_TITLE = Messages.text("settings.import_title");
+    private static final String OPENING = Messages.text("settings.opening");
+    private static final String IMPORT = Messages.text("settings.import");
+    private static final String CANNOT_IMPORT_TITLE = Messages.text("settings.cannot_import_title");
+    private static final String CONFIRM_RESTORE_TITLE = Messages.text("settings.confirm_restore_title");
     /** «… como estaba el 21/11/2026, 10:42 (Semanal). …» */
-    private static final String CONFIRM_RESTORE = "Tu biblioteca volverá a estar como estaba el %s (%s). "
-            + "Lo que hayas cambiado después no estará, pero antes se guarda una copia de cómo está ahora, "
-            + "por si quieres volver atrás. VN Launcher se reiniciará para aplicarla.";
-    private static final String CONFIRM_RESTORE_BUTTON = "Restaurar y reiniciar";
-    private static final String RESTART_MANUALLY_TITLE = "Vuelve a abrir VN Launcher";
-    private static final String RESTART_MANUALLY = "La copia está lista, pero VN Launcher no ha podido "
-            + "reiniciarse solo. Se va a cerrar: ábrelo otra vez para terminar de restaurarla.";
-    private static final String COPY_SYSTEM_INFO = "Copiar información del sistema";
-    private static final String COPIED = "Copiada";
+    private static final String CONFIRM_RESTORE = Messages.text("settings.confirm_restore");
+    private static final String CONFIRM_RESTORE_BUTTON = Messages.text("settings.confirm_restore_button");
+    private static final String RESTART_MANUALLY_TITLE = Messages.text("settings.restart_manually_title");
+    private static final String RESTART_MANUALLY = Messages.text("settings.restart_manually");
+    private static final String COPY_SYSTEM_INFO = Messages.text("settings.copy_system_info");
+    private static final String COPIED = Messages.text("settings.copied");
 
     private final AppContext ctx;
     private final ThemeManager themeManager;
@@ -106,6 +103,7 @@ public class SettingsController {
     @FXML private Label leStatusLabel;
     @FXML private HBox themeBox;
     @FXML private HBox namesBox;
+    @FXML private HBox languageBox;
     @FXML private HBox spoilersBox;
     @FXML private HBox blurBox;
     @FXML private Label dataDirLabel;
@@ -130,6 +128,8 @@ public class SettingsController {
     private final HBox updateStatus = new HBox(16);
     /** true mientras «Comprobar ahora» espera a GitHub. */
     private boolean checkingUpdates;
+    private final Segmented<Language> language =
+            new Segmented<>(Arrays.asList(Language.values()), Language::label);
     private final Segmented<NamePreference> names =
             new Segmented<>(Arrays.asList(NamePreference.values()), NamePreference::label);
     private final Segmented<BlurLevel> blur =
@@ -147,6 +147,9 @@ public class SettingsController {
     private void initialize() {
         themeBox.getChildren().add(theme);
         namesBox.getChildren().add(names);
+        languageBox.getChildren().add(language);
+        language.setValue(Messages.language());
+        language.valueProperty().addListener((obs, was, chosen) -> onLanguageChosen(chosen));
         spoilersBox.getChildren().add(spoilers);
         blurBox.getChildren().add(blur);
         weeklyBackupsBox.getChildren().add(weeklyBackups);
@@ -156,7 +159,7 @@ public class SettingsController {
         openLogsButton.setDisable(ErrorReporter.logFile() == null);
         buildUpdates();
         appNameText.setText(AppInfo.NAME);
-        versionText.setText(" · versión " + AppInfo.VERSION);
+        versionText.setText(Messages.format("settings.version", AppInfo.VERSION));
 
         // --- Tema: el actual, y al elegir otro se aplica y se guarda (ThemeManager)
         theme.setValue(themeManager.chosen());
@@ -202,35 +205,70 @@ public class SettingsController {
                     weeklyBackups.selectedProperty().addListener((obs, was, now) ->
                             save(() -> ctx.settingsService().setWeeklyBackups(now)));
                 },
-                "No se han podido cargar los ajustes.");
+                Messages.text("settings.no_han_podido_cargar_ajustes"));
+    }
+
+    // =========================================================== Idioma
+
+    /**
+     * Cambiar de idioma reinicia la app (los textos se resuelven al arrancar). Se pide confirmar; si el usuario
+     * se arrepiente, el selector vuelve al idioma de ahora.
+     */
+    private void onLanguageChosen(Language chosen) {
+        if (chosen == null || chosen == Messages.language()) {
+            return; // el cambio vino de «volver al idioma de ahora»
+        }
+        String message = Messages.format("settings.language_restart", chosen.label());
+        if (ctx.launchService().isAnyRunning()) {
+            message += "\n\n" + Messages.text("settings.language_restart_game");
+        }
+        if (!Dialogs.confirm(languageBox, Messages.text("settings.language_restart_title"), message,
+                Messages.text("settings.language_restart_button"), false)) {
+            language.setValue(Messages.language());
+            return;
+        }
+        BackgroundTasks.runAndHandle(ctx.background(),
+                () -> {
+                    ctx.settingsService().setLanguage(chosen);
+                    return chosen;
+                },
+                saved -> {
+                    if (!relauncher.getAsBoolean()) {
+                        // El idioma ya está guardado: se ve la próxima vez que se abra
+                        Dialogs.info(languageBox, Messages.text("settings.language_manual_title"),
+                                Messages.text("settings.language_manual"));
+                    }
+                    Platform.exit(); // Main.stop() cierra todo y suelta el bloqueo; la nueva está esperando
+                },
+                error -> {
+                    language.setValue(Messages.language());
+                    ErrorReporter.report(Messages.text("settings.no_ha_podido_guardar_idioma"), error);
+                });
     }
 
     // =========================================================== Actualizaciones
 
-    private static final String NEW_VERSION = "Hay una versión nueva: %s";
-    private static final String CURRENT_VERSION = "Tienes la %s";
-    private static final String SEE_NEWS = "Ver novedades";
-    private static final String UP_TO_DATE = "Tienes la última versión · comprobado %s";
-    private static final String CHECK_FAILED = "No se ha podido comprobar si hay versiones nuevas";
-    private static final String NOT_CHECKED = "Todavía no se ha comprobado si hay versiones nuevas";
-    private static final String CHECK_NOW = "Comprobar ahora";
-    private static final String CHECKING = "Comprobando…";
-    private static final String CHECK_ON_START = "Buscar actualizaciones al arrancar";
-    private static final String INSTALL = "Descargar e instalar";
-    private static final String RETRY = "Reintentar";
-    private static final String CANCEL_DOWNLOAD = "Cancelar";
+    private static final String NEW_VERSION = Messages.text("settings.new_version");
+    private static final String CURRENT_VERSION = Messages.text("settings.current_version");
+    private static final String SEE_NEWS = Messages.text("settings.see_news");
+    private static final String UP_TO_DATE = Messages.text("settings.up_to_date");
+    private static final String CHECK_FAILED = Messages.text("settings.check_failed");
+    private static final String NOT_CHECKED = Messages.text("settings.not_checked");
+    private static final String CHECK_NOW = Messages.text("settings.check_now");
+    private static final String CHECKING = Messages.text("settings.checking");
+    private static final String CHECK_ON_START = Messages.text("settings.check_on_start");
+    private static final String INSTALL = Messages.text("settings.install");
+    private static final String RETRY = Messages.text("settings.retry");
+    private static final String CANCEL_DOWNLOAD = Messages.text("settings.cancel_download");
     /** «Descargando… 12,3 MB de 85,0 MB» */
-    private static final String DOWNLOADING = "Descargando… %s de %s";
-    private static final String VERIFYING = "Comprobando la descarga…";
-    private static final String DOWNLOAD_FAILED = "No se ha podido descargar la actualización. "
-            + "Comprueba tu conexión e inténtalo de nuevo.";
-    private static final String LAUNCH_FAILED = "No se ha podido abrir el instalador. Inténtalo de nuevo.";
-    private static final String CONFIRM_INSTALL_TITLE = "Instalar la versión %s";
-    private static final String CONFIRM_INSTALL = "Se cerrará VN Launcher para instalar la %s. Tu biblioteca y "
-            + "tus ajustes se conservan.";
-    private static final String CONFIRM_INSTALL_GAME = "Tienes un juego abierto: seguirá abierto, pero al cerrar "
-            + "VN Launcher se deja de contar su tiempo.";
-    private static final String INSTALL_NOW = "Instalar ahora";
+    private static final String DOWNLOADING = Messages.text("settings.downloading");
+    private static final String VERIFYING = Messages.text("settings.verifying");
+    private static final String DOWNLOAD_FAILED = Messages.text("settings.download_failed");
+    private static final String LAUNCH_FAILED = Messages.text("settings.launch_failed");
+    private static final String CONFIRM_INSTALL_TITLE = Messages.text("settings.confirm_install_title");
+    private static final String CONFIRM_INSTALL = Messages.text("settings.confirm_install");
+    private static final String CONFIRM_INSTALL_GAME = Messages.text("settings.confirm_install_game");
+    private static final String INSTALL_NOW = Messages.text("settings.install_now");
 
     /** En qué punto está «Descargar e instalar». */
     private enum Install { IDLE, DOWNLOADING, VERIFYING, FAILED }
@@ -260,7 +298,7 @@ public class SettingsController {
                     updatesOnStart.selectedProperty().addListener((obs, was, now) ->
                             save(() -> ctx.settingsService().setCheckUpdatesOnStart(now)));
                 },
-                "No se han podido cargar los ajustes.");
+                Messages.text("settings.no_han_podido_cargar_ajustes"));
     }
 
     /** Pinta el estado según la última comprobación de esta sesión (el recuadro azul o una línea). */
@@ -421,7 +459,7 @@ public class SettingsController {
         } else {
             install = Install.IDLE;
             renderUpdates();
-            ErrorReporter.report("No se ha podido descargar la actualización.", error);
+            ErrorReporter.report(Messages.text("settings.no_ha_podido_descargar_actualizacion"), error);
             return;
         }
         install = Install.FAILED;
@@ -440,7 +478,7 @@ public class SettingsController {
                     checkingUpdates = false;
                     renderUpdates();
                 },
-                "No se ha podido comprobar si hay versiones nuevas.");
+                Messages.text("settings.no_ha_podido_comprobar_si"));
     }
 
     // =========================================================== Locale Emulator
@@ -448,11 +486,11 @@ public class SettingsController {
     @FXML
     private void onBrowseLocaleEmulator() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Elige LEProc.exe (Locale Emulator)");
+        chooser.setTitle(Messages.text("settings.elige_leproc_exe_locale_emulator"));
         chooser.getExtensionFilters().addAll(
                 new FileChooser.ExtensionFilter("LEProc.exe", "LEProc.exe"),
-                new FileChooser.ExtensionFilter("Ejecutables (*.exe)", "*.exe"),
-                new FileChooser.ExtensionFilter("Todos los archivos", "*.*"));
+                new FileChooser.ExtensionFilter(Messages.text("settings.ejecutables_exe"), "*.exe"),
+                new FileChooser.ExtensionFilter(Messages.text("settings.todos_archivos"), "*.*"));
         Path current = currentLePath();
         if (current != null && current.getParent() != null && Files.isDirectory(current.getParent())) {
             chooser.setInitialDirectory(current.getParent().toFile());
@@ -479,15 +517,15 @@ public class SettingsController {
     private void renderLocaleEmulatorStatus(Path path) {
         leStatusLabel.getStyleClass().removeAll("status-ok", "status-error", "meta");
         if (path == null) {
-            leStatusLabel.setText("Sin configurar");
+            leStatusLabel.setText(Messages.text("settings.sin_configurar"));
             leStatusLabel.setGraphic(null);
             leStatusLabel.getStyleClass().add("meta");
         } else if (Files.isRegularFile(path)) {
-            leStatusLabel.setText("Encontrado");
+            leStatusLabel.setText(Messages.text("settings.encontrado"));
             leStatusLabel.setGraphic(Icons.check());
             leStatusLabel.getStyleClass().add("status-ok");
         } else {
-            leStatusLabel.setText("No se encuentra en esa ruta");
+            leStatusLabel.setText(Messages.text("settings.no_encuentra_esa_ruta"));
             leStatusLabel.setGraphic(Icons.close());
             leStatusLabel.getStyleClass().add("status-error");
         }
@@ -503,9 +541,8 @@ public class SettingsController {
 
     @FXML
     private void onClearCache() {
-        if (!Dialogs.confirm(clearCacheButton, "¿Vaciar la caché de imágenes?",
-                "Se borrarán las portadas e imágenes de personajes descargadas. Se volverán a descargar "
-                        + "solas cuando hagan falta (necesitarás conexión).", "Vaciar caché", true)) {
+        if (!Dialogs.confirm(clearCacheButton, Messages.text("settings.vaciar_cache_imagenes"),
+                Messages.text("settings.borraran_portadas_e_imagenes_personajes"), Messages.text("settings.vaciar_cache"), true)) {
             return;
         }
         clearCacheButton.setDisable(true);
@@ -519,7 +556,7 @@ public class SettingsController {
                 },
                 error -> {
                     clearCacheButton.setDisable(false);
-                    ErrorReporter.report("No se ha podido vaciar la caché de imágenes.", error);
+                    ErrorReporter.report(Messages.text("settings.no_ha_podido_vaciar_cache"), error);
                 });
     }
 
@@ -730,7 +767,7 @@ public class SettingsController {
         try {
             Files.createDirectories(ctx.backupService().dir());
         } catch (IOException e) {
-            ErrorReporter.report("No se ha podido abrir la carpeta de copias.", e);
+            ErrorReporter.report(Messages.text("settings.no_ha_podido_abrir_carpeta"), e);
             return;
         }
         urlOpener.accept(ctx.backupService().dir().toUri().toString());
@@ -761,7 +798,7 @@ public class SettingsController {
                     });
                     reset.play();
                 },
-                "No se ha podido leer la información del sistema.");
+                Messages.text("settings.no_ha_podido_leer_informacion"));
     }
 
     // =========================================================== Acerca de
@@ -785,7 +822,7 @@ public class SettingsController {
                     return null;
                 },
                 ignored -> { },
-                "No se ha podido guardar el ajuste.");
+                Messages.text("settings.no_ha_podido_guardar_ajuste"));
     }
 
     @FunctionalInterface

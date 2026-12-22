@@ -2,6 +2,7 @@ package com.vnlauncher.ui;
 
 import com.vnlauncher.model.LibraryEntry;
 import com.vnlauncher.service.GameFiles;
+import com.vnlauncher.util.Messages;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -34,21 +35,19 @@ final class GameOptionsDialog {
         void setLocaleEmulator(boolean use, Node owner);
     }
 
-    static final String TITLE = "Opciones del juego";
-    static final String EXECUTABLE = "Ejecutable";
-    static final String CONFIG = "Programa de configuración";
-    static final String CONFIG_HELP = "Opcional. Muchas novelas traen un config.exe aparte para la resolución, "
-            + "el texto o el sonido.";
-    static final String LOCALE_EMULATOR = "Lanzar con Locale Emulator";
-    static final String LOCALE_EMULATOR_HELP = "Perfil japonés. Actívalo si el juego muestra caracteres "
-            + "extraños o no arranca.";
-    static final String NOT_SET = "Sin configurar";
-    static final String NO_EXECUTABLE = "Sin elegir";
-    static final String CHANGE = "Cambiar…";
-    static final String CHOOSE = "Elegir…";
-    static final String REMOVE = "Quitar";
-    static final String DONE = "Listo";
-    static final String FILE_MISSING = "No se encuentra este archivo";
+    static final String TITLE = Messages.text("options.title");
+    static final String EXECUTABLE = Messages.text("options.executable");
+    static final String CONFIG = Messages.text("options.config");
+    static final String CONFIG_HELP = Messages.text("options.config_help");
+    static final String LOCALE_EMULATOR = Messages.text("options.locale_emulator");
+    static final String LOCALE_EMULATOR_HELP = Messages.text("options.locale_emulator_help");
+    static final String NOT_SET = Messages.text("options.not_set");
+    static final String NO_EXECUTABLE = Messages.text("options.no_executable");
+    static final String CHANGE = Messages.text("options.change");
+    static final String CHOOSE = Messages.text("options.choose");
+    static final String REMOVE = Messages.text("options.remove");
+    static final String DONE = Messages.text("options.done");
+    static final String FILE_MISSING = Messages.text("options.file_missing");
 
     private final ModalDialog dialog;
     private final Actions actions;

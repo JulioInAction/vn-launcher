@@ -15,6 +15,7 @@ import com.vnlauncher.model.VnCharacter;
 import com.vnlauncher.model.VnDetails;
 import com.vnlauncher.model.VnTag;
 import com.vnlauncher.service.GameFiles;
+import com.vnlauncher.util.Messages;
 import com.vnlauncher.util.VnFacts;
 import com.vnlauncher.util.PlayTime;
 import com.vnlauncher.util.RelativeTime;
@@ -91,43 +92,43 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
     static final double THREE_COLUMNS_MIN = COVER_COLUMN + COLUMN_GAP + INFO_MIN + COLUMN_GAP + GALLERY_MIN;
 
     // --- Vista previa
-    private static final String ADD = "Añadir a la biblioteca";
-    private static final String ADDING = "Añadiendo…";
-    private static final String CHARACTERS_SUBTITLE_PREVIEW = "Rol «primary» en VNDB.";
-    private static final String NO_CHARACTERS_PREVIEW = "VNDB no tiene personajes principales para esta novela";
+    private static final String ADD = Messages.text("detail.add");
+    private static final String ADDING = Messages.text("detail.adding");
+    private static final String CHARACTERS_SUBTITLE_PREVIEW = Messages.text("detail.characters_subtitle_preview");
+    private static final String NO_CHARACTERS_PREVIEW = Messages.text("detail.no_characters_preview");
 
-    private static final String CHARACTERS_ERROR = "No se pudieron cargar los personajes: %s";
+    private static final String CHARACTERS_ERROR = Messages.text("detail.characters_error");
 
     /** Descripción recortada a 3 líneas hasta pulsar «Leer más». */
     private static final int DESCRIPTION_LINES = 3;
 
     // --- Textos de la fila de datos: plantillas completas; lo que va entre <b> sale en negrita
-    private static final String PLAYED = "<b>%s</b> jugados";
-    private static final String LAST_PLAYED = "última partida <b>%s</b>";
-    private static final String PLAYING_NOW = "<b>jugando ahora</b>";
-    private static final String NEVER_PLAYED = "sin partidas todavía";
-    private static final String ROUTES = "<b>%d de %d</b> rutas";
-    private static final String NO_ROUTES = "sin rutas";
+    private static final String PLAYED = Messages.text("detail.played");
+    private static final String LAST_PLAYED = Messages.text("detail.last_played");
+    private static final String PLAYING_NOW = Messages.text("detail.playing_now");
+    private static final String NEVER_PLAYED = Messages.text("detail.never_played");
+    private static final String ROUTES = Messages.text("detail.routes");
+    private static final String NO_ROUTES = Messages.text("detail.no_routes");
 
     // --- Botones y menú «⋯»
-    private static final String OPTIONS_TOOLTIP = "Opciones del juego";
-    private static final String MORE_TOOLTIP = "Más opciones";
-    private static final String OPEN_CONFIG = "Abrir programa de configuración";
-    private static final String OPEN_VNDB = "Ver en VNDB";
-    private static final String REFRESH = "Actualizar desde VNDB";
-    private static final String REMOVE = "Quitar de la biblioteca";
+    private static final String OPTIONS_TOOLTIP = Messages.text("detail.options_tooltip");
+    private static final String MORE_TOOLTIP = Messages.text("detail.more_tooltip");
+    private static final String OPEN_CONFIG = Messages.text("detail.open_config");
+    private static final String OPEN_VNDB = Messages.text("detail.open_vndb");
+    private static final String REFRESH = Messages.text("detail.refresh");
+    private static final String REMOVE = Messages.text("detail.remove");
 
     // --- Lo que pasa al actualizar desde VNDB (a la derecha del «⋯»)
-    private static final String REFRESHING = "Actualizando…";
+    private static final String REFRESHING = Messages.text("detail.refreshing");
     /** «Esperando al límite de VNDB (1:42)…» */
-    private static final String WAITING = "Esperando al límite de VNDB (%d:%02d)…";
-    private static final String REFRESHED = "Actualizado";
+    private static final String WAITING = Messages.text("detail.waiting");
+    private static final String REFRESHED = Messages.text("detail.refreshed");
 
     // --- Ejecutable perdido (fase 7)
-    private static final String PLAY = "Jugar";
-    private static final String CHOOSE_EXE = "Elegir ejecutable";
-    private static final String EXE_MISSING_TITLE = "No se encuentra el ejecutable";
-    private static final String FIND_EXE = "Buscar el .exe";
+    private static final String PLAY = Messages.text("detail.play");
+    private static final String CHOOSE_EXE = Messages.text("detail.choose_exe");
+    private static final String EXE_MISSING_TITLE = Messages.text("detail.exe_missing_title");
+    private static final String FIND_EXE = Messages.text("detail.find_exe");
     /** Un círculo con «!» dentro, de 22 px. */
     private static final String MISSING_ICON = "M11 1.5A9.5 9.5 0 1 0 11.01 1.5Z M11 6.5V12 M11 15.3V15.5";
 
@@ -333,7 +334,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
         coverBox.setMinHeight(sections.changeCover() ? 380 : 330);
         tagChips.setClickable(sections.tagsClickable());
         charactersSubtitle.setText(sections.characterRoutes()
-                ? "Rol «primary» en VNDB. Marca cuáles tienen ruta." : CHARACTERS_SUBTITLE_PREVIEW);
+                ? Messages.text("detail.rol_primary_vndb_marca_cuales") : CHARACTERS_SUBTITLE_PREVIEW);
     }
 
     /** Lo que solo tiene la ficha de la biblioteca: estanterías, la VN guardada, partidas y rutas. */
@@ -364,7 +365,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
                         loadCharacters();
                     }
                 },
-                "No se ha podido guardar la ficha.");
+                Messages.text("detail.no_ha_podido_guardar_ficha"));
     }
 
     /** Título, desarrollador, estado de desarrollo, tarjetas, portada y descripción del resultado. */
@@ -412,7 +413,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
                 error -> {
                     addButton.setDisable(false);
                     addButton.setText(ADD);
-                    ErrorReporter.report("No se ha podido añadir la novela a la biblioteca.", error);
+                    ErrorReporter.report(Messages.text("detail.no_ha_podido_anadir_novela"), error);
                 });
     }
 
@@ -449,7 +450,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
 
     /** Personajes: la primera vez tardan (VNDB + imágenes); después salen de la base de datos. */
     private void loadCharacters() {
-        charactersStatus.setText("Cargando personajes...");
+        charactersStatus.setText(Messages.text("detail.cargando_personajes"));
         charactersStatus.setManaged(true);
         BackgroundTasks.run(ctx.background(), () -> ctx.characterService().getPrimaryCharacters(vnId),
                 loaded -> {
@@ -462,7 +463,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
                         charactersStatus.setText(String.format(CHARACTERS_ERROR, error.getMessage()));
                     } else {
                         charactersStatus.setText("");
-                        ErrorReporter.report("No se han podido cargar los personajes.", error);
+                        ErrorReporter.report(Messages.text("detail.no_han_podido_cargar_personajes"), error);
                     }
                 });
     }
@@ -480,12 +481,11 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
                 },
                 error -> {
                     if (!ErrorReporter.isExpected(error)) {
-                        ErrorReporter.report("No se han podido cargar las etiquetas ni las capturas.", error);
+                        ErrorReporter.report(Messages.text("detail.no_han_podido_cargar_etiquetas"), error);
                         return;
                     }
                     // Sin conexión la primera vez: se vuelven a pedir al abrir la ficha otra vez
-                    Label message = new Label("No se han podido cargar las etiquetas ni las capturas. Se "
-                            + "intentará de nuevo la próxima vez que abras la ficha.");
+                    Label message = new Label(Messages.text("detail.no_han_podido_cargar_etiquetas_2"));
                     message.getStyleClass().add("muted");
                     message.setWrapText(true);
                     tagsContainer.getChildren().setAll(message);
@@ -584,7 +584,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
                     optionsButton.setDisable(false);
                     moreButton.setDisable(false);
                 },
-                "No se ha podido cargar la ficha.");
+                Messages.text("detail.no_ha_podido_cargar_ficha"));
     }
 
     /**
@@ -689,7 +689,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
                     allShelves = loaded.all();
                     shelfChips.setShelves(loaded.mine(), loaded.all());
                 },
-                "No se han podido leer las estanterías.");
+                Messages.text("detail.no_han_podido_leer_estanterias"));
     }
 
     /** Se ha cambiado alguna estantería desde la barra lateral (nombre, color, borrada...). */
@@ -724,7 +724,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
                     return null;
                 },
                 done -> navigator.shelvesChanged(), // también vuelve a pintar estos chips
-                "No se ha podido guardar la estantería.");
+                Messages.text("detail.no_ha_podido_guardar_estanteria"));
     }
 
     /** Trabajo con las estanterías que puede lanzar SQLException (un Runnable normal no puede). */
@@ -744,7 +744,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
                     reloadPlayData();           // vuelve a leer la VN (con su estado) y lo pinta
                     navigator.refreshSidebar(); // los contadores de cada estado
                 },
-                "No se ha podido guardar el estado.");
+                Messages.text("detail.no_ha_podido_guardar_estado"));
     }
 
     /** Muestra u oculta un nodo sin que ocupe sitio cuando está oculto. */
@@ -762,7 +762,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
         boolean running = ctx.launchService().isRunning(vnId);
         boolean noExe = entry != null && !entry.hasExecutable();
         boolean plain = running || launching || noExe;
-        playButton.setText(running ? "Jugando..." : launching ? "Lanzando..." : noExe ? CHOOSE_EXE : PLAY);
+        playButton.setText(running ? Messages.text("detail.jugando") : launching ? Messages.text("detail.lanzando") : noExe ? CHOOSE_EXE : PLAY);
         playButton.setGraphic(plain ? null : Icons.play());
         playButton.setGraphicTextGap(10);
         playButton.setDisable(entry == null || running || launching || files.exeMissing());
@@ -780,7 +780,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
                     playSeconds = data.seconds();
                     data.loaded().ifPresent(this::renderLaunchInfo);
                 },
-                "No se ha podido leer el tiempo de juego.");
+                Messages.text("detail.no_ha_podido_leer_tiempo"));
     }
 
     /**
@@ -816,7 +816,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
 
     private void renderDescription(String description) {
         boolean empty = description == null || description.isBlank();
-        descriptionText = empty ? "Sin descripción." : description;
+        descriptionText = empty ? Messages.text("detail.sin_descripcion") : description;
         fitDescription();
     }
 
@@ -844,7 +844,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
         descriptionLabel.setText(overflows && !descriptionExpanded
                 ? descriptionText.replaceAll("\\s*\\n+\\s*", " ") : descriptionText);
         show(readMoreLink, overflows);
-        readMoreLink.setText(descriptionExpanded ? "Leer menos" : "Leer más");
+        readMoreLink.setText(descriptionExpanded ? Messages.text("detail.leer_menos") : Messages.text("detail.leer_mas"));
         // Con un alto máximo, la etiqueta corta el texto ella sola y pone «…» al final
         descriptionLabel.setMaxHeight(overflows && !descriptionExpanded ? Math.ceil(maxHeight) : Region.USE_PREF_SIZE);
     }
@@ -920,9 +920,8 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
                     if (!result.found()) {
                         clearRefreshStatus();
                         noticeBox.getChildren().setAll(new Notice(Notice.Kind.WARNING)
-                                .title("VNDB ya no tiene esta novela")
-                                .text("Puede que la hayan borrado o unido a otra. Se conservan los "
-                                        + "datos que ya tenías."));
+                                .title(Messages.text("detail.vndb_ya_no_tiene_esta"))
+                                .text(Messages.text("detail.puede_hayan_borrado_o_unido")));
                         return;
                     }
                     showRefreshDone();
@@ -1075,7 +1074,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
                     return null;
                 },
                 ignored -> reloadPlayData(),
-                "No se ha podido quitar el programa de configuración.");
+                Messages.text("detail.no_ha_podido_quitar_programa"));
     }
 
     /** El interruptor de «Opciones del juego». {@code owner}: un nodo del diálogo, para el aviso. */
@@ -1092,11 +1091,10 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
                     reloadPlayData();
                     if (needsPath) {
                         ModalDialog dialog = new ModalDialog(owner, 480)
-                                .title("Falta indicar dónde está Locale Emulator", false)
-                                .text("Elige el archivo LEProc.exe en Ajustes → Locale Emulator. "
-                                        + "Solo hay que hacerlo una vez para todas las novelas.");
-                        dialog.button("later", "Más tarde", ModalDialog.ButtonKind.SECONDARY);
-                        dialog.button("settings", "Ir a Ajustes", ModalDialog.ButtonKind.PRIMARY);
+                                .title(Messages.text("detail.falta_indicar_donde_esta_locale"), false)
+                                .text(Messages.text("detail.elige_archivo_leproc_exe_ajustes"));
+                        dialog.button("later", Messages.text("detail.mas_tarde"), ModalDialog.ButtonKind.SECONDARY);
+                        dialog.button("settings", Messages.text("detail.ir_ajustes"), ModalDialog.ButtonKind.PRIMARY);
                         if ("settings".equals(dialog.showAndWait())) {
                             if (optionsDialog != null) {
                                 optionsDialog.close(); // primero se cierra «Opciones del juego»
@@ -1105,7 +1103,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
                         }
                     }
                 },
-                "No se ha podido guardar la opción de Locale Emulator.");
+                Messages.text("detail.no_ha_podido_guardar_opcion"));
     }
 
     // =========================================================== personajes
@@ -1159,13 +1157,12 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
         if (characters.isEmpty()) {
             // Estado vacío (empty-characters-dark.png): las rutas se pueden crear igualmente. En la vista
             // previa no hay rutas: solo se dice que no hay personajes.
-            Button addRoute = new Button("Añadir ruta", Icons.plus());
+            Button addRoute = new Button(Messages.text("detail.anadir_ruta"), Icons.plus());
             addRoute.setGraphicTextGap(10);
             addRoute.setOnAction(event -> routesPane.openCreateDialog());
             VBox empty = routeActions
                     ? EmptyState.create(null, NO_CHARACTERS_PREVIEW, addRoute,
-                            "Puedes crear las rutas igualmente y escribir el nombre de la heroína a mano. Si "
-                                    + "alguien los añade en VNDB, aparecerán al pulsar «Actualizar desde VNDB».")
+                            Messages.text("detail.puedes_crear_rutas_igualmente_escribir"))
                     : EmptyState.create(null, NO_CHARACTERS_PREVIEW, null);
             empty.getStyleClass().add("empty-dashed");
             // Que ocupe todo el ancho de la sección

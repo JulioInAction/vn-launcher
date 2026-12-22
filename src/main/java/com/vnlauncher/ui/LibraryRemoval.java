@@ -2,6 +2,7 @@ package com.vnlauncher.ui;
 
 import com.vnlauncher.app.AppContext;
 import com.vnlauncher.model.LibraryEntry;
+import com.vnlauncher.util.Messages;
 import javafx.scene.Node;
 
 /**
@@ -11,14 +12,13 @@ import javafx.scene.Node;
  */
 final class LibraryRemoval {
 
-    static final String GAME_RUNNING = "Cierra el juego antes de quitarlo de la biblioteca.";
+    static final String GAME_RUNNING = Messages.text("removal.game_running");
     /** «¿Quitar "CLANNAD" de la biblioteca?» */
-    static final String TITLE = "¿Quitar \"%s\" de la biblioteca?";
-    static final String TEXT = "Se borrarán también sus rutas y el tiempo de juego registrado.";
-    static final String TEXT_WITH_COVER = "Se borrarán también sus rutas, el tiempo de juego registrado y "
-            + "la portada que elegiste.";
-    static final String CONFIRM = "Quitar";
-    static final String FAILED = "No se ha podido quitar la novela de la biblioteca.";
+    static final String TITLE = Messages.text("removal.title");
+    static final String TEXT = Messages.text("removal.text");
+    static final String TEXT_WITH_COVER = Messages.text("removal.text_with_cover");
+    static final String CONFIRM = Messages.text("removal.confirm");
+    static final String FAILED = Messages.text("removal.failed");
 
     private LibraryRemoval() {
     }

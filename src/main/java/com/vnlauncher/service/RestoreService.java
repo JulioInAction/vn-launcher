@@ -4,6 +4,7 @@ import com.vnlauncher.db.Database;
 import com.vnlauncher.model.BackupInfo;
 import com.vnlauncher.model.BackupKind;
 import com.vnlauncher.util.AppPaths;
+import com.vnlauncher.util.Messages;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -24,10 +25,8 @@ public class RestoreService {
 
     private static final System.Logger LOG = System.getLogger(RestoreService.class.getName());
 
-    static final String DAMAGED = "La copia está dañada o no es una base de datos de VN Launcher, "
-            + "así que no se puede restaurar.";
-    static final String TOO_NEW = "Esta copia es de una versión más nueva de VN Launcher. "
-            + "Actualiza la aplicación para poder restaurarla.";
+    static final String DAMAGED = Messages.text("restore.damaged");
+    static final String TOO_NEW = Messages.text("restore.too_new");
 
     private final BackupService backupService;
     private final AppPaths paths;

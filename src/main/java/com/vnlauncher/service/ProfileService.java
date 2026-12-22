@@ -8,6 +8,7 @@ import com.vnlauncher.model.BackupKind;
 import com.vnlauncher.model.ProfileManifest;
 import com.vnlauncher.model.ProfilePreview;
 import com.vnlauncher.util.AppPaths;
+import com.vnlauncher.util.Messages;
 
 import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
@@ -74,12 +75,11 @@ public class ProfileService {
     private static final String FILE_NAME = "vn-launcher-perfil-%s.zip";
     private static final String APP = "VN Launcher";
 
-    static final String NOT_A_PROFILE = "Este archivo no es un perfil de VN Launcher.";
-    static final String DAMAGED = "El perfil está dañado: su base de datos no se puede leer.";
-    static final String TOO_NEW = "Este perfil es de una versión más nueva de VN Launcher. "
-            + "Actualiza la aplicación para poder importarlo.";
-    static final String UNSAFE = "El perfil tiene archivos con nombres no permitidos, así que no se importa.";
-    static final String TOO_BIG = "El perfil ocupa demasiado (más de %d GB sin comprimir), así que no se importa.";
+    static final String NOT_A_PROFILE = Messages.text("profile.not_a_profile");
+    static final String DAMAGED = Messages.text("profile.damaged");
+    static final String TOO_NEW = Messages.text("profile.too_new");
+    static final String UNSAFE = Messages.text("profile.unsafe");
+    static final String TOO_BIG = Messages.text("profile.too_big");
 
     private final Database database;
     private final AppPaths paths;

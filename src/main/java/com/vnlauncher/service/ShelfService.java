@@ -3,6 +3,7 @@ package com.vnlauncher.service;
 import com.vnlauncher.db.repo.ShelfRepository;
 import com.vnlauncher.model.Shelf;
 import com.vnlauncher.model.ShelfColor;
+import com.vnlauncher.util.Messages;
 
 import java.sql.SQLException;
 import java.time.Clock;
@@ -21,10 +22,10 @@ public class ShelfService {
     /** Largo máximo del nombre (el diálogo no deja escribir más). */
     public static final int MAX_NAME = 40;
 
-    static final String EMPTY = "Ponle un nombre.";
+    static final String EMPTY = Messages.text("shelfservice.empty");
     /** «Como mucho 40 caracteres.» */
-    static final String TOO_LONG = "Como mucho %d caracteres.";
-    static final String DUPLICATE = "Ya tienes una estantería con ese nombre.";
+    static final String TOO_LONG = Messages.text("shelfservice.too_long");
+    static final String DUPLICATE = Messages.text("shelfservice.duplicate");
 
     private final ShelfRepository repository;
     private final Clock clock;

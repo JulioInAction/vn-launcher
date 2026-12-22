@@ -1,5 +1,6 @@
 package com.vnlauncher.ui;
 
+import com.vnlauncher.util.Messages;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 
@@ -27,6 +28,7 @@ public final class Views {
         }
         FXMLLoader loader = new FXMLLoader(url);
         loader.setControllerFactory(type -> controller);
+        loader.setResources(Messages.bundle()); // %clave en los FXML
         try {
             return loader.load();
         } catch (IOException e) {

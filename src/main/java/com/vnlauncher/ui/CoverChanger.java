@@ -1,5 +1,6 @@
 package com.vnlauncher.ui;
 
+import com.vnlauncher.util.Messages;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -117,7 +118,7 @@ final class CoverChanger extends Pane {
         SVGPath icon = new SVGPath();
         icon.setContent(IMAGE_ICON);
         icon.getStyleClass().add("cover-changer-icon");
-        Label text = new Label("Cambiar portada");
+        Label text = new Label(Messages.text("coverchanger.cambiar_portada"));
         text.getStyleClass().add("cover-changer-text");
         content = new HBox(10, new Group(icon), text);
         content.setAlignment(Pos.CENTER);
@@ -185,7 +186,7 @@ final class CoverChanger extends Pane {
         setFocusTraversable(true);
         setCursor(Cursor.HAND);
         setAccessibleRole(AccessibleRole.BUTTON);
-        setAccessibleText("Cambiar portada");
+        setAccessibleText(Messages.text("coverchanger.cambiar_portada"));
         setOnMouseClicked(event -> onOpen.run());
         setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ENTER || event.getCode() == KeyCode.SPACE) {

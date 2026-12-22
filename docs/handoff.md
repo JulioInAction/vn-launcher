@@ -1,7 +1,7 @@
 # Traspaso: VN Launcher después de la 1.0
 
 Estado a 22/12/2026. **La 1.0.0 está publicada** (etiqueta `v1.0.0`, release «VN Launcher 1.0.0» con
-`VN-Launcher-1.0.0.exe`). `main` compila y pasa sus 334 tests.
+`VN-Launcher-1.0.0.exe`). `main` compila y pasa sus 351 tests.
 
 Este documento es para empezar una conversación nueva sin contexto. Léelo entero antes de tocar nada.
 El trabajo pendiente, con el detalle de cada tarea, está en [`roadmap.md`](roadmap.md). Para arrancar
@@ -15,8 +15,8 @@ Más documentación:
 
 ## 1. Cómo trabajar con el usuario
 
-- **Idioma:** se habla en español. Textos de la app, comentarios y documentación, en español. Los
-  mensajes de commit, en inglés (ver «Commits»).
+- **Idioma:** se habla en español. Los textos de la app están en español y en inglés (ver `Messages`), los comentarios
+  y la documentación, en español. Los mensajes de commit, en inglés (ver «Commits»).
 - **Si hay dudas, preguntar antes de tocar nada.** El usuario lo pide expresamente. Antes de
   preguntar, investigar (leer el código, reproducir el problema): a veces la duda se resuelve sola o
   el usuario solo quiere saber si funciona.
@@ -154,7 +154,7 @@ Recursos: `src/main/resources/com/vnlauncher/ui/` (`styles.css` y un `.fxml` por
 Tablas: `vn`, `developer`, `vn_developer`, `vn_relation`, `character`, `vn_character`, `vn_tag`, `vn_screenshot`
 (caché de VNDB); `library_entry`, `route`, `play_session`, `shelf`, `shelf_entry`, `setting` (del
 usuario). Claves de `setting`: `theme`, `content.blur`, `content.show_spoilers`,
-`locale_emulator.path`, `window`, `backup.weekly`, `library.sort`, `library.cover_size`, `display.names`, `updates.on_start`,
+`locale_emulator.path`, `window`, `backup.weekly`, `library.sort`, `library.cover_size`, `display.names`, `language`, `updates.on_start`,
 `updates.notified`.
 
 Datos en disco (`AppPaths`): `library.db`, `images/` (caché), `covers/` (portadas propias),
@@ -194,6 +194,13 @@ hay una restauración o importación pendiente.
 - Buscador de la biblioteca: título, título original y desarrollador; sin mayúsculas, tildes ni ancho
   completo (`LibraryQuery.normalize`); el dakuten japonés sí cuenta. Ctrl+F lo enfoca, Esc lo vacía.
 - «Ordenar por» se guarda (`library.sort`) y viaja con el perfil; si no se reconoce, «Último jugado».
+- **Idiomas (español / inglés):** ningún texto de pantalla va escrito en el código ni en los `.fxml`: siempre
+  `Messages.text("clave")` / `Messages.format(...)` (o `%clave` en un `.fxml`), con la clave en **los dos**
+  `messages_es.properties` y `messages_en.properties` (un test comprueba que son las mismas, que las plantillas se
+  pueden formatear y que no quedan literales en español en `ui/` ni `model/`). Plantillas completas, nunca frases partidas.
+  En un `MessageFormat` los apóstrofos del inglés se doblan (`''`). El idioma se fija al arrancar (cambiarlo reinicia),
+  es de este ordenador (`language`) y el registro (`LOG`) y los «Detalles técnicos» se quedan en español. Un
+  `Main` sin constantes de texto: es lo único que se carga antes de elegir idioma.
 - Orden por «Título» = orden por sagas (`SagaOrder`): solo secuelas/precuelas **oficiales** (`vn_relation`); las
   demás relaciones, y todas las no oficiales, no cuentan. Siempre por el título **romanizado**, aunque se vea otro
   nombre. Los datos (`vn.title_en`, `vn_relation`) se piden con `VN_FIELDS` y se rellenan en segundo plano para lo
@@ -262,4 +269,4 @@ hay una restauración o importación pendiente.
 | 1.0 · fase 13 | Versión 1.0.0, licencia MIT, `CHANGELOG.md`, pantalla de licencia en el instalador; publicada el 22/11/2026 |
 | Después | Renombrado de archivos y carpetas a minúsculas, sin tildes y en inglés (`docs/design`, `installer.txt`...) |
 | 1.0.1 | Roadmap puntos 0 y 1: iconos vectoriales y GitHub Action de la release. Publicada el 22/12/2026 |
-| Sin publicar (1.1.0) | Punto 2: «Descargar e instalar» desde la app (falta probarlo en Windows con una release real). Punto 3: tamaño de las portadas. Punto 8: orden por sagas y nombres |
+| Sin publicar (1.1.0) | Punto 2: «Descargar e instalar» desde la app (falta probarlo en Windows con una release real). Punto 3: tamaño de las portadas. Punto 8: orden por sagas y nombres. Punto 4: traducción al inglés (falta revisar el inglés) |

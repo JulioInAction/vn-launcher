@@ -3,6 +3,7 @@ package com.vnlauncher.ui;
 import com.vnlauncher.model.ProfileManifest;
 import com.vnlauncher.model.ProfilePreview;
 import com.vnlauncher.util.Formats;
+import com.vnlauncher.util.Messages;
 import com.vnlauncher.util.PlayTime;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -18,19 +19,16 @@ import java.text.MessageFormat;
  */
 final class ImportProfileDialog {
 
-    static final String TITLE = "Importar perfil";
+    static final String TITLE = Messages.text("importdialog.title");
     /** «Exportado el 21/11/2026 desde VN Launcher 1.0.0» */
-    static final String EXPORTED = "Exportado el %s desde VN Launcher %s";
+    static final String EXPORTED = Messages.text("importdialog.exported");
     /**
      * MessageFormat con {@code choice}: «(1 novela)» pero «(8 novelas)» o «(0 novelas)». Así la
      * frase entera es una sola plantilla (traducible) en vez de pegar «novela» o «novelas».
      */
-    static final String REPLACES = "Se sustituirá tu perfil actual ({0,choice,0#0 novelas|1#1 novela"
-            + "|1<{0,number,integer} novelas}). Antes se guarda una copia automática que puedes restaurar "
-            + "desde Ajustes. La aplicación se reiniciará para aplicar el perfil.";
-    static final String EXE_NOTE = "Las rutas de los ejecutables son de cada ordenador: si alguna no existe "
-            + "en este, la novela aparecerá marcada como «No encontrado».";
-    static final String IMPORT = "Importar perfil";
+    static final String REPLACES = Messages.text("importdialog.replaces");
+    static final String EXE_NOTE = Messages.text("importdialog.exe_note");
+    static final String IMPORT = Messages.text("importdialog.title");
 
     private ImportProfileDialog() {
     }
@@ -53,10 +51,10 @@ final class ImportProfileDialog {
             column.setPercentWidth(25);
             stats.getColumnConstraints().add(column);
         }
-        stats.add(stat("Novelas", String.valueOf(manifest.novels())), 0, 0);
-        stats.add(stat("Rutas", String.valueOf(manifest.routes())), 1, 0);
-        stats.add(stat("Jugado", PlayTime.formatTotal(manifest.playtimeSeconds())), 2, 0);
-        stats.add(stat("Estanterías", String.valueOf(manifest.shelves())), 3, 0);
+        stats.add(stat(Messages.text("importdialog.novelas"), String.valueOf(manifest.novels())), 0, 0);
+        stats.add(stat(Messages.text("importdialog.rutas"), String.valueOf(manifest.routes())), 1, 0);
+        stats.add(stat(Messages.text("importdialog.jugado"), PlayTime.formatTotal(manifest.playtimeSeconds())), 2, 0);
+        stats.add(stat(Messages.text("importdialog.estanterias"), String.valueOf(manifest.shelves())), 3, 0);
         VBox summary = new VBox(12, exported, stats);
         summary.getStyleClass().add("profile-summary");
 
@@ -69,7 +67,7 @@ final class ImportProfileDialog {
         note.setWrapText(true);
 
         dialog.content(file).content(summary).content(warning).content(note);
-        dialog.button("cancel", "Cancelar", ModalDialog.ButtonKind.SECONDARY);
+        dialog.button("cancel", Messages.text("importdialog.cancelar"), ModalDialog.ButtonKind.SECONDARY);
         dialog.button("import", IMPORT, ModalDialog.ButtonKind.PRIMARY);
         return "import".equals(dialog.showAndWait());
     }

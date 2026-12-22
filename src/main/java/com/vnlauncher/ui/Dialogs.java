@@ -1,5 +1,6 @@
 package com.vnlauncher.ui;
 
+import com.vnlauncher.util.Messages;
 import javafx.scene.Node;
 
 /**
@@ -17,7 +18,7 @@ final class Dialogs {
      */
     static boolean confirm(Node owner, String title, String message, String confirmText, boolean danger) {
         ModalDialog dialog = new ModalDialog(owner, 460).title(title, danger).text(message);
-        dialog.button("cancel", "Cancelar", ModalDialog.ButtonKind.SECONDARY);
+        dialog.button("cancel", Messages.text("dialogs.cancelar"), ModalDialog.ButtonKind.SECONDARY);
         var ok = dialog.button("ok", confirmText, ModalDialog.ButtonKind.PRIMARY);
         if (danger) {
             ok.getStyleClass().setAll("button", "danger-solid");
@@ -26,18 +27,18 @@ final class Dialogs {
     }
 
     static void error(Node owner, String message) {
-        error(owner, "Algo ha fallado", message);
+        error(owner, Messages.text("dialogs.algo_ha_fallado"), message);
     }
 
     static void error(Node owner, String title, String message) {
         ModalDialog dialog = new ModalDialog(owner, 460).title(title, true).text(message);
-        dialog.button("ok", "Aceptar", ModalDialog.ButtonKind.PRIMARY);
+        dialog.button("ok", Messages.text("dialogs.aceptar"), ModalDialog.ButtonKind.PRIMARY);
         dialog.showAndWait();
     }
 
     static void info(Node owner, String title, String message) {
         ModalDialog dialog = new ModalDialog(owner, 460).title(title, false).text(message);
-        dialog.button("ok", "Aceptar", ModalDialog.ButtonKind.PRIMARY);
+        dialog.button("ok", Messages.text("dialogs.aceptar"), ModalDialog.ButtonKind.PRIMARY);
         dialog.showAndWait();
     }
 }

@@ -19,15 +19,15 @@
       fx:controller="com.vnlauncher.ui.SearchController"
       spacing="24" styleClass="page-content">
 
-    <Label text="Buscar" styleClass="page-title"/>
+    <Label text="%searchview.buscar" styleClass="page-title"/>
 
     <VBox spacing="8">
-        <Label text="Título de la novela" styleClass="field-label"/>
+        <Label text="%searchview.titulo_novela" styleClass="field-label"/>
         <HBox spacing="10" alignment="CENTER_LEFT">
             <!-- onAction en un TextField se dispara al pulsar Enter -->
-            <TextField fx:id="queryField" promptText="p. ej. Clannad, Fate/stay night..."
+            <TextField fx:id="queryField" promptText="%searchview.p_ej_clannad_fate_stay"
                        onAction="#onSearch" HBox.hgrow="ALWAYS" maxWidth="600"/>
-            <Button fx:id="searchButton" text="Buscar" onAction="#onSearch" defaultButton="true"
+            <Button fx:id="searchButton" text="%searchview.buscar" onAction="#onSearch" defaultButton="true"
                     minHeight="46"/>
             <ProgressIndicator fx:id="progress" prefWidth="26" prefHeight="26"/>
         </HBox>
@@ -36,7 +36,7 @@
             <VBox.margin>
                 <Insets top="8"/>
             </VBox.margin>
-            <Label text="Escribe un título y pulsa Enter. Aquí verás los resultados y los detalles del que elijas."
+            <Label text="%searchview.escribe_titulo_pulsa_enter_aqui"
                    styleClass="muted" wrapText="true"/>
         </VBox>
     </VBox>

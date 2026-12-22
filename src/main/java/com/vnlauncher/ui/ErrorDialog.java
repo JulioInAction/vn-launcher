@@ -2,6 +2,7 @@ package com.vnlauncher.ui;
 
 import com.vnlauncher.util.DisplayPaths;
 import com.vnlauncher.util.ErrorDetails;
+import com.vnlauncher.util.Messages;
 import javafx.animation.PauseTransition;
 import javafx.scene.Group;
 import javafx.scene.Node;
@@ -23,11 +24,11 @@ import java.nio.file.Path;
  */
 final class ErrorDialog {
 
-    private static final String TITLE = "Algo ha fallado";
-    private static final String DETAILS = "Detalles técnicos";
-    private static final String COPIED = "Copiado";
-    private static final String COPY = "Copiar detalles";
-    private static final String NO_LOG = "(no disponible)";
+    private static final String TITLE = Messages.text("error.title");
+    private static final String DETAILS = Messages.text("error.details");
+    private static final String COPIED = Messages.text("error.copied");
+    private static final String COPY = Messages.text("error.copy");
+    private static final String NO_LOG = Messages.text("error.no_log");
     /** Chevron hacia la derecha (plegado); girado 90° = hacia abajo (desplegado). */
     private static final String CHEVRON = "M5 3 L9 7 L5 11";
 
@@ -77,7 +78,7 @@ final class ErrorDialog {
         dialog.content(toggle).content(detailsArea);
 
         // --- Botones. Los dos primeros NO cierran el diálogo: se sustituye su acción
-        Button openLogs = dialog.button("logs", "Abrir carpeta de registros", ModalDialog.ButtonKind.SECONDARY);
+        Button openLogs = dialog.button("logs", Messages.text("error.abrir_carpeta_registros"), ModalDialog.ButtonKind.SECONDARY);
         openLogs.setOnAction(event -> ErrorReporter.openLogsFolder());
         openLogs.setDisable(logFile == null);
         Button copy = dialog.button("copy", COPY, ModalDialog.ButtonKind.SECONDARY);
@@ -94,7 +95,7 @@ final class ErrorDialog {
             copy.setGraphic(Icons.check());
             resetCopy.playFromStart();
         });
-        dialog.button("close", "Cerrar", ModalDialog.ButtonKind.PRIMARY);
+        dialog.button("close", Messages.text("error.cerrar"), ModalDialog.ButtonKind.PRIMARY);
         dialog.showAndWait();
     }
 }
