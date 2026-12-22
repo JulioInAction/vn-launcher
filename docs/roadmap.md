@@ -19,10 +19,13 @@ Cómo usarlo:
 | Versión | Contenido | Puntos |
 |---|---|---|
 | 1.0.1 | Construir el instalador con una GitHub Action, más arreglos pequeños | 0, 1 |
-| 1.1.0 | Descargar e instalar desde la app, tamaño de las portadas, traducción al inglés | 2, 3, 4 |
+| 1.1.0 | Descargar e instalar desde la app, tamaño de las portadas, orden por sagas y nombres japoneses o localizados, traducción al inglés | 2, 3, 8, 4 |
 | 1.2.0 | Discord Rich Presence | 5 |
 | 1.3.0 | Sincronizar con la lista de VNDB | 6 |
 | algún día | Linux y Steam Deck | 7 |
+
+El punto 8 (sagas y nombres) se numeró el último porque se añadió después, pero va antes de la
+traducción: añade ajustes y textos.
 
 La traducción (punto 4) va antes que Discord y VNDB a propósito: cada función nueva añade textos, y
 cuantos menos haya cuando se monte la traducción, menos trabajo.
@@ -42,97 +45,62 @@ dentro de una frase, no un icono.
 
 ---
 
-## ~~1. GitHub Action que construye el instalador~~ — hecho (falta la prueba real)
+## ~~1. GitHub Action que construye el instalador~~ — hecho
 
-Escrita en `.github/workflows/release.yml` y descrita en `development.md` («Release automática») y
-`handoff.md` («Publicar una versión»). Decisiones del usuario:
-- La release sale **en borrador**, para revisarla y publicarla él.
-- Solo el `.exe` y su `.sha256`; sin versión portable.
-- Estrena la **1.0.1** (con los iconos del punto 0): `pom.xml` y `CHANGELOG.md` ya están en 1.0.1.
+`.github/workflows/release.yml`, descrita en `development.md` («Release automática») y `handoff.md`
+(«Publicar una versión»). Decisiones del usuario: la release sale **en borrador**, solo el `.exe` y su
+`.sha256` (sin versión portable) y la estrena la 1.0.1. Probada de punta a punta: la ejecución a mano
+(2 min 17 s en `windows-latest`, con WiX y Temurin 26 ya incluidos, y los 270 tests pasando en Windows)
+y después la de la etiqueta `v1.0.1`, que dejó el borrador con los dos archivos. La 1.0.1 está
+publicada.
 
-Lo que hace: comprobar que la etiqueta coincide con el `pom.xml`, pasar los tests, `mvn clean package
--P instalador`, renombrar a `VN-Launcher-X.Y.Z.exe`, escribir el `.sha256` (formato de `sha256sum`) y
-crear el borrador con las notas sacadas del `CHANGELOG.md`. Con «Run workflow» a mano no crea release:
-sube el instalador como artefacto.
+Lección: la release se crea **solo** subiendo la etiqueta desde la terminal. Si se crea a mano desde la
+web, la Action falla al final con «Ya existe una release» y hay que borrarla (la etiqueta se queda) y
+volver a lanzar la ejecución con «Re-run all jobs».
 
-**Qué no se ha podido probar desde Linux** (queda para la primera ejecución real):
-- Que la imagen `windows-latest` traiga WiX 3 (si no, el paso lo instala con Chocolatey) y que
-  `setup-java` ofrezca Temurin 26.
-- Que los 270 tests pasen en Windows (nunca han corrido allí). Si alguno falla, se arregla el test o el
-  código; no se salta.
-- El instalador resultante. Lo prueba el usuario encima de la 1.0.0.
-
-**Para cerrar:** fusionar en `main` (la Action solo aparece en la pestaña Actions desde la rama por
-defecto), lanzarla a mano para ver que va, y después crear la etiqueta `v1.0.1` y publicar el borrador.
-Sin firma de código, SmartScreen seguirá avisando; firmar cuesta dinero y no se hace sin que el
-usuario lo pida.
+Sin firma de código, SmartScreen seguirá avisando; firmar cuesta dinero y no se hace sin que el usuario
+lo pida.
 
 ---
 
-## 2. «Descargar e instalar» desde la app
+## ~~2. «Descargar e instalar» desde la app~~ — hecho (falta la prueba real en Windows)
 
-**Depende de:** punto 1 (necesita el `.exe` y su `.sha256` en cada release).
+En Ajustes → Acerca de, el recuadro azul «Hay una versión nueva» ofrece «Descargar e instalar». Baja el
+`.exe` de la release a una carpeta temporal con barra de progreso («Descargando… 5,0 MB de 12,0 MB»),
+comprueba su SHA-256 con el `.sha256` de la release, pide confirmar («Se cerrará VN Launcher para
+instalar la X», con «Instalar ahora» / «Cancelar»), lanza el instalador y cierra la app.
 
-**Objetivo (pedido por el usuario):** un botón «Descargar e instalar» que baja el `.exe` de la release a
-una carpeta temporal con progreso, comprueba su SHA-256 (el publicado por la Action), lo lanza y
-cierra la app. Si el hash no coincide, se borra el archivo y se avisa, sin ejecutar nada.
+Decisiones del usuario:
+- Diálogo de confirmación antes de cerrar (no se cierra directamente).
+- **Sin «Ver novedades» al lado**: con instalador solo está «Descargar e instalar». «Ver novedades»
+  sigue saliendo cuando la release no trae instalador (antiguas, subidas a mano) y en sistemas que no
+  son Windows.
+- Descarga cancelable («Cancelar»; no deja ni el `.part` ni la carpeta).
+- El instalador se abre con su asistente normal, no en silencio.
 
-**Qué hay ya:**
-- `service/UpdateService.java`: `check()` devuelve `Result(status, release, checkedAt)`, con
-  `Release(version, url)`. Lee `tag_name` y `html_url` del JSON de GitHub; solo se fía de enlaces de
-  `https://github.com/JulioInAction/vn-launcher/`. Tests en `UpdateServiceTest` (servidor HTTP local).
-- `ui/SettingsController.java`, `renderUpdates()`: recuadro azul «Hay una versión nueva: X» con
-  «Ver novedades» (botón principal de 44 px que abre la página de la release).
-- El `HttpClient` de `AppContext` sigue redirecciones (las descargas de GitHub redirigen a otro dominio).
-- Para cerrar la app: `Platform.exit()`; `Main.stop()` y `AppContext.shutdown()` cierran las sesiones
-  de juego abiertas y sueltan el bloqueo de instancia única.
+Cómo está hecho:
+- `UpdateService.Release` gana `installerUrl`, `checksumUrl` y `installerSize` (`hasInstaller()`). Solo
+  acepta los archivos `VN-Launcher-<versión>.exe` y `.exe.sha256` alojados en
+  `https://github.com/JulioInAction/vn-launcher/releases/download/` (sin `..`, parámetros ni otro nombre).
+- `service/UpdateInstaller`: primero baja la huella (si falta o no vale, ni se baja el instalador);
+  descarga a `.part` calculando el SHA-256 al vuelo; comprueba tamaño y hash; renombra a `.exe`. Cualquier
+  fallo o cancelación borra todo. El lanzador se inyecta (`Launcher`) y `discard` borra un instalador ya
+  descargado. `cleanLeftovers` borra, al arrancar, las carpetas `vn-launcher-update*` de más de un día
+  (la app se cierra al instalar y no puede borrar el instalador que lanzó).
+- `SettingsController`: estados `IDLE / DOWNLOADING / VERIFYING / FAILED`. Si se sale de Ajustes mientras
+  baja, la descarga se cancela. Con un juego abierto, el diálogo lo avisa (el juego sigue abierto, pero
+  se deja de contar su tiempo). Sin red es un error esperado (línea en el recuadro y «Reintentar»).
+- Solo en Windows (`UpdateInstaller.supportedHere()`). Con `-Dvnlauncher.updates.url` también se ofrece
+  en otros sistemas, y las descargas de confianza pasan a ser las de ese mismo servidor; allí el lanzador
+  solo apunta en el registro, no ejecuta nada.
 
-**Propuesta:**
-1. `UpdateService`: leer también `assets[]` (`name`, `browser_download_url`, `size`). `Release` gana
-   `installerUrl`, `checksumUrl` y `installerSize`, que pueden faltar (releases antiguas o subidas a
-   mano): entonces solo se ofrece «Ver novedades».
-   - Solo se aceptan URLs que empiecen por
-     `https://github.com/JulioInAction/vn-launcher/releases/download/`.
-   - Nombres esperados: `VN-Launcher-<versión>.exe` y `VN-Launcher-<versión>.exe.sha256`.
-2. Descarga (método nuevo, en segundo plano):
-   - Carpeta temporal propia (`Files.createTempDirectory("vn-launcher-update")`), archivo `.part`.
-   - El SHA-256 se calcula mientras se descarga (`DigestInputStream`) y se compara con el primer token
-     del `.sha256`, sin distinguir mayúsculas.
-   - Avisa del progreso (bytes descargados y total) y se puede cancelar (`Task.cancel()`).
-   - Si el hash no coincide, falta el `.sha256` o el tamaño no cuadra: borrar y fallar. Nunca ejecutar
-     un archivo sin comprobar.
-   - Al terminar bien, renombrar el `.part` a `.exe`.
-3. Lanzar: `new ProcessBuilder(exe).start()` y después `Platform.exit()`. El lanzador se inyecta
-   (interfaz o función) para que los tests no ejecuten nada.
-4. Interfaz, dentro del recuadro azul (`renderUpdates`):
-   - Botón principal «Descargar e instalar» y, al lado, «Ver novedades» como secundario.
-   - Durante la descarga: barra de progreso, «Descargando… 12,3 de 85,0 MB» (`Formats.fileSize`) y
-     «Cancelar».
-   - Después: «Comprobando…» y, antes de cerrar, diálogo «Se cerrará VN Launcher para instalar la X»
-     con «Instalar ahora» / «Cancelar» (ver preguntas).
-   - Si falla: línea en el recuadro con el motivo y «Reintentar». Sin red es un error esperado
-     (aviso, no el diálogo «Algo ha fallado»).
-   - Solo en Windows: en otros sistemas no hay `.exe` que instalar; solo «Ver novedades».
-   - Si hay un juego abierto, avisar antes: al cerrar la app se cierra su sesión de juego.
+Probado: tests con servidor HTTP local (hash bueno y malo, sin huella, huella inválida, tamaño que no
+cuadra, cancelar a medias, URLs de fuera) y la interfaz en Xvfb con `tools/fake-release-server/server.py`
+(progreso, cancelar, hash malo con «Reintentar», confirmar y cerrar; sin restos en la carpeta temporal).
 
-**Tests** (`UpdateServiceTest` o uno nuevo con servidor HTTP local):
-- Lee los assets y deja vacías las URLs si faltan.
-- Rechaza URLs de fuera del repositorio.
-- Descarga con hash correcto: el archivo queda y se llamaría al lanzador.
-- Hash incorrecto o `.sha256` ausente: no queda archivo y no se lanza nada.
-- Avisa del progreso y se puede cancelar a medias sin dejar el `.part`.
-
-**Comprobación:** en Xvfb con `-Dvnlauncher.updates.url` y un servidor local que sirva un JSON con
-assets que apunten a él mismo. Para eso habrá que permitir, solo en modo prueba, URLs locales (por
-ejemplo, que el prefijo de confianza salga de la misma propiedad). La prueba real del instalador la
-hace el usuario en Windows con una release de verdad.
-
-**Preguntas para el usuario:**
-- ¿Diálogo de confirmación antes de cerrar la app (propuesta) o cerrar directamente al terminar?
-- ¿«Ver novedades» se queda como botón secundario al lado?
-- ¿Se puede cancelar la descarga (propuesta: sí)?
-- El instalador se abre con su asistente normal (el usuario pulsa «Instalar»). ¿Basta o se quiere
-  instalación silenciosa? (Habría que comprobar qué opciones admite el `.exe` de `jpackage`.)
+**Falta la prueba real en Windows**, con una release de verdad más nueva que la instalada: que el
+asistente se abra, que no se pelee con la app aún cerrándose y que sustituya la versión conservando los
+datos.
 
 ---
 
@@ -368,3 +336,122 @@ ni Proton). Solo hay instalador para Windows (`src/packaging/linux/portable.txt`
   (recorrido del foco de JavaFX) y añadirla a Steam como juego ajeno a Steam.
 
 No empezar sin hablarlo con el usuario: es un proyecto grande en sí mismo.
+
+---
+
+## 8. Orden por sagas y nombres japoneses o localizados (1.1)
+
+**Petición del usuario (22/12/2026):** que en la biblioteca el orden por nombre tenga en cuenta la saga
+(por ejemplo, «Kara no Shoujo», «Kara no Shoujo - The Second Episode» y «Kara no Shoujo - The Last
+Episode», en ese orden y juntas) y, si se puede, una opción para ver los nombres en japonés o localizados
+cuando la novela los tenga.
+
+### Qué hay ya
+- `service/LibrarySort.java`: «Título» ordena por `vn.title()` sin distinguir mayúsculas
+  (`String.CASE_INSENSITIVE_ORDER`); todos los órdenes desempatan por título. Con eso, «… - The Last
+  Episode» saldría **antes** que «… - The Second Episode» (la L va antes que la S).
+- Tabla `vn`: `title` (el título de VNDB, romanizado cuando el original no es latino) y `alt_title` (el
+  título original, normalmente en japonés). `VisualNovel.title()` y `altTitle()`.
+- VNDB devuelve las relaciones entre novelas (`relations.id`, `title`, `relation`, `relation_official`),
+  pero **hoy no se guardan**: solo se piden en el panel de la búsqueda, para mostrar «Secuela de X»
+  (`VndbClient.VN_DETAIL_FIELDS`, `CatalogService.mainRelation`). No hay tabla de relaciones.
+- VNDB también devuelve `titles` (`lang`, `title`, `latin`, `official`, `main`): todos los nombres por
+  idioma. Tampoco se piden ni se guardan.
+- `LibraryQuery.normalize` ya sirve para comparar nombres sin mayúsculas ni tildes.
+
+### Datos reales de VNDB (comprobados el 22/12/2026)
+- «Kara no Shoujo» (v810) → `seq` «Kara no Shoujo - The Second Episode» (v5922) → `seq` «Kara no Shoujo - The
+  Last Episode» (v17012). Cada una declara también la inversa (`preq`), así que la cadena se puede seguir
+  desde cualquier extremo.
+- Pero «Kara no Shoujo» tiene además `preq` «Cartagra» (v515, oficial) y una `char` (personajes
+  compartidos) **no oficial** con Danganronpa Forge:Re. Y Cartagra tiene `fan` (fandisc) y `char`
+  (PP -Pianissimo-). Hay que decidir qué tipos de relación forman una «saga»: si valen todas, medio
+  catálogo acaba en la misma saga.
+- Nombres: «Kara no Shoujo» (v810) lleva `title` «Kara no Shoujo», `alttitle` «殻ノ少女» y, en `titles`, un
+  título oficial en inglés «Kara no Shojo» (otra romanización), uno en japonés, y chinos. «Cartagra»
+  trae el inglés «Cartagra ~Affliction of the Soul~», muy distinto del romanizado. Muchas novelas solo
+  tienen el japonés.
+
+### A. Orden por saga
+Propuesta:
+1. **Qué es una saga:** las novelas de la biblioteca unidas por relaciones oficiales `seq`/`preq`
+   (secuela/precuela), seguidas como un grafo; también cuentan si el eslabón del medio no está en la
+   biblioteca (A y C que son secuela de B, aunque B no esté, quedan juntas). **No** forman saga `char`,
+   `alt`, `set`, `fan`, `side`, `par`, `orig` ni `ser` salvo que el usuario diga otra cosa (ver preguntas).
+   Las no oficiales no cuentan.
+2. **Orden dentro de la saga:** precuela antes que secuela (orden topológico de la cadena); si hay ramas
+   o empate, por fecha de salida y luego por título.
+3. **Orden entre sagas y novelas sueltas:** alfabético por el título de la **primera** novela de cada
+   saga. Una novela suelta cuenta como una saga de una sola.
+4. Se aplica a «Título» (que quizá pase a llamarse «Nombre»). Los demás órdenes no cambian. Ver preguntas
+   sobre si es siempre o con un interruptor.
+5. **Datos:** migración nueva (la siguiente libre; hoy sería la `009`; si se hace antes que el punto 6,
+   la cola de VNDB pasa a la `010`) con `vn_relation(vn_id, related_id, relation, official)` y
+   `ON DELETE CASCADE` desde `vn`. Se rellena al añadir una VN y en «Actualizar desde VNDB» pidiendo
+   `relations.*` junto a lo demás. Las que ya están en la biblioteca se rellenan una vez, en segundo
+   plano al arrancar, con pocas peticiones (`/vn` admite filtro por varios `id` y hasta 100 resultados por
+   página: unas 2 peticiones para 200 novelas, con el `RateLimiter` compartido).
+6. **Lógica pura y con tests** en una clase sin interfaz (por ejemplo `service/SagaOrder`): recibe las
+   novelas de la biblioteca y las relaciones, y devuelve el orden.
+
+Casos límite que hay que cubrir: ciclos (datos raros de VNDB: no puede colgarse ni repetir novelas),
+una saga con una novela que falta, dos novelas con la misma precuela, relaciones a novelas que ya no
+existen, novelas sin relaciones guardadas todavía (se ordenan como sueltas, sin fallar) y orden estable
+cuando coinciden los títulos.
+
+### B. Nombres japoneses o localizados
+Propuesta:
+1. **Ajuste «Nombres de las novelas»** (en Ajustes → Apariencia, con un `Segmented` como el del tema):
+   - «Romanizado» (como ahora, por defecto),
+   - «Original» (japonés u otro idioma original; si no hay, el romanizado),
+   - «Localizado» (el título oficial en el idioma elegido; si no hay, el romanizado).
+2. **Idioma para «Localizado»:** hay que elegirlo, porque la app está en español y VNDB casi nunca trae
+   título oficial en español; lo normal es el inglés. Propuesta: lista corta (inglés, español, el resto
+   de los que aparezcan) o, más simple, «inglés, y español si lo hay».
+3. **Datos:** migración con `vn_title(vn_id, lang, title, latin, official, main)` y `titles.*` en las
+   mismas peticiones que las relaciones (mismo relleno único en segundo plano para lo ya guardado).
+4. **Dónde se aplica:** portadas de la biblioteca, «Continuar», resultados de la búsqueda, ficha y menús.
+   Una función única (por ejemplo `VnTitles.display(vn, preference)`) para que no se repita la lógica.
+   El título secundario (hoy el original) pasa a ser el otro: con «Original», el secundario es el
+   romanizado.
+5. **Interacción con el orden:** «Título» ordena por el nombre que se está viendo (con «Original», por
+   el japonés: kana y kanji en orden de código, que no es el orden de lectura; ver preguntas).
+6. El buscador de la biblioteca (`LibraryQuery`) debe encontrar la novela por cualquiera de sus nombres,
+   se vea el que se vea.
+7. Con la traducción al inglés (punto 4), los textos nuevos entran en las plantillas desde el principio.
+
+### Tests
+- Orden de sagas: el ejemplo de Kara no Shoujo (1, 2 y «The Last Episode» juntas y en orden aunque
+  alfabéticamente la tercera iría antes que la segunda), con una novela suelta antes y otra después, y los
+  casos límite de arriba.
+- Qué relaciones cuentan (oficial/no oficial, `char`, `fan`...).
+- `VnTitles.display`: cada preferencia, con y sin título original o localizado, y el idioma elegido.
+- La migración (tablas nuevas, `ON DELETE CASCADE`) y el relleno único para lo que ya hay.
+- El buscador encuentra por todos los nombres; el orden «Título» sigue el nombre mostrado.
+- Si los ajustes nuevos son de este ordenador, `PendingOperations.keepLocalSettings`; si viajan con el
+  perfil, que se exporten e importen.
+
+### Comprobación
+Biblioteca de prueba en Xvfb con la saga de Kara no Shoujo (v810, v5922, v17012), Cartagra (v515) y
+varias novelas sueltas (copiando filas, sin gastar peticiones): el orden, y cambiar entre los tres modos
+de nombre mirando que no se corta ningún título largo (los japoneses y los ingleses pesan distinto).
+
+### Preguntas para el usuario
+- **Qué relaciones forman una saga.** Propuesta: solo secuela/precuela oficiales. ¿Entran también las
+  «misma serie» (`ser`), los fandiscs, las historias paralelas o las del mismo universo? Con Cartagra →
+  Kara no Shoujo, ¿quieres que vayan en la misma saga (la propuesta, porque VNDB las enlaza como
+  secuela) o separadas?
+- **¿Siempre o con interruptor?** ¿«Título» agrupa sagas siempre, o prefieres un orden aparte («Título
+  (por sagas)») o un interruptor «Agrupar sagas» junto a «Ordenar por»?
+- **¿Se ve que son una saga?** Solo el orden (propuesta) o además algo en la interfaz: una pestaña
+  «Sagas», un título de grupo en la cuadrícula, un chip en la ficha («Saga: Kara no Shoujo, 2 de 3»).
+- **Nombres localizados:** ¿en qué idioma (inglés, español si lo hay)? ¿Y «Original» solo japonés o el
+  idioma original de cada novela?
+- **Nombre mostrado y orden:** ¿«Título» ordena por el nombre que se ve (propuesta) o siempre por el
+  romanizado, que es el que ordena bien? Con japonés, ¿está bien el orden por código de carácter?
+- **El nombre secundario:** hoy sale el original debajo del título en algunos sitios. ¿Se queda como
+  «el otro nombre» o se quita?
+- ¿El ajuste es de este ordenador o viaja con el perfil? (Propuesta: viaja con el perfil, como «Ordenar
+  por»; es preferencia del usuario, no de la pantalla.)
+- El relleno de lo que ya está en la biblioteca gasta unas pocas peticiones a VNDB al arrancar la primera
+  vez tras actualizar. ¿Te parece bien que sea automático?

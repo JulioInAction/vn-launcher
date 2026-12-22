@@ -1,7 +1,7 @@
 # Traspaso: VN Launcher después de la 1.0
 
-Estado a 21/12/2026. **La 1.0.0 está publicada** (etiqueta `v1.0.0`, release «VN Launcher 1.0.0» con
-`VN-Launcher-1.0.0.exe`). `main` compila y pasa sus 270 tests.
+Estado a 22/12/2026. **La 1.0.0 está publicada** (etiqueta `v1.0.0`, release «VN Launcher 1.0.0» con
+`VN-Launcher-1.0.0.exe`). `main` compila y pasa sus 286 tests.
 
 Este documento es para empezar una conversación nueva sin contexto. Léelo entero antes de tocar nada.
 El trabajo pendiente, con el detalle de cada tarea, está en [`roadmap.md`](roadmap.md). Para arrancar
@@ -94,7 +94,7 @@ fondo blanco o esquinas negras, porque no hay compositor. En Windows se ven bien
 |---|---|
 | `-Dvnlauncher.home=<carpeta>` | Carpeta de datos (por defecto `%LOCALAPPDATA%\VNLauncher` o `~/.vnlauncher`) |
 | `-Dvnlauncher.vndb.maxRequests=3` | Bajar el límite de VNDB para ver el aviso de límite |
-| `-Dvnlauncher.updates.url=http://127.0.0.1:8765/x` | Apuntar la comprobación de versiones a un servidor local que devuelva `{"tag_name": "v9.9.9", "html_url": "..."}` |
+| `-Dvnlauncher.updates.url=http://127.0.0.1:8765/latest` | Apuntar la comprobación de versiones (y las descargas de instaladores) a un servidor local. Sirve `tools/fake-release-server/server.py`: anuncia la 9.9.9 con un instalador de mentira (`BAD=1` para una huella incorrecta) |
 | `-Dvnlauncher.debug.fallo=arranque\|fx\|tarea\|hilo` | Provocar un error para ver el diálogo «Algo ha fallado» |
 | `-Dvnlauncher.log.level=FINE` | Más detalle en el registro |
 
@@ -103,7 +103,8 @@ fondo blanco o esquinas negras, porque no hay compositor. En Windows se ven bien
 1. Subir `<version>` en el `pom.xml` (solo números: `1.0.1`, `1.1.0`). Windows solo sustituye una
    instalación por otra de versión mayor.
 2. En `CHANGELOG.md`, pasar `## [Sin publicar]` a `## [x.y.z] - fecha` y añadir el enlace del final.
-3. Fusionar en `main` y crear la etiqueta `vx.y.z`. La GitHub Action
+3. Fusionar en `main` y crear la etiqueta `vx.y.z` **desde la terminal** (`git tag vx.y.z && git push origin
+   vx.y.z`), nunca creando la release a mano en la web: la Action fallaría con «Ya existe una release». La GitHub Action
    (`.github/workflows/release.yml`) pasa los tests, construye el instalador y deja una release **en
    borrador** con `VN-Launcher-x.y.z.exe`, `VN-Launcher-x.y.z.exe.sha256` y, de notas, la sección
    `## [x.y.z]` del `CHANGELOG.md`. El usuario la revisa en GitHub y la publica: hasta entonces la
@@ -222,6 +223,11 @@ hay una restauración o importación pendiente.
   imagen, los botones y las miniaturas.
 - Carpetas y enlaces externos, siempre con `ExternalOpener` (en Windows, `showDocument` abre las
   carpetas en el navegador).
+- «Descargar e instalar» (`UpdateInstaller`): **nunca se ejecuta un archivo sin comprobar**. Se baja primero
+  la huella (`.sha256`), después el instalador a `.part` calculando el SHA-256 al vuelo; hash, tamaño o
+  huella que no valen, o cancelar → se borra todo. Solo se aceptan archivos `VN-Launcher-<versión>.exe`
+  (y `.exe.sha256`) de las releases del repositorio. Solo en Windows. Sin «Ver novedades» al lado cuando
+  hay instalador; el asistente se abre normal (no silencioso). Si se sale de Ajustes, la descarga se cancela.
 - Actualizaciones (`UpdateService`): última release de GitHub, comparación numérica por partes
   (1.0.10 > 1.0.9), ignora la «v» y los sufijos; sin red o error → «No se ha podido comprobar», sin
   color de error; un 404 cuenta como «al día»; solo se abre un enlace de nuestro repositorio. El punto
@@ -244,4 +250,5 @@ hay una restauración o importación pendiente.
 | 1.0 · fases 10-12 | Vista previa de la ficha (008), buscador de la biblioteca, botón del ojo, orden recordado, aviso de actualizaciones |
 | 1.0 · fase 13 | Versión 1.0.0, licencia MIT, `CHANGELOG.md`, pantalla de licencia en el instalador; publicada el 22/11/2026 |
 | Después | Renombrado de archivos y carpetas a minúsculas, sin tildes y en inglés (`docs/design`, `installer.txt`...) |
-| 1.0.1 (preparada) | Roadmap puntos 0 y 1: iconos vectoriales y GitHub Action de la release. Falta probar la Action y etiquetar `v1.0.1` |
+| 1.0.1 | Roadmap puntos 0 y 1: iconos vectoriales y GitHub Action de la release. Publicada el 22/12/2026 |
+| Sin publicar (1.1.0) | Punto 2: «Descargar e instalar» desde la app. Falta probarlo en Windows con una release real |
