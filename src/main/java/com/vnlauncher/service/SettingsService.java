@@ -10,6 +10,8 @@ import com.vnlauncher.model.WindowBounds;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.Optional;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Ajustes con tipo: en vez de que cada clase sepa que la ruta de Locale Emulator se guarda
@@ -29,6 +31,8 @@ public class SettingsService {
     static final String NAMES = "display.names";
     /** Idioma de la interfaz. Es de este ordenador: no viaja con el perfil (ver PendingOperations). */
     static final String LANGUAGE = "language";
+    /** Carpetas de juegos que se escanearon (una por línea). Son rutas de este ordenador: no viajan con el perfil. */
+    static final String SCAN_FOLDERS = "library.scan_folders";
     /** Ancho de las portadas de la biblioteca, en píxeles. Es de este ordenador (depende de la pantalla). */
     static final String COVER_SIZE = "library.cover_size";
     static final String UPDATES_ON_START = "updates.on_start";
@@ -163,6 +167,16 @@ public class SettingsService {
 
     public void setCoverSize(int width) throws SQLException {
         repository.put(COVER_SIZE, Integer.toString(CoverSize.clamp(width)));
+    }
+
+    /** Las carpetas de juegos que se escanearon, para «Escanear de nuevo». */
+    public List<Path> scanFolders() throws SQLException {
+        String stored = repository.get(SCAN_FOLDERS).orElse("");
+        return stored.lines().map(String::strip).filter(line -> !line.isEmpty()).map(Path::of).distinct().toList();
+    }
+
+    public void setScanFolders(List<Path> folders) throws SQLException {
+        repository.put(SCAN_FOLDERS, folders.stream().map(Path::toString).distinct().collect(Collectors.joining("\n")));
     }
 
     /** El idioma guardado; null si nunca se ha elegido (entonces vale el del sistema, ver LanguageChoice). */
