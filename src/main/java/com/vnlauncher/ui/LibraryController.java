@@ -24,7 +24,10 @@ import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.Side;
 import javafx.scene.Node;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ContentDisplay;
@@ -356,9 +359,34 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
         load(false);
     }
 
+    /**
+     * «Añadir VN»: un menú con buscar en VNDB y escanear carpetas (y, si ya se escaneó alguna, volver a escanearlas).
+     */
     @FXML
     private void onAddVn() {
-        navigator.showSearch();
+        BackgroundTasks.run(ctx.background(), () -> !ctx.settingsService().scanFolders().isEmpty(),
+                hasFolders -> {
+                    ContextMenu menu = new ContextMenu();
+                    menu.getStyleClass().add("status-menu");
+                    MenuItem search = new MenuItem(Messages.text("library.add_search"));
+                    search.setOnAction(event -> navigator.showSearch());
+                    MenuItem scan = new MenuItem(Messages.text("library.add_scan"));
+                    scan.setOnAction(event -> ScanFlow.scanNewFolder(addButton, ctx, this::afterScan));
+                    menu.getItems().addAll(search, scan);
+                    if (hasFolders) {
+                        MenuItem rescan = new MenuItem(Messages.text("library.add_rescan"));
+                        rescan.setOnAction(event -> ScanFlow.rescan(addButton, ctx, this::afterScan));
+                        menu.getItems().add(rescan);
+                    }
+                    menu.show(addButton, Side.BOTTOM, 0, 6);
+                },
+                Messages.text("scan.read_failed"));
+    }
+
+    /** Se han añadido juegos desde una carpeta: la biblioteca y la barra lateral se vuelven a leer. */
+    private void afterScan() {
+        load(false);
+        navigator.refreshSidebar();
     }
 
     /**
@@ -556,8 +584,13 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
             Button search = new Button(Messages.text("library.buscar_vndb"));
             search.getStyleClass().addAll("primary-button", "big-button");
             search.setOnAction(event -> navigator.showSearch());
+            Button scan = new Button(Messages.text("library.scan_folder"));
+            scan.getStyleClass().add("big-button");
+            scan.setOnAction(event -> ScanFlow.scanNewFolder(scan, ctx, this::afterScan));
+            HBox actions = new HBox(12, search, scan);
+            actions.setAlignment(Pos.CENTER);
             emptyBox.getChildren().add(EmptyState.create(EmptyState.booksIcon(),
-                    Messages.text("library.tu_biblioteca_esta_vacia"), search,
+                    Messages.text("library.tu_biblioteca_esta_vacia"), actions,
                     Messages.text("library.busca_novela_vndb_anadela_datos")));
             continueCard.setVisible(false);
             continueCard.setManaged(false);

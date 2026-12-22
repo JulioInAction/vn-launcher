@@ -19,6 +19,7 @@ import com.vnlauncher.service.ContentFilter;
 import com.vnlauncher.service.CoverService;
 import com.vnlauncher.service.ImageCacheService;
 import com.vnlauncher.service.LaunchService;
+import com.vnlauncher.service.FolderScanService;
 import com.vnlauncher.service.LibraryService;
 import com.vnlauncher.service.NameDisplay;
 import com.vnlauncher.service.LinksBackfillService;
@@ -95,6 +96,7 @@ public final class AppContext {
     private final UpdateService updateService;
     private final UpdateInstaller updateInstaller;
     private final LinksBackfillService linksBackfillService;
+    private final FolderScanService folderScanService;
     /** Si falló la copia de antes de actualizar (se avisa al abrir la ventana); si no, null. */
     private final Exception preMigrationBackupError;
 
@@ -138,6 +140,8 @@ public final class AppContext {
         this.cacheCleanupService = cacheCleanupService;
         this.updateService = updateService;
         this.linksBackfillService = linksBackfillService;
+        // Solo combina servicios que ya existen (como refreshService): se crea aquí
+        this.folderScanService = new FolderScanService(catalogService, libraryService, launchService::setExecutable);
         // Solo necesita el cliente HTTP, que ya existe: se crea aquí
         this.updateInstaller = new UpdateInstaller(httpClient, null, UpdateInstaller.systemLauncher());
         this.preMigrationBackupError = preMigrationBackupError;
@@ -357,6 +361,11 @@ public final class AppContext {
     /** Aviso de versiones nuevas (GitHub). */
     public UpdateService updateService() {
         return updateService;
+    }
+
+    /** «Escanear una carpeta»: encuentra los juegos instalados y propone qué novela es cada uno. */
+    public FolderScanService folderScanService() {
+        return folderScanService;
     }
 
     /** Qué nombre de cada novela se ve (romanizado, original o localizado). */

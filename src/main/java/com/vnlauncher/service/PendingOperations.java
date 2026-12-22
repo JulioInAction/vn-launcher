@@ -45,9 +45,9 @@ public final class PendingOperations {
 
     /** Los ajustes de este ordenador, leídos de la base de antes del cambio. */
     record LocalSettings(Optional<String> window, Optional<Path> localeEmulator, Optional<String> coverSize,
-                         Optional<String> language) {
+                         Optional<String> language, Optional<String> scanFolders) {
         static final LocalSettings NONE = new LocalSettings(Optional.empty(), Optional.empty(), Optional.empty(),
-                Optional.empty());
+                Optional.empty(), Optional.empty());
     }
 
     private PendingOperations() {
@@ -175,7 +175,8 @@ public final class PendingOperations {
             SettingsRepository settings = new SettingsRepository(new Database(db));
             return new LocalSettings(settings.get(SettingsService.WINDOW),
                     settings.get(SettingsService.LOCALE_EMULATOR_PATH).filter(s -> !s.isBlank()).map(Path::of),
-                    settings.get(SettingsService.COVER_SIZE), settings.get(SettingsService.LANGUAGE));
+                    settings.get(SettingsService.COVER_SIZE), settings.get(SettingsService.LANGUAGE),
+                    settings.get(SettingsService.SCAN_FOLDERS));
         } catch (SQLException | RuntimeException e) {
             // Una base que no se puede leer no tiene ajustes que conservar: se quedan los nuevos
             LOG.log(System.Logger.Level.WARNING, "No se pudieron leer los ajustes de este ordenador", e);
@@ -189,6 +190,7 @@ public final class PendingOperations {
      *   <li>la posición y el tamaño de la ventana, siempre los de aquí (otra pantalla, otro tamaño);</li>
      *   <li>el tamaño de las portadas, siempre el de aquí (depende de la pantalla);</li>
      *   <li>el idioma de la interfaz, siempre el de aquí (si aquí no se eligió, el del sistema);</li>
+     *   <li>las carpetas de juegos escaneadas: son rutas de este ordenador;</li>
      *   <li>la ruta de LEProc.exe: ver {@link #chooseLocaleEmulator}.</li>
      * </ul>
      * El resto (tema, spoilers, copias semanales...) viene con los datos nuevos. Si falla, solo se
@@ -211,6 +213,11 @@ public final class PendingOperations {
                 settings.put(SettingsService.LANGUAGE, local.language().get());
             } else {
                 settings.remove(SettingsService.LANGUAGE); // sin elegir aquí: el del sistema, no el de los datos nuevos
+            }
+            if (local.scanFolders().isPresent()) {
+                settings.put(SettingsService.SCAN_FOLDERS, local.scanFolders().get());
+            } else {
+                settings.remove(SettingsService.SCAN_FOLDERS); // las de otro ordenador no valen aquí
             }
             Optional<Path> incoming = settings.get(SettingsService.LOCALE_EMULATOR_PATH)
                     .filter(s -> !s.isBlank()).map(Path::of);
