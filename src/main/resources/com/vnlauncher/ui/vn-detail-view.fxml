@@ -28,7 +28,7 @@
             fitToWidth="true" styleClass="plain-scroll">
 
     <VBox fx:id="pageContent" spacing="28" styleClass="page-content">
-        <Button fx:id="backButton" text="Biblioteca" onAction="#onBack" styleClass="link-button"/>
+        <Button fx:id="backButton" text="%detailview.biblioteca" onAction="#onBack" styleClass="link-button"/>
 
         <!-- Avisos de "Actualizar desde VNDB" (sin conexión...). Solo ocupa sitio si hay alguno. -->
         <VBox fx:id="noticeBox" maxWidth="760"/>
@@ -66,10 +66,10 @@
                 <!-- 3. Acciones: «Jugar», «Opciones del juego» (engranaje) y «Más opciones» (⋯). A la
                         derecha, lo que pasa al actualizar desde VNDB: no mueve nada al aparecer -->
                 <HBox fx:id="actionsRow" spacing="10" alignment="CENTER_LEFT">
-                    <Button fx:id="playButton" text="Jugar" onAction="#onPlay"
+                    <Button fx:id="playButton" text="%detailview.jugar" onAction="#onPlay"
                             styleClass="primary-button, big-button" minWidth="-Infinity"/>
                     <!-- Solo en la vista previa (vn-preview-*.png): «Añadir a la biblioteca» -->
-                    <Button fx:id="addButton" text="Añadir a la biblioteca" onAction="#onAdd"
+                    <Button fx:id="addButton" text="%detailview.anadir_biblioteca" onAction="#onAdd"
                             styleClass="primary-button, big-button" minWidth="-Infinity"/>
                     <Button fx:id="optionsButton" onAction="#onOptions" styleClass="square-button"/>
                     <Button fx:id="moreButton" onAction="#onMore" styleClass="square-button"/>
@@ -81,7 +81,7 @@
                 </HBox>
 
                 <!-- Solo en la vista previa: «No está en tu biblioteca» -->
-                <Label fx:id="notInLibraryNote" text="No está en tu biblioteca" styleClass="not-in-library"/>
+                <Label fx:id="notInLibraryNote" text="%detailview.no_esta_tu_biblioteca" styleClass="not-in-library"/>
 
                 <!-- Solo en la vista previa, en el sitio de la línea de datos: tarjetas de Duración,
                         Valoración e Idiomas (DetailLayout) -->
@@ -97,7 +97,7 @@
                 <!-- 6. Descripción, 3 líneas hasta pulsar «Leer más» -->
                 <VBox spacing="4">
                     <Label fx:id="descriptionLabel" wrapText="true" styleClass="description"/>
-                    <Hyperlink fx:id="readMoreLink" text="Leer más" onAction="#onToggleDescription"/>
+                    <Hyperlink fx:id="readMoreLink" text="%detailview.leer_mas" onAction="#onToggleDescription"/>
                 </VBox>
             </VBox>
         </HBox>
@@ -109,13 +109,13 @@
         <VBox spacing="12">
             <HBox spacing="16" alignment="CENTER_LEFT">
                 <VBox spacing="2">
-                    <Label text="Personajes principales" styleClass="section-title"/>
-                    <Label fx:id="charactersSubtitle" text="Rol «primary» en VNDB. Marca cuáles tienen ruta."
+                    <Label text="%detailview.personajes_principales" styleClass="section-title"/>
+                    <Label fx:id="charactersSubtitle" text="%detailview.rol_primary_vndb_marca_cuales"
                            styleClass="muted"/>
                 </VBox>
                 <Region HBox.hgrow="ALWAYS"/>
-                <CheckBox fx:id="showSpoilersCheck" text="Mostrar spoilers"/>
-                <CheckBox fx:id="showSensitiveCheck" text="Mostrar imágenes sensibles"/>
+                <CheckBox fx:id="showSpoilersCheck" text="%detailview.mostrar_spoilers"/>
+                <CheckBox fx:id="showSensitiveCheck" text="%detailview.mostrar_imagenes_sensibles"/>
             </HBox>
             <Label fx:id="charactersStatus" styleClass="muted" wrapText="true"/>
             <!-- FlowPane: coloca las tarjetas en fila y salta de línea cuando no caben -->

@@ -3,55 +3,20 @@ package com.vnlauncher.util;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * Textos de los datos del panel de la búsqueda: "unas 51 h", "8,1 · 5.944 votos", "Japonés,
  * inglés...", "Windows, PS Vita...", "Terminada".
  *
- * <p>Los nombres de idiomas y plataformas van en tablas propias en vez de pedírselos a Java
- * ({@code Locale.getDisplayLanguage}): para darlos en español, Java necesita el módulo
- * jdk.localedata, que el instalador no incluye para ocupar menos.
+ * <p>Los nombres de idiomas y plataformas van en los textos de la app ({@code lang.ja}, {@code platform.win}...)
+ * en vez de pedírselos a Java ({@code Locale.getDisplayLanguage}): para darlos en español, Java necesita el
+ * módulo jdk.localedata, que el instalador no incluye para ocupar menos. Las plataformas que no tienen texto
+ * (Windows, PSP...) se escriben igual en todos los idiomas.
  */
 public final class VnFacts {
 
     /** Cuántos idiomas o plataformas se nombran antes de "y N más". */
     static final int MAX_LISTED = 4;
-
-    private static final Map<String, String> LANGUAGES = Map.ofEntries(
-            Map.entry("ja", "japonés"), Map.entry("en", "inglés"), Map.entry("es", "español"),
-            Map.entry("zh", "chino"), Map.entry("zh-Hans", "chino simplificado"),
-            Map.entry("zh-Hant", "chino tradicional"), Map.entry("ko", "coreano"), Map.entry("fr", "francés"),
-            Map.entry("de", "alemán"), Map.entry("it", "italiano"), Map.entry("ru", "ruso"),
-            Map.entry("pt-br", "portugués (Brasil)"), Map.entry("pt-pt", "portugués"), Map.entry("pl", "polaco"),
-            Map.entry("uk", "ucraniano"), Map.entry("vi", "vietnamita"), Map.entry("id", "indonesio"),
-            Map.entry("th", "tailandés"), Map.entry("tr", "turco"), Map.entry("ar", "árabe"),
-            Map.entry("he", "hebreo"), Map.entry("nl", "neerlandés"), Map.entry("sv", "sueco"),
-            Map.entry("cs", "checo"), Map.entry("hu", "húngaro"), Map.entry("ro", "rumano"),
-            Map.entry("ca", "catalán"), Map.entry("eu", "euskera"), Map.entry("fi", "finés"),
-            Map.entry("da", "danés"), Map.entry("no", "noruego"), Map.entry("el", "griego"),
-            Map.entry("bg", "búlgaro"), Map.entry("hr", "croata"), Map.entry("sk", "eslovaco"),
-            Map.entry("ms", "malayo"), Map.entry("fa", "persa"), Map.entry("hi", "hindi"),
-            Map.entry("ta", "tamil"), Map.entry("la", "latín"), Map.entry("eo", "esperanto"),
-            Map.entry("lt", "lituano"), Map.entry("lv", "letón"), Map.entry("sr", "serbio"),
-            Map.entry("sl", "esloveno"), Map.entry("mk", "macedonio"), Map.entry("ga", "irlandés"));
-
-    private static final Map<String, String> PLATFORMS = Map.ofEntries(
-            Map.entry("win", "Windows"), Map.entry("lin", "Linux"), Map.entry("mac", "macOS"),
-            Map.entry("web", "Navegador"), Map.entry("ios", "iOS"), Map.entry("and", "Android"),
-            Map.entry("mob", "Móvil"), Map.entry("dos", "DOS"), Map.entry("dvd", "DVD"),
-            Map.entry("bdp", "Blu-ray"), Map.entry("swi", "Switch"), Map.entry("sw2", "Switch 2"),
-            Map.entry("ps1", "PlayStation"), Map.entry("ps2", "PS2"), Map.entry("ps3", "PS3"),
-            Map.entry("ps4", "PS4"), Map.entry("ps5", "PS5"), Map.entry("psp", "PSP"),
-            Map.entry("psv", "PS Vita"), Map.entry("xb1", "Xbox"), Map.entry("xb3", "Xbox 360"),
-            Map.entry("xbo", "Xbox One"), Map.entry("xxs", "Xbox Series"), Map.entry("nds", "Nintendo DS"),
-            Map.entry("n3d", "Nintendo 3DS"), Map.entry("wii", "Wii"), Map.entry("wiu", "Wii U"),
-            Map.entry("gba", "Game Boy Advance"), Map.entry("gbc", "Game Boy Color"), Map.entry("drc", "Dreamcast"),
-            Map.entry("sat", "Saturn"), Map.entry("smd", "Mega Drive"), Map.entry("scd", "Mega-CD"),
-            Map.entry("pce", "PC Engine"), Map.entry("pcf", "PC-FX"), Map.entry("p88", "PC-88"),
-            Map.entry("p98", "PC-98"), Map.entry("x68", "X68000"), Map.entry("fmt", "FM Towns"),
-            Map.entry("msx", "MSX"), Map.entry("vnd", "VNDS"), Map.entry("tdo", "3DO"),
-            Map.entry("oth", "otras"));
 
     private VnFacts() {
     }
@@ -72,12 +37,12 @@ public final class VnFacts {
      */
     public static String length(Integer minutes, Integer votes) {
         if (!hasLength(minutes, votes)) {
-            return "Sin datos";
+            return Messages.text("facts.no_data");
         }
         if (minutes < 90) {
-            return "unos " + Math.max(5, Math.round(minutes / 5.0) * 5) + " min";
+            return Messages.format("facts.length_minutes", Math.max(5, Math.round(minutes / 5.0) * 5));
         }
-        return "unas " + Math.round(minutes / 60.0) + " h";
+        return Messages.format("facts.length_hours", Math.round(minutes / 60.0));
     }
 
     /**
@@ -86,15 +51,15 @@ public final class VnFacts {
      */
     public static String rating(Double rating, Integer votes) {
         if (!hasRating(rating, votes)) {
-            return "Sin votos";
+            return Messages.text("facts.no_votes");
         }
-        String score = String.format(Locale.ROOT, "%.1f", rating / 10.0).replace('.', ',');
-        return score + " · " + thousands(votes) + (votes == 1 ? " voto" : " votos");
+        String score = String.format(Locale.ROOT, "%.1f", rating / 10.0).replace('.', Messages.language().decimalSeparator());
+        return score + " · " + thousands(votes) + " " + Messages.text(votes == 1 ? "facts.vote" : "facts.votes");
     }
 
-    /** 1500 → "1.500" (separador de miles español; sin depender de los datos de idioma de Java). */
+    /** 1500 → "1.500" (en inglés, "1,500"); sin depender de los datos de idioma de Java. */
     static String thousands(int n) {
-        return String.format(Locale.ROOT, "%,d", n).replace(',', '.');
+        return String.format(Locale.ROOT, "%,d", n).replace(',', Messages.language().groupingSeparator());
     }
 
     /**
@@ -106,12 +71,12 @@ public final class VnFacts {
         if (original != null && ordered.remove(original)) {
             ordered.addFirst(original);
         }
-        return list(ordered.stream().map(c -> LANGUAGES.getOrDefault(c, c)).toList());
+        return list(ordered.stream().map(c -> lookup("lang.", c, c)).toList());
     }
 
     /** "Windows, Android, PSP, PS Vita y 2 más". */
     public static String platforms(List<String> codes) {
-        return list(codes.stream().map(c -> PLATFORMS.getOrDefault(c, c.toUpperCase(Locale.ROOT))).toList());
+        return list(codes.stream().map(c -> lookup("platform.", c, c.toUpperCase(Locale.ROOT))).toList());
     }
 
     /** Estado de desarrollo: "Terminada", "En desarrollo", "Cancelada"; null si no se sabe. */
@@ -120,23 +85,28 @@ public final class VnFacts {
             return null;
         }
         return switch (status) {
-            case 0 -> "Terminada";
-            case 1 -> "En desarrollo";
-            case 2 -> "Cancelada";
+            case 0 -> Messages.text("facts.dev_finished");
+            case 1 -> Messages.text("facts.dev_in_progress");
+            case 2 -> Messages.text("facts.dev_cancelled");
             default -> null;
         };
+    }
+
+    /** El nombre de un idioma o una plataforma por su código de VNDB; si no está en los textos, {@code fallback}. */
+    private static String lookup(String prefix, String code, String fallback) {
+        return Messages.bundle().containsKey(prefix + code) ? Messages.text(prefix + code) : fallback;
     }
 
     /** Une los nombres con comas, la primera letra en mayúscula, y corta en "y N más". */
     static String list(List<String> names) {
         if (names.isEmpty()) {
-            return "Sin datos";
+            return Messages.text("facts.no_data");
         }
         List<String> shown = names.subList(0, Math.min(MAX_LISTED, names.size()));
         String text = String.join(", ", shown);
         int rest = names.size() - shown.size();
         if (rest > 0) {
-            text += " y " + rest + " más";
+            text += " " + Messages.format("facts.more", rest);
         }
         return text.substring(0, 1).toUpperCase(Locale.ROOT) + text.substring(1);
     }

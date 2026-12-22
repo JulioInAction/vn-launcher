@@ -2,6 +2,7 @@ package com.vnlauncher.service;
 
 import com.vnlauncher.db.repo.SettingsRepository;
 import com.vnlauncher.model.BlurLevel;
+import com.vnlauncher.model.Language;
 import com.vnlauncher.model.NamePreference;
 import com.vnlauncher.model.Theme;
 import com.vnlauncher.model.WindowBounds;
@@ -26,6 +27,8 @@ public class SettingsService {
     static final String LIBRARY_SORT = "library.sort";
     /** Qué nombre de las novelas se ve (romanizado, original, localizado). Viaja con el perfil. */
     static final String NAMES = "display.names";
+    /** Idioma de la interfaz. Es de este ordenador: no viaja con el perfil (ver PendingOperations). */
+    static final String LANGUAGE = "language";
     /** Ancho de las portadas de la biblioteca, en píxeles. Es de este ordenador (depende de la pantalla). */
     static final String COVER_SIZE = "library.cover_size";
     static final String UPDATES_ON_START = "updates.on_start";
@@ -160,6 +163,15 @@ public class SettingsService {
 
     public void setCoverSize(int width) throws SQLException {
         repository.put(COVER_SIZE, Integer.toString(CoverSize.clamp(width)));
+    }
+
+    /** El idioma guardado; null si nunca se ha elegido (entonces vale el del sistema, ver LanguageChoice). */
+    public Language language() throws SQLException {
+        return Language.fromSetting(repository.get(LANGUAGE).orElse(null));
+    }
+
+    public void setLanguage(Language language) throws SQLException {
+        repository.put(LANGUAGE, language.code());
     }
 
     /** El ajuste «Nombres de las novelas»; el romanizado si falta o no se reconoce. */

@@ -1,6 +1,7 @@
 package com.vnlauncher.ui;
 
 import com.vnlauncher.model.Shelf;
+import com.vnlauncher.util.Messages;
 import javafx.geometry.Pos;
 import javafx.geometry.Side;
 import javafx.scene.control.Button;
@@ -28,10 +29,10 @@ import java.util.function.Consumer;
  */
 final class ShelfChips {
 
-    static final String ADD_TOOLTIP = "Añadir a estantería";
-    static final String NEW_SHELF = "Nueva estantería…";
+    static final String ADD_TOOLTIP = Messages.text("shelfchips.add_tooltip");
+    static final String NEW_SHELF = Messages.text("shelfchips.new_shelf");
     /** «Sacar de Favoritas» */
-    static final String REMOVE_TOOLTIP = "Sacar de «%s»";
+    static final String REMOVE_TOOLTIP = Messages.text("shelfchips.remove_tooltip");
 
     private final FlowPane row;
     /** Cuántos nodos de la fila son de otro (van delante y no se tocan). */

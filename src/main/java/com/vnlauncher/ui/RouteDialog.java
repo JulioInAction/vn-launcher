@@ -6,6 +6,7 @@ import com.vnlauncher.model.RouteStatus;
 import com.vnlauncher.model.VnCharacter;
 import com.vnlauncher.service.ContentFilter;
 import com.vnlauncher.service.ImageCacheService;
+import com.vnlauncher.util.Messages;
 import javafx.beans.binding.Bindings;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -58,7 +59,7 @@ final class RouteDialog {
                                  int routeCount, ImageCacheService images, ContentFilter contentFilter) {
         // --- Nombre
         TextField nameField = new TextField(existing == null ? "" : existing.name());
-        nameField.setPromptText("p. ej. Unlimited Blade Works, True End...");
+        nameField.setPromptText(Messages.text("routedialog.p_ej_unlimited_blade_works"));
 
         // --- Heroína: un RadioButton por personaje, con su avatar, todos en el mismo ToggleGroup
         ToggleGroup heroineGroup = new ToggleGroup();
@@ -76,7 +77,7 @@ final class RouteDialog {
         Region emptyAvatar = new Region();
         emptyAvatar.getStyleClass().add("avatar-empty");
         emptyAvatar.setMinSize(AVATAR, AVATAR);
-        RadioButton none = heroineCard(heroineGroup, null, "Sin heroína", emptyAvatar);
+        RadioButton none = heroineCard(heroineGroup, null, Messages.text("routedialog.sin_heroina"), emptyAvatar);
         heroines.getChildren().add(none);
         // Selección inicial: la heroína de la ruta, o "Sin heroína"
         heroineGroup.selectToggle(none);
@@ -99,8 +100,7 @@ final class RouteDialog {
                 nameField.setText(vc.character().name());
             }
         });
-        Label heroineHint = new Label("Son los personajes «primary» de VNDB. Elige «Sin heroína» para la "
-                + "ruta común o un True End.");
+        Label heroineHint = new Label(Messages.text("routedialog.son_personajes_primary_vndb_elige"));
         heroineHint.getStyleClass().addAll("meta", "small");
         heroineHint.setWrapText(true);
 
@@ -116,30 +116,30 @@ final class RouteDialog {
         order.setValue(existing == null ? positions : existing.recommendedOrder());
         order.setPrefWidth(140);
 
-        HBox statusRow = new HBox(24, field("Estado", status), field("Orden recomendado", order));
+        HBox statusRow = new HBox(24, field(Messages.text("routedialog.estado"), status), field(Messages.text("routedialog.orden_recomendado"), order));
 
         // --- Notas
         TextArea notes = new TextArea(existing == null || existing.notes() == null ? "" : existing.notes());
-        notes.setPromptText("Requisitos, elecciones clave, finales...");
+        notes.setPromptText(Messages.text("routedialog.requisitos_elecciones_clave_finales"));
         notes.setWrapText(true);
         notes.setPrefRowCount(3);
 
         // 720: con tres tarjetas de heroína por fila, nombres como "Fujibayashi" caben sin partirse
         ModalDialog dialog = new ModalDialog(owner, 720)
-                .titleWithSubtitle(existing == null ? "Nueva ruta" : "Editar ruta", vnTitle)
-                .content(field("Nombre de la ruta", nameField))
-                .content(field("Heroína", heroines, heroineHint))
+                .titleWithSubtitle(existing == null ? Messages.text("routedialog.nueva_ruta") : Messages.text("routedialog.editar_ruta"), vnTitle)
+                .content(field(Messages.text("routedialog.nombre_ruta"), nameField))
+                .content(field(Messages.text("routedialog.heroina"), heroines, heroineHint))
                 .content(statusRow)
-                .content(field("Notas", notes));
+                .content(field(Messages.text("routedialog.notas"), notes));
         if (existing != null) {
-            Button delete = dialog.button("delete", "Eliminar ruta", ModalDialog.ButtonKind.DANGER);
+            Button delete = dialog.button("delete", Messages.text("routedialog.eliminar_ruta"), ModalDialog.ButtonKind.DANGER);
             SVGPath trash = new SVGPath();
             trash.setContent(TRASH_ICON);
             trash.getStyleClass().add("icon-danger-small");
             delete.setGraphic(trash);
         }
-        dialog.button("cancel", "Cancelar", ModalDialog.ButtonKind.SECONDARY);
-        Button save = dialog.button("save", "Guardar", ModalDialog.ButtonKind.PRIMARY);
+        dialog.button("cancel", Messages.text("routedialog.cancelar"), ModalDialog.ButtonKind.SECONDARY);
+        Button save = dialog.button("save", Messages.text("routedialog.guardar"), ModalDialog.ButtonKind.PRIMARY);
         // "Guardar" desactivado mientras el nombre esté vacío. Es un "binding": JavaFX recalcula la
         // condición automáticamente cada vez que cambia el texto.
         save.disableProperty().bind(

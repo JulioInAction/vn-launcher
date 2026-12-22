@@ -1,5 +1,6 @@
 package com.vnlauncher.model;
 
+import com.vnlauncher.util.Messages;
 import java.util.Optional;
 
 /**
@@ -8,10 +9,10 @@ import java.util.Optional;
  */
 public enum BackupKind {
     /** Antes de aplicar migraciones nuevas, es decir, al arrancar una versión nueva de la app. */
-    BEFORE_UPDATE("actualizacion", "Antes de actualizar a %s"),
-    WEEKLY("semanal", "Semanal"),
-    BEFORE_IMPORT("antes-de-importar", "Antes de importar un perfil"),
-    BEFORE_RESTORE("antes-de-restaurar", "Antes de restaurar una copia");
+    BEFORE_UPDATE("actualizacion", Messages.text("backupkind.antes_actualizar_s")),
+    WEEKLY("semanal", Messages.text("backupkind.semanal")),
+    BEFORE_IMPORT("antes-de-importar", Messages.text("backupkind.antes_importar_perfil")),
+    BEFORE_RESTORE("antes-de-restaurar", Messages.text("backupkind.antes_restaurar_copia"));
 
     private final String slug;
     /** Plantilla completa; solo la de BEFORE_UPDATE lleva hueco (la versión). */

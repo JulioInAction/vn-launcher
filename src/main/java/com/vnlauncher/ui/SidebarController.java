@@ -5,6 +5,7 @@ import com.vnlauncher.model.LibraryItem;
 import com.vnlauncher.model.PlayStatus;
 import com.vnlauncher.model.Shelf;
 import com.vnlauncher.model.Theme;
+import com.vnlauncher.util.Messages;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.beans.binding.Bindings;
@@ -48,9 +49,9 @@ public class SidebarController {
 
     /** Secciones de la navegación, en orden. */
     public enum Section {
-        LIBRARY("Biblioteca"),
-        SEARCH("Buscar"),
-        SETTINGS("Ajustes");
+        LIBRARY(Messages.text("sidebar.biblioteca")),
+        SEARCH(Messages.text("sidebar.buscar")),
+        SETTINGS(Messages.text("sidebar.ajustes"));
 
         final String label;
 
@@ -65,10 +66,10 @@ public class SidebarController {
 
     /** Límite real de VNDB, el que se muestra al usuario (internamente nos quedamos en 190). */
     private static final int VNDB_LIMIT = 200;
-    private static final String NEW_SHELF = "Nueva estantería";
-    private static final String EDIT = "Editar…";
-    private static final String DELETE_TITLE = "¿Eliminar «%s»?";
-    private static final String DELETE_TEXT = "Las novelas no se borran: solo salen de esta estantería.";
+    private static final String NEW_SHELF = Messages.text("sidebar.new_shelf");
+    private static final String EDIT = Messages.text("sidebar.edit");
+    private static final String DELETE_TITLE = Messages.text("sidebar.delete_title");
+    private static final String DELETE_TEXT = Messages.text("sidebar.delete_text");
 
     private final AppContext ctx;
     private final Navigator navigator;
@@ -125,7 +126,7 @@ public class SidebarController {
         newShelfButton.setGraphic(Icons.plus());
         addShelfButton.setTooltip(new Tooltip(NEW_SHELF));
         addShelfButton.setOnAction(event -> createShelf());
-        Tooltip.install(vndbCountLabel, new Tooltip("Datos guardados en " + ctx.paths().root()));
+        Tooltip.install(vndbCountLabel, new Tooltip(Messages.format("sidebar.data_saved_in", ctx.paths().root())));
         startVndbCounter();
     }
 
@@ -254,7 +255,7 @@ public class SidebarController {
     /** Guarda en segundo plano y avisa a todos (barra, biblioteca, ficha) de que han cambiado. */
     private void save(java.util.concurrent.Callable<?> work) {
         BackgroundTasks.run(ctx.background(), work, done -> navigator.shelvesChanged(),
-                "No se ha podido guardar la estantería.");
+                Messages.text("sidebar.no_ha_podido_guardar_estanteria"));
     }
 
     /**

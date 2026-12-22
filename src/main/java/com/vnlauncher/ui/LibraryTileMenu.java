@@ -5,6 +5,7 @@ import com.vnlauncher.model.LibraryEntry;
 import com.vnlauncher.model.LibraryItem;
 import com.vnlauncher.model.PlayStatus;
 import com.vnlauncher.model.Shelf;
+import com.vnlauncher.util.Messages;
 import javafx.scene.Node;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Menu;
@@ -32,14 +33,14 @@ import java.util.function.Consumer;
  */
 final class LibraryTileMenu {
 
-    static final String PLAY = "Jugar";
-    static final String PLAYING = "Jugando…";
-    static final String CHOOSE_EXE = "Elegir ejecutable…";
-    static final String OPEN_CONFIG = "Abrir configuración del juego";
-    static final String OPEN_FOLDER = "Abrir carpeta del juego";
-    static final String ADD_TO_SHELF = "Añadir a estantería";
-    static final String CHANGE_STATUS = "Cambiar estado";
-    static final String REMOVE = "Quitar de la biblioteca";
+    static final String PLAY = Messages.text("tilemenu.play");
+    static final String PLAYING = Messages.text("tilemenu.playing");
+    static final String CHOOSE_EXE = Messages.text("tilemenu.choose_exe");
+    static final String OPEN_CONFIG = Messages.text("tilemenu.open_config");
+    static final String OPEN_FOLDER = Messages.text("tilemenu.open_folder");
+    static final String ADD_TO_SHELF = Messages.text("tilemenu.add_to_shelf");
+    static final String CHANGE_STATUS = Messages.text("tilemenu.change_status");
+    static final String REMOVE = Messages.text("tilemenu.remove");
 
     /** Las estanterías, leídas al abrir el menú (cambian desde la barra lateral). */
     private record Shelves(List<Shelf> mine, List<Shelf> all) {
@@ -76,7 +77,7 @@ final class LibraryTileMenu {
                     }
                     build(tile.getScene().getRoot(), shelves).show(tile, screenX, screenY);
                 },
-                "No se han podido leer las estanterías.");
+                Messages.text("tilemenu.no_han_podido_leer_estanterias"));
     }
 
     /** @param owner la raíz de la ventana: los diálogos se anclan a ella, no a la tarjeta */
@@ -157,7 +158,7 @@ final class LibraryTileMenu {
                     return null;
                 },
                 done -> onChanged.run(),
-                "No se ha podido guardar el cambio.");
+                Messages.text("tilemenu.no_ha_podido_guardar_cambio"));
     }
 
     /** Trabajo con la base de datos que puede lanzar SQLException (un Runnable normal no puede). */

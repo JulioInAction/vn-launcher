@@ -1,5 +1,6 @@
 package com.vnlauncher.service;
 
+import com.vnlauncher.util.Messages;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -124,7 +125,7 @@ public class UpdateInstaller {
     public Path download(UpdateService.Release release, Progress progress, BooleanSupplier cancelled)
             throws IOException, InterruptedException {
         if (!release.hasInstaller()) {
-            throw new UpdateException("Esta versión no trae un instalador que se pueda descargar.");
+            throw new UpdateException(Messages.text("updater.esta_version_no_trae_instalador"));
         }
         // La huella primero: es pequeña, y sin ella no merece la pena bajar 50 MB
         String expected = fetchChecksum(URI.create(release.checksumUrl()));
@@ -138,8 +139,7 @@ public class UpdateInstaller {
             String actual = downloadTo(URI.create(release.installerUrl()), part, release.installerSize(),
                     progress, cancelled);
             if (!actual.equalsIgnoreCase(expected)) {
-                throw new UpdateException("La descarga está dañada: no coincide con la huella SHA-256 de la "
-                        + "release. No se ha instalado nada.");
+                throw new UpdateException(Messages.text("updater.descarga_esta_danada_no_coincide"));
             }
             Files.move(part, installer, StandardCopyOption.ATOMIC_MOVE);
             done = true;
@@ -212,8 +212,7 @@ public class UpdateInstaller {
         HttpResponse<InputStream> response = http.send(request(uri), HttpResponse.BodyHandlers.ofInputStream());
         try (InputStream body = response.body()) {
             if (response.statusCode() != 200) {
-                throw new UpdateException("No se ha encontrado la huella SHA-256 de esta versión, así que no se "
-                        + "puede comprobar la descarga. No se ha instalado nada.");
+                throw new UpdateException(Messages.text("updater.no_ha_encontrado_huella_sha"));
             }
             byte[] bytes = body.readNBytes(MAX_CHECKSUM_BYTES + 1);
             if (bytes.length > MAX_CHECKSUM_BYTES) {
@@ -228,8 +227,7 @@ public class UpdateInstaller {
     }
 
     private static UpdateException invalidChecksum() {
-        return new UpdateException("La huella SHA-256 de esta versión no es válida, así que no se puede "
-                + "comprobar la descarga. No se ha instalado nada.");
+        return new UpdateException(Messages.text("updater.huella_sha_256_esta_version"));
     }
 
     /** Escribe el archivo calculando el SHA-256 sobre la marcha. Devuelve el hash, en minúsculas. */
@@ -255,7 +253,7 @@ public class UpdateInstaller {
                 int read;
                 while ((read = in.read(buffer)) != -1) {
                     if (cancelled.getAsBoolean() || Thread.currentThread().isInterrupted()) {
-                        throw new UpdateException("Descarga cancelada.");
+                        throw new UpdateException(Messages.text("updater.descarga_cancelada"));
                     }
                     written += read;
                     if (written > expectedSize) { // más de lo que dice la release: no es el archivo
@@ -278,7 +276,7 @@ public class UpdateInstaller {
     }
 
     private static UpdateException sizeMismatch() {
-        return new UpdateException("La descarga está dañada: no pesa lo que debería. No se ha instalado nada.");
+        return new UpdateException(Messages.text("updater.descarga_esta_danada_no_pesa"));
     }
 
     private static HttpRequest request(URI uri) {

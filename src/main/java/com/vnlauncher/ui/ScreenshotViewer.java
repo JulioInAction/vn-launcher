@@ -1,5 +1,6 @@
 package com.vnlauncher.ui;
 
+import com.vnlauncher.util.Messages;
 import javafx.application.Platform;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
@@ -88,7 +89,7 @@ final class ScreenshotViewer extends BorderPane {
         counter.getStyleClass().add("viewer-counter");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        Button close = iconButton(CLOSE_ICON, "viewer-close", "Cerrar");
+        Button close = iconButton(CLOSE_ICON, "viewer-close", Messages.text("viewer.cerrar"));
         close.setOnAction(event -> close());
         HBox top = new HBox(14, titleLabel, counter, spacer, close);
         top.setAlignment(Pos.CENTER_LEFT);
@@ -96,13 +97,13 @@ final class ScreenshotViewer extends BorderPane {
         setTop(top);
 
         // --- Centro: la captura y las flechas
-        Button prev = iconButton("M14 6 L8 12 L14 18", "viewer-arrow", "Captura anterior");
-        Button next = iconButton("M10 6 L16 12 L10 18", "viewer-arrow", "Captura siguiente");
+        Button prev = iconButton("M14 6 L8 12 L14 18", "viewer-arrow", Messages.text("viewer.captura_anterior"));
+        Button next = iconButton("M10 6 L16 12 L10 18", "viewer-arrow", Messages.text("viewer.captura_siguiente"));
         prev.setOnAction(event -> step(-1));
         next.setOnAction(event -> step(1));
         prev.setVisible(shots.size() > 1);
         next.setVisible(shots.size() > 1);
-        Button reveal = new Button("Mostrar");
+        Button reveal = new Button(Messages.text("viewer.mostrar"));
         reveal.getStyleClass().add("viewer-reveal");
         reveal.setFocusTraversable(false);
         reveal.setOnAction(event -> {
@@ -135,7 +136,7 @@ final class ScreenshotViewer extends BorderPane {
         thumbsScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         thumbsScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         thumbsScroll.setFocusTraversable(false);
-        Label hint = new Label("← → para pasar · Esc o clic fuera para cerrar");
+        Label hint = new Label(Messages.text("viewer.para_pasar_esc_o_clic"));
         hint.getStyleClass().add("viewer-hint");
         VBox bottom = new VBox(14, thumbsScroll, hint);
         bottom.setAlignment(Pos.CENTER);
@@ -195,7 +196,7 @@ final class ScreenshotViewer extends BorderPane {
 
     private void select(int index) {
         current = index;
-        counter.setText("Captura " + (index + 1) + " de " + shots.size());
+        counter.setText(Messages.format("viewer.counter", index + 1, shots.size()));
 
         image.setSensitive(shots.isSensitive(index), shots.isRevealed(index));
         image.setImage(shots.thumbnail(index)); // mientras llega la grande

@@ -3,12 +3,9 @@ package com.vnlauncher.util;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 
 /** Convierte un instante en texto relativo: "hace 5 min", "ayer", "hace 3 días"... */
 public final class RelativeTime {
-
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private RelativeTime() {
     }
@@ -19,25 +16,25 @@ public final class RelativeTime {
      */
     public static String format(Instant then, Instant now, ZoneId zone) {
         if (then == null) {
-            return "Nunca";
+            return Messages.text("time.never");
         }
         Duration ago = Duration.between(then, now);
         if (ago.isNegative() || ago.toMinutes() < 1) {
-            return "hace un momento";
+            return Messages.text("time.moment");
         }
         if (ago.toHours() < 1) {
-            return "hace " + ago.toMinutes() + " min";
+            return Messages.format("time.minutes", ago.toMinutes());
         }
         if (ago.toDays() < 1) {
-            return "hace " + ago.toHours() + " h";
+            return Messages.format("time.hours", ago.toHours());
         }
         long days = ago.toDays();
         if (days == 1) {
-            return "ayer";
+            return Messages.text("time.yesterday");
         }
         if (days < 30) {
-            return "hace " + days + " días";
+            return Messages.format("time.days", days);
         }
-        return "el " + DATE.format(then.atZone(zone));
+        return Messages.format("time.date", Formats.DATE.format(then.atZone(zone)));
     }
 }

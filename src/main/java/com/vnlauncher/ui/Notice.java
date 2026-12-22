@@ -1,6 +1,7 @@
 package com.vnlauncher.ui;
 
 import com.vnlauncher.api.VndbException;
+import com.vnlauncher.util.Messages;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -60,13 +61,12 @@ class Notice extends HBox {
         Notice notice = new Notice(Kind.WARNING);
         if (error instanceof VndbException ve && ve.statusCode() == 0) {
             // statusCode 0 = ni siquiera hubo respuesta: sin conexión
-            notice.title("No se puede conectar con VNDB")
-                    .text("Tu biblioteca sigue funcionando sin conexión. Solo la búsqueda y "
-                            + "«Actualizar desde VNDB» necesitan internet.");
+            notice.title(Messages.text("notice.no_puede_conectar_vndb"))
+                    .text(Messages.text("notice.tu_biblioteca_sigue_funcionando_sin"));
         } else {
-            notice.title("VNDB ha respondido con un error").text(error.getMessage());
+            notice.title(Messages.text("notice.vndb_ha_respondido_error")).text(error.getMessage());
         }
-        return notice.action("Reintentar", retry);
+        return notice.action(Messages.text("notice.reintentar"), retry);
     }
 
     Notice title(String value) {
