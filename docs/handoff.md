@@ -1,7 +1,7 @@
 # Traspaso: VN Launcher después de la 1.0
 
-Estado a 22/12/2026. **La 1.1.0 está publicada** (etiqueta `v1.1.0`, con `VN-Launcher-1.1.0.exe`). Lo que se añada desde entonces
-(escanear carpetas...) va en `## [Sin publicar]` del `CHANGELOG.md` hasta la siguiente versión. `main` compila y pasa sus 383 tests.
+Estado a 22/12/2026. **La 1.1.0 está publicada** (etiqueta `v1.1.0`, con `VN-Launcher-1.1.0.exe`) y la **1.2.0 está preparada** (versión y
+`CHANGELOG` listos; falta etiquetar `v1.2.0`). Lo que se añada después va en `## [Sin publicar]` del `CHANGELOG.md`. `main` compila y pasa sus 383 tests.
 
 Este documento es para empezar una conversación nueva sin contexto. Léelo entero antes de tocar nada.
 El trabajo pendiente, con el detalle de cada tarea, está en [`roadmap.md`](roadmap.md). Para arrancar
@@ -273,3 +273,4 @@ hay una restauración o importación pendiente.
 | Después | Renombrado de archivos y carpetas a minúsculas, sin tildes y en inglés (`docs/design`, `installer.txt`...) |
 | 1.0.1 | Roadmap puntos 0 y 1: iconos vectoriales y GitHub Action de la release. Publicada el 22/12/2026 |
 | 1.1.0 (publicada) | Punto 2: «Descargar e instalar» desde la app (falta probarlo en Windows con una release real). Punto 3: tamaño de las portadas. Punto 8: orden por sagas y nombres. Punto 4: traducción al inglés (falta revisar el inglés) |
+| 1.2.0 (preparada) | Punto 9: escanear carpetas de juegos y añadirlos a la biblioteca (falta probarlo en Windows) |
