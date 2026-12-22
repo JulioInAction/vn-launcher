@@ -23,6 +23,8 @@ import javax.imageio.ImageIO;
  *   <li>{@code type:texto}: escribe (solo caracteres que tengan tecla propia: ASCII sin tildes);</li>
  *   <li>{@code key:NOMBRE}: una tecla por su nombre de {@code KeyEvent.VK_*} (ENTER, ESCAPE, END...);</li>
  *   <li>{@code ctrl:NOMBRE}: Ctrl + esa tecla (ctrl:F, ctrl:A);</li>
+ *   <li>{@code wheel:N} y {@code ctrlwheel:N}: rueda del ratón (N muescas; negativo = hacia arriba), sola o con
+ *       Ctrl, sobre donde esté el puntero (el del último clic);</li>
  *   <li>{@code wait:ms}: espera;</li>
  *   <li>{@code shot:ruta.png}: captura de toda la pantalla.</li>
  * </ul>
@@ -48,6 +50,12 @@ public class Drive {
                 case "ctrl" -> {
                     robot.keyPress(KeyEvent.VK_CONTROL);
                     press(robot, keyCode(p[1]));
+                    robot.keyRelease(KeyEvent.VK_CONTROL);
+                }
+                case "wheel" -> robot.mouseWheel(Integer.parseInt(p[1]));
+                case "ctrlwheel" -> {
+                    robot.keyPress(KeyEvent.VK_CONTROL);
+                    robot.mouseWheel(Integer.parseInt(p[1]));
                     robot.keyRelease(KeyEvent.VK_CONTROL);
                 }
                 case "wait" -> Thread.sleep(Long.parseLong(p[1]));

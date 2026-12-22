@@ -1,5 +1,8 @@
 package com.vnlauncher.ui;
 
+import javafx.beans.binding.Bindings;
+import javafx.beans.binding.DoubleBinding;
+import javafx.beans.value.ObservableDoubleValue;
 import javafx.geometry.Pos;
 import javafx.geometry.Insets;
 import javafx.scene.Cursor;
@@ -13,6 +16,8 @@ import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.SVGPath;
 import javafx.stage.Screen;
+
+import com.vnlauncher.service.CoverSize;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -100,6 +105,29 @@ public class CoverView extends StackPane {
             getChildren().add(sensitiveBadge);
         }
         setRevealed(false);
+    }
+
+    /**
+     * Hace que la portada siga a {@code width} (el alto, 2:3): tamaño, recorte redondeado e imagen. Sirve
+     * para la biblioteca, donde el tamaño cambia en vivo. La imagen no se vuelve a cargar: se pidió al
+     * tamaño con el que se creó la portada (el mayor) y el {@code ImageView} la reduce, así que conviene
+     * crearla con el ancho máximo.
+     */
+    public CoverView bindSize(ObservableDoubleValue width) {
+        DoubleBinding height = Bindings.createDoubleBinding(() -> (double) CoverSize.height(width.get()), width);
+        minWidthProperty().bind(width);
+        prefWidthProperty().bind(width);
+        maxWidthProperty().bind(width);
+        minHeightProperty().bind(height);
+        prefHeightProperty().bind(height);
+        maxHeightProperty().bind(height);
+        if (getClip() instanceof Rectangle clip) {
+            clip.widthProperty().bind(width);
+            clip.heightProperty().bind(height);
+        }
+        imageView.fitWidthProperty().bind(width);
+        imageView.fitHeightProperty().bind(height);
+        return this;
     }
 
     /**

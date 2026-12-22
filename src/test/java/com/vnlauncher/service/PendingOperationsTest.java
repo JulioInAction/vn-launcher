@@ -130,6 +130,28 @@ class PendingOperationsTest {
     }
 
     @Test
+    void theCoverSizeIsThisComputersToo() throws Exception {
+        current.put(SettingsService.COVER_SIZE, "140");
+        stageDarkTheme(RESTORE).put(SettingsService.COVER_SIZE, "240");
+
+        PendingOperations.applyPending(paths).orElseThrow();
+
+        assertEquals(Optional.of("140"),
+                new SettingsRepository(new Database(paths.databaseFile())).get(SettingsService.COVER_SIZE),
+                "El tamaño de aquí, no el de los datos nuevos");
+    }
+
+    @Test
+    void withoutACoverSizeHereTheNewOneIsNotUsedEither() throws Exception {
+        stageDarkTheme(RESTORE).put(SettingsService.COVER_SIZE, "240");
+
+        PendingOperations.applyPending(paths).orElseThrow();
+
+        assertTrue(new SettingsRepository(new Database(paths.databaseFile())).get(SettingsService.COVER_SIZE).isEmpty(),
+                "El de por defecto, como la primera vez");
+    }
+
+    @Test
     void withoutAWindowHereTheNewOneIsNotUsedEither() throws Exception {
         stageDarkTheme(RESTORE).put(SettingsService.WINDOW, "-1920;0;2560;1440;false");
 
