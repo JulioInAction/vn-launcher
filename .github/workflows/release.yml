@@ -27,10 +27,10 @@ jobs:
 
     steps:
       - name: Descargar el código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Instalar Java 26
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "26"
@@ -148,7 +148,7 @@ jobs:
       # Ejecución a mano: sin release, el instalador queda como artefacto para descargarlo y probarlo.
       - name: Subir el instalador como artefacto
         if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: VN-Launcher-${{ env.VERSION }}
           path: dist/*
