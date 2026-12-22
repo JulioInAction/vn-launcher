@@ -10,6 +10,7 @@ import com.vnlauncher.ui.MainController;
 import com.vnlauncher.ui.StartupNotices;
 import com.vnlauncher.ui.Views;
 import com.vnlauncher.util.AppPaths;
+import com.vnlauncher.util.Messages;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Rectangle2D;
@@ -23,6 +24,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.time.Duration;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -53,6 +55,8 @@ public class Main extends Application {
     public void start(Stage stage) {
         this.stage = stage;
         AppPaths paths = AppPaths.fromEnvironment();
+        // El idioma, lo primero: los textos de cada pantalla se resuelven al cargar su clase
+        Messages.use(LanguageChoice.read(paths.databaseFile(), Locale.getDefault()));
         // 1. Si es un reinicio (tras preparar una copia o un perfil), esperar a que se cierre la
         //    ventana anterior: hasta entonces la base de datos sigue siendo suya
         String previousPid = getParameters().getNamed().get(Relauncher.WAIT_FOR_PID);

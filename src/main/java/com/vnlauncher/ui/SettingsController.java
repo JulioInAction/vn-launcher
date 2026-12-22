@@ -7,12 +7,14 @@ import com.vnlauncher.service.UpdateService;
 import com.vnlauncher.app.SystemInfo;
 import com.vnlauncher.model.BackupInfo;
 import com.vnlauncher.model.BlurLevel;
+import com.vnlauncher.model.Language;
 import com.vnlauncher.model.NamePreference;
 import com.vnlauncher.model.ProfilePreview;
 import com.vnlauncher.model.Theme;
 import com.vnlauncher.service.InvalidDataFileException;
 import com.vnlauncher.util.DisplayPaths;
 import com.vnlauncher.util.Formats;
+import com.vnlauncher.util.Messages;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.concurrent.Task;
@@ -106,6 +108,7 @@ public class SettingsController {
     @FXML private Label leStatusLabel;
     @FXML private HBox themeBox;
     @FXML private HBox namesBox;
+    @FXML private HBox languageBox;
     @FXML private HBox spoilersBox;
     @FXML private HBox blurBox;
     @FXML private Label dataDirLabel;
@@ -130,6 +133,8 @@ public class SettingsController {
     private final HBox updateStatus = new HBox(16);
     /** true mientras «Comprobar ahora» espera a GitHub. */
     private boolean checkingUpdates;
+    private final Segmented<Language> language =
+            new Segmented<>(Arrays.asList(Language.values()), Language::label);
     private final Segmented<NamePreference> names =
             new Segmented<>(Arrays.asList(NamePreference.values()), NamePreference::label);
     private final Segmented<BlurLevel> blur =
@@ -147,6 +152,9 @@ public class SettingsController {
     private void initialize() {
         themeBox.getChildren().add(theme);
         namesBox.getChildren().add(names);
+        languageBox.getChildren().add(language);
+        language.setValue(Messages.language());
+        language.valueProperty().addListener((obs, was, chosen) -> onLanguageChosen(chosen));
         spoilersBox.getChildren().add(spoilers);
         blurBox.getChildren().add(blur);
         weeklyBackupsBox.getChildren().add(weeklyBackups);
@@ -203,6 +211,44 @@ public class SettingsController {
                             save(() -> ctx.settingsService().setWeeklyBackups(now)));
                 },
                 "No se han podido cargar los ajustes.");
+    }
+
+    // =========================================================== Idioma
+
+    /**
+     * Cambiar de idioma reinicia la app (los textos se resuelven al arrancar). Se pide confirmar; si el usuario
+     * se arrepiente, el selector vuelve al idioma de ahora.
+     */
+    private void onLanguageChosen(Language chosen) {
+        if (chosen == null || chosen == Messages.language()) {
+            return; // el cambio vino de «volver al idioma de ahora»
+        }
+        String message = Messages.format("settings.language_restart", chosen.label());
+        if (ctx.launchService().isAnyRunning()) {
+            message += "\n\n" + Messages.text("settings.language_restart_game");
+        }
+        if (!Dialogs.confirm(languageBox, Messages.text("settings.language_restart_title"), message,
+                Messages.text("settings.language_restart_button"), false)) {
+            language.setValue(Messages.language());
+            return;
+        }
+        BackgroundTasks.runAndHandle(ctx.background(),
+                () -> {
+                    ctx.settingsService().setLanguage(chosen);
+                    return chosen;
+                },
+                saved -> {
+                    if (!relauncher.getAsBoolean()) {
+                        // El idioma ya está guardado: se ve la próxima vez que se abra
+                        Dialogs.info(languageBox, Messages.text("settings.language_manual_title"),
+                                Messages.text("settings.language_manual"));
+                    }
+                    Platform.exit(); // Main.stop() cierra todo y suelta el bloqueo; la nueva está esperando
+                },
+                error -> {
+                    language.setValue(Messages.language());
+                    ErrorReporter.report("No se ha podido guardar el idioma.", error);
+                });
     }
 
     // =========================================================== Actualizaciones

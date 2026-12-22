@@ -55,6 +55,14 @@
             <Region styleClass="divider"/>
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
+                    <Label text="%settings.language" styleClass="settings-label"/>
+                    <Label text="%settings.language_desc" styleClass="settings-desc" wrapText="true"/>
+                </VBox>
+                <HBox fx:id="languageBox" maxHeight="-Infinity"/>
+            </HBox>
+            <Region styleClass="divider"/>
+            <HBox styleClass="settings-row">
+                <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
                     <Label text="Nombres de las novelas" styleClass="settings-label"/>
                     <Label text="Original es el del idioma de la novela; Localizado, el título oficial en inglés. Si no lo tiene, se ve el romanizado. El orden por título siempre usa el romanizado."
                            styleClass="settings-desc" wrapText="true"/>
