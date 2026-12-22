@@ -19,10 +19,13 @@ Cómo usarlo:
 | Versión | Contenido | Puntos |
 |---|---|---|
 | 1.0.1 | Construir el instalador con una GitHub Action, más arreglos pequeños | 0, 1 |
-| 1.1.0 | Descargar e instalar desde la app, tamaño de las portadas, traducción al inglés | 2, 3, 4 |
+| 1.1.0 | Descargar e instalar desde la app, tamaño de las portadas, orden por sagas y nombres japoneses o localizados, traducción al inglés | 2, 3, 8, 4 |
 | 1.2.0 | Discord Rich Presence | 5 |
 | 1.3.0 | Sincronizar con la lista de VNDB | 6 |
 | algún día | Linux y Steam Deck | 7 |
+
+El punto 8 (sagas y nombres) se numeró el último porque se añadió después, pero va antes de la
+traducción: añade ajustes y textos.
 
 La traducción (punto 4) va antes que Discord y VNDB a propósito: cada función nueva añade textos, y
 cuantos menos haya cuando se monte la traducción, menos trabajo.
@@ -333,3 +336,122 @@ ni Proton). Solo hay instalador para Windows (`src/packaging/linux/portable.txt`
   (recorrido del foco de JavaFX) y añadirla a Steam como juego ajeno a Steam.
 
 No empezar sin hablarlo con el usuario: es un proyecto grande en sí mismo.
+
+---
+
+## 8. Orden por sagas y nombres japoneses o localizados (1.1)
+
+**Petición del usuario (22/12/2026):** que en la biblioteca el orden por nombre tenga en cuenta la saga
+(por ejemplo, «Kara no Shoujo», «Kara no Shoujo - The Second Episode» y «Kara no Shoujo - The Last
+Episode», en ese orden y juntas) y, si se puede, una opción para ver los nombres en japonés o localizados
+cuando la novela los tenga.
+
+### Qué hay ya
+- `service/LibrarySort.java`: «Título» ordena por `vn.title()` sin distinguir mayúsculas
+  (`String.CASE_INSENSITIVE_ORDER`); todos los órdenes desempatan por título. Con eso, «… - The Last
+  Episode» saldría **antes** que «… - The Second Episode» (la L va antes que la S).
+- Tabla `vn`: `title` (el título de VNDB, romanizado cuando el original no es latino) y `alt_title` (el
+  título original, normalmente en japonés). `VisualNovel.title()` y `altTitle()`.
+- VNDB devuelve las relaciones entre novelas (`relations.id`, `title`, `relation`, `relation_official`),
+  pero **hoy no se guardan**: solo se piden en el panel de la búsqueda, para mostrar «Secuela de X»
+  (`VndbClient.VN_DETAIL_FIELDS`, `CatalogService.mainRelation`). No hay tabla de relaciones.
+- VNDB también devuelve `titles` (`lang`, `title`, `latin`, `official`, `main`): todos los nombres por
+  idioma. Tampoco se piden ni se guardan.
+- `LibraryQuery.normalize` ya sirve para comparar nombres sin mayúsculas ni tildes.
+
+### Datos reales de VNDB (comprobados el 22/12/2026)
+- «Kara no Shoujo» (v810) → `seq` «Kara no Shoujo - The Second Episode» (v5922) → `seq` «Kara no Shoujo - The
+  Last Episode» (v17012). Cada una declara también la inversa (`preq`), así que la cadena se puede seguir
+  desde cualquier extremo.
+- Pero «Kara no Shoujo» tiene además `preq` «Cartagra» (v515, oficial) y una `char` (personajes
+  compartidos) **no oficial** con Danganronpa Forge:Re. Y Cartagra tiene `fan` (fandisc) y `char`
+  (PP -Pianissimo-). Hay que decidir qué tipos de relación forman una «saga»: si valen todas, medio
+  catálogo acaba en la misma saga.
+- Nombres: «Kara no Shoujo» (v810) lleva `title` «Kara no Shoujo», `alttitle` «殻ノ少女» y, en `titles`, un
+  título oficial en inglés «Kara no Shojo» (otra romanización), uno en japonés, y chinos. «Cartagra»
+  trae el inglés «Cartagra ~Affliction of the Soul~», muy distinto del romanizado. Muchas novelas solo
+  tienen el japonés.
+
+### A. Orden por saga
+Propuesta:
+1. **Qué es una saga:** las novelas de la biblioteca unidas por relaciones oficiales `seq`/`preq`
+   (secuela/precuela), seguidas como un grafo; también cuentan si el eslabón del medio no está en la
+   biblioteca (A y C que son secuela de B, aunque B no esté, quedan juntas). **No** forman saga `char`,
+   `alt`, `set`, `fan`, `side`, `par`, `orig` ni `ser` salvo que el usuario diga otra cosa (ver preguntas).
+   Las no oficiales no cuentan.
+2. **Orden dentro de la saga:** precuela antes que secuela (orden topológico de la cadena); si hay ramas
+   o empate, por fecha de salida y luego por título.
+3. **Orden entre sagas y novelas sueltas:** alfabético por el título de la **primera** novela de cada
+   saga. Una novela suelta cuenta como una saga de una sola.
+4. Se aplica a «Título» (que quizá pase a llamarse «Nombre»). Los demás órdenes no cambian. Ver preguntas
+   sobre si es siempre o con un interruptor.
+5. **Datos:** migración nueva (la siguiente libre; hoy sería la `009`; si se hace antes que el punto 6,
+   la cola de VNDB pasa a la `010`) con `vn_relation(vn_id, related_id, relation, official)` y
+   `ON DELETE CASCADE` desde `vn`. Se rellena al añadir una VN y en «Actualizar desde VNDB» pidiendo
+   `relations.*` junto a lo demás. Las que ya están en la biblioteca se rellenan una vez, en segundo
+   plano al arrancar, con pocas peticiones (`/vn` admite filtro por varios `id` y hasta 100 resultados por
+   página: unas 2 peticiones para 200 novelas, con el `RateLimiter` compartido).
+6. **Lógica pura y con tests** en una clase sin interfaz (por ejemplo `service/SagaOrder`): recibe las
+   novelas de la biblioteca y las relaciones, y devuelve el orden.
+
+Casos límite que hay que cubrir: ciclos (datos raros de VNDB: no puede colgarse ni repetir novelas),
+una saga con una novela que falta, dos novelas con la misma precuela, relaciones a novelas que ya no
+existen, novelas sin relaciones guardadas todavía (se ordenan como sueltas, sin fallar) y orden estable
+cuando coinciden los títulos.
+
+### B. Nombres japoneses o localizados
+Propuesta:
+1. **Ajuste «Nombres de las novelas»** (en Ajustes → Apariencia, con un `Segmented` como el del tema):
+   - «Romanizado» (como ahora, por defecto),
+   - «Original» (japonés u otro idioma original; si no hay, el romanizado),
+   - «Localizado» (el título oficial en el idioma elegido; si no hay, el romanizado).
+2. **Idioma para «Localizado»:** hay que elegirlo, porque la app está en español y VNDB casi nunca trae
+   título oficial en español; lo normal es el inglés. Propuesta: lista corta (inglés, español, el resto
+   de los que aparezcan) o, más simple, «inglés, y español si lo hay».
+3. **Datos:** migración con `vn_title(vn_id, lang, title, latin, official, main)` y `titles.*` en las
+   mismas peticiones que las relaciones (mismo relleno único en segundo plano para lo ya guardado).
+4. **Dónde se aplica:** portadas de la biblioteca, «Continuar», resultados de la búsqueda, ficha y menús.
+   Una función única (por ejemplo `VnTitles.display(vn, preference)`) para que no se repita la lógica.
+   El título secundario (hoy el original) pasa a ser el otro: con «Original», el secundario es el
+   romanizado.
+5. **Interacción con el orden:** «Título» ordena por el nombre que se está viendo (con «Original», por
+   el japonés: kana y kanji en orden de código, que no es el orden de lectura; ver preguntas).
+6. El buscador de la biblioteca (`LibraryQuery`) debe encontrar la novela por cualquiera de sus nombres,
+   se vea el que se vea.
+7. Con la traducción al inglés (punto 4), los textos nuevos entran en las plantillas desde el principio.
+
+### Tests
+- Orden de sagas: el ejemplo de Kara no Shoujo (1, 2 y «The Last Episode» juntas y en orden aunque
+  alfabéticamente la tercera iría antes que la segunda), con una novela suelta antes y otra después, y los
+  casos límite de arriba.
+- Qué relaciones cuentan (oficial/no oficial, `char`, `fan`...).
+- `VnTitles.display`: cada preferencia, con y sin título original o localizado, y el idioma elegido.
+- La migración (tablas nuevas, `ON DELETE CASCADE`) y el relleno único para lo que ya hay.
+- El buscador encuentra por todos los nombres; el orden «Título» sigue el nombre mostrado.
+- Si los ajustes nuevos son de este ordenador, `PendingOperations.keepLocalSettings`; si viajan con el
+  perfil, que se exporten e importen.
+
+### Comprobación
+Biblioteca de prueba en Xvfb con la saga de Kara no Shoujo (v810, v5922, v17012), Cartagra (v515) y
+varias novelas sueltas (copiando filas, sin gastar peticiones): el orden, y cambiar entre los tres modos
+de nombre mirando que no se corta ningún título largo (los japoneses y los ingleses pesan distinto).
+
+### Preguntas para el usuario
+- **Qué relaciones forman una saga.** Propuesta: solo secuela/precuela oficiales. ¿Entran también las
+  «misma serie» (`ser`), los fandiscs, las historias paralelas o las del mismo universo? Con Cartagra →
+  Kara no Shoujo, ¿quieres que vayan en la misma saga (la propuesta, porque VNDB las enlaza como
+  secuela) o separadas?
+- **¿Siempre o con interruptor?** ¿«Título» agrupa sagas siempre, o prefieres un orden aparte («Título
+  (por sagas)») o un interruptor «Agrupar sagas» junto a «Ordenar por»?
+- **¿Se ve que son una saga?** Solo el orden (propuesta) o además algo en la interfaz: una pestaña
+  «Sagas», un título de grupo en la cuadrícula, un chip en la ficha («Saga: Kara no Shoujo, 2 de 3»).
+- **Nombres localizados:** ¿en qué idioma (inglés, español si lo hay)? ¿Y «Original» solo japonés o el
+  idioma original de cada novela?
+- **Nombre mostrado y orden:** ¿«Título» ordena por el nombre que se ve (propuesta) o siempre por el
+  romanizado, que es el que ordena bien? Con japonés, ¿está bien el orden por código de carácter?
+- **El nombre secundario:** hoy sale el original debajo del título en algunos sitios. ¿Se queda como
+  «el otro nombre» o se quita?
+- ¿El ajuste es de este ordenador o viaja con el perfil? (Propuesta: viaja con el perfil, como «Ordenar
+  por»; es preferencia del usuario, no de la pantalla.)
+- El relleno de lo que ya está en la biblioteca gasta unas pocas peticiones a VNDB al arrancar la primera
+  vez tras actualizar. ¿Te parece bien que sea automático?
