@@ -74,7 +74,7 @@ public record LibraryQuery(PlayStatus status, Shelf shelf, VnTag tag, String tex
     }
 
     private static boolean matches(VisualNovel vn, String needle) {
-        return contains(vn.title(), needle) || contains(vn.altTitle(), needle)
+        return contains(vn.title(), needle) || contains(vn.altTitle(), needle) || contains(vn.titleEn(), needle)
                 || contains(vn.developerNames(), needle);
     }
 

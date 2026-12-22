@@ -20,6 +20,8 @@ import com.vnlauncher.service.CoverService;
 import com.vnlauncher.service.ImageCacheService;
 import com.vnlauncher.service.LaunchService;
 import com.vnlauncher.service.LibraryService;
+import com.vnlauncher.service.NameDisplay;
+import com.vnlauncher.service.LinksBackfillService;
 import com.vnlauncher.service.PlaytimeTracker;
 import com.vnlauncher.service.PreviewService;
 import com.vnlauncher.service.ProfileService;
@@ -92,6 +94,7 @@ public final class AppContext {
     private final CacheCleanupService cacheCleanupService;
     private final UpdateService updateService;
     private final UpdateInstaller updateInstaller;
+    private final LinksBackfillService linksBackfillService;
     /** Si falló la copia de antes de actualizar (se avisa al abrir la ventana); si no, null. */
     private final Exception preMigrationBackupError;
 
@@ -106,7 +109,7 @@ public final class AppContext {
                        VnDetailsService vnDetailsService, BackupService backupService,
                        ProfileService profileService, ShelfService shelfService,
                        PreviewService previewService, CacheCleanupService cacheCleanupService,
-                       UpdateService updateService,
+                       UpdateService updateService, LinksBackfillService linksBackfillService,
                        Exception preMigrationBackupError) {
         this.paths = paths;
         this.database = database;
@@ -134,6 +137,7 @@ public final class AppContext {
         this.previewService = previewService;
         this.cacheCleanupService = cacheCleanupService;
         this.updateService = updateService;
+        this.linksBackfillService = linksBackfillService;
         // Solo necesita el cliente HTTP, que ya existe: se crea aquí
         this.updateInstaller = new UpdateInstaller(httpClient, null, UpdateInstaller.systemLauncher());
         this.preMigrationBackupError = preMigrationBackupError;
@@ -202,6 +206,7 @@ public final class AppContext {
         ContentFilter contentFilter = ContentFilter.withDefaults();
         SettingsService settingsService = new SettingsService(new SettingsRepository(database), contentFilter);
         settingsService.loadContentFilter(); // nivel de difuminado guardado en Ajustes
+        settingsService.loadNames(); // qué nombre de las novelas se ve
         // Vigila los juegos abiertos (cada 5 s, en su propio hilo)
         PlaytimeTracker playtimeTracker = new PlaytimeTracker(sessionRepository, ProcessScanner.system(), clock);
         playtimeTracker.startPolling();
@@ -221,14 +226,19 @@ public final class AppContext {
                 new CacheCleanupService(database, imageCache, clock),
                 new UpdateService(httpClient, updatesEndpoint(), AppInfo.VERSION, settingsService, clock,
                         updatesDownloadPrefix()),
+                new LinksBackfillService(vndb, vnRepository, clock),
                 backupError);
     }
 
     /**
      * Mantenimiento en segundo plano, una vez abierta la ventana (para no retrasar el arranque): la
-     * copia de seguridad semanal, si toca. Si falla, queda en el registro: no es motivo para molestar.
+     * copia de seguridad semanal, si toca, la limpieza y el relleno del título en inglés y las secuelas de las
+     * novelas guardadas con versiones anteriores. Si algo falla, queda en el registro: no es motivo para molestar.
+     *
+     * @param afterLinksFilled se llama (desde el hilo de fondo) cuando el relleno ha cambiado algo, para que la
+     *                         pantalla vuelva a ordenar la biblioteca
      */
-    public void startBackgroundMaintenance() {
+    public void startBackgroundMaintenance(Runnable afterLinksFilled) {
         background.execute(() -> {
             try {
                 backupService.weeklyIfDue(settingsService.weeklyBackups());
@@ -241,6 +251,9 @@ public final class AppContext {
                 cacheCleanupService.cleanUp(); // VNs vistas en la búsqueda y no añadidas, tras 30 días
             } catch (SQLException e) {
                 LOG.log(System.Logger.Level.WARNING, "No se pudo limpiar la caché", e);
+            }
+            if (linksBackfillService.fillMissing() > 0) {
+                afterLinksFilled.run();
             }
         });
     }
@@ -344,6 +357,11 @@ public final class AppContext {
     /** Aviso de versiones nuevas (GitHub). */
     public UpdateService updateService() {
         return updateService;
+    }
+
+    /** Qué nombre de cada novela se ve (romanizado, original o localizado). */
+    public NameDisplay names() {
+        return settingsService.names();
     }
 
     /** «Descargar e instalar» una versión nueva. */

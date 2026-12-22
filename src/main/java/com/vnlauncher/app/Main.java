@@ -96,9 +96,9 @@ public class Main extends Application {
         try {
             // ExternalOpener abre una URL en el navegador del sistema (showDocument) y una carpeta en el explorador.
             // Se lo pasamos al controlador como una función, para no atarlo a la clase Application.
-            Parent root = Views.load("main-view.fxml",
-                    new MainController(context, url -> ExternalOpener.open(url, getHostServices()::showDocument), theme,
-                            Relauncher::start));
+            MainController controller = new MainController(context,
+                    url -> ExternalOpener.open(url, getHostServices()::showDocument), theme, Relauncher::start);
+            Parent root = Views.load("main-view.fxml", controller);
 
             // Sin tamaño: lo pone placeWindow (el de la última vez, o uno grande la primera)
             Scene scene = new Scene(root);
@@ -115,7 +115,7 @@ public class Main extends Application {
             stage.show();
             // Desde ahora los diálogos de error se centran sobre la ventana y la tapan
             ErrorReporter.setOwner(root);
-            context.startBackgroundMaintenance(); // copia semanal, si toca
+            context.startBackgroundMaintenance(() -> Platform.runLater(controller::libraryDataChanged)); // copia semanal, limpieza y relleno
             context.preMigrationBackupError().ifPresent(error ->
                     ErrorReporter.notifyUser(BACKUP_FAILED, BACKUP_FAILED_ADVICE, error));
             pending.ifPresent(outcome -> StartupNotices.afterPendingOperation(root, outcome));

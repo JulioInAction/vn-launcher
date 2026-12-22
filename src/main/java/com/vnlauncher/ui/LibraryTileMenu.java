@@ -83,7 +83,7 @@ final class LibraryTileMenu {
     private ContextMenu build(Node owner, Shelves shelves) {
         LibraryEntry entry = item.entry();
         String vnId = entry.vn().id();
-        String title = entry.vn().title();
+        String title = ctx.names().title(entry.vn());
         LaunchFlow launchFlow = new LaunchFlow(ctx, navigator, owner);
         boolean running = ctx.launchService().isRunning(vnId);
 

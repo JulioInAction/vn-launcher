@@ -39,7 +39,8 @@ public class Database {
             "migration/005_vn_tags_screenshots.sql",
             "migration/006_library_status_override.sql",
             "migration/007_shelves.sql",
-            "migration/008_vn_last_viewed.sql"
+            "migration/008_vn_last_viewed.sql",
+            "migration/009_vn_titles_relations.sql"
     );
 
     private final Path file;

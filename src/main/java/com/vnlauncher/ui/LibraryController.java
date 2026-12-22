@@ -8,6 +8,7 @@ import com.vnlauncher.model.PlayStatus;
 import com.vnlauncher.model.RouteSummary;
 import com.vnlauncher.model.Shelf;
 import com.vnlauncher.model.VisualNovel;
+import com.vnlauncher.model.VnRelation;
 import com.vnlauncher.model.VnTag;
 import com.vnlauncher.service.CoverSize;
 import com.vnlauncher.service.LibraryQuery;
@@ -51,6 +52,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -100,7 +102,8 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
      * y si se filtra por etiqueta, qué VNs la tienen y cuántas aún no tienen sus etiquetas guardadas.
      */
     private record LibraryData(List<LibraryItem> items, Optional<CurrentRoute> currentRoute,
-                               Optional<Shelf> shelf, Set<String> inShelf, Set<String> withTag, int withoutTags) {
+                               Optional<Shelf> shelf, Set<String> inShelf, Set<String> withTag, int withoutTags,
+                               Map<String, List<VnRelation>> links) {
     }
 
     private final AppContext ctx;
@@ -140,7 +143,8 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
     private LibraryQuery query = LibraryQuery.ALL;
     /** Para que la barra lateral resalte el estado o la estantería filtrados (lo conecta MainController). */
     private Consumer<LibraryQuery> onQueryChanged = q -> { };
-    private LibraryData data = new LibraryData(List.of(), Optional.empty(), Optional.empty(), Set.of(), Set.of(), 0);
+    private LibraryData data = new LibraryData(List.of(), Optional.empty(), Optional.empty(), Set.of(), Set.of(), 0,
+            Map.of());
     /** Las portadas que hay en pantalla, para (des)difuminarlas al marcar la casilla. */
     private final List<CoverView> covers = new ArrayList<>();
 
@@ -387,7 +391,7 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
                         withTag = ctx.vnDetailsService().vnIdsWithTag(filter.tag().id());
                         withoutTags = ctx.vnDetailsService().countLibraryWithoutTags();
                     }
-                    return new LibraryData(items, current, shelf, inShelf, withTag, withoutTags);
+                    return new LibraryData(items, current, shelf, inShelf, withTag, withoutTags, library.sagaLinks());
                 },
                 loaded -> {
                     data = loaded;
@@ -467,9 +471,9 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
         renderContinue();
         renderActiveFilters();
 
-        List<LibraryItem> visible = query.apply(all, data.inShelf(), data.withTag()).stream()
-                .sorted(sortBox.getValue().comparator())
-                .toList();
+        // «Título» agrupa las sagas (secuelas y precuelas oficiales); los demás órdenes no las miran
+        List<LibraryItem> visible = sortBox.getValue()
+                .sort(query.apply(all, data.inShelf(), data.withTag()), data.links());
         covers.clear();
         grid.getChildren().clear();
         for (LibraryItem item : visible) {
@@ -587,12 +591,13 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
         LibraryEntry entry = recent.getFirst();
         VisualNovel vn = entry.vn();
 
-        CoverView cover = new CoverView(Covers.file(ctx, entry), Covers.sensitive(ctx, entry), 62, 93, vn.title());
+        CoverView cover = new CoverView(Covers.file(ctx, entry), Covers.sensitive(ctx, entry), 62, 93,
+                ctx.names().title(vn));
         cover.setRevealed(revealToggle.isSelected());
 
         Label caps = new Label("CONTINUAR");
         caps.getStyleClass().addAll("caps", "continue-caps");
-        Label title = new Label(vn.title());
+        Label title = new Label(ctx.names().title(vn));
         title.getStyleClass().add("card-title");
         // "Ruta Unlimited Blade Works · Rin Tohsaka · última partida hace 2 días"
         List<String> parts = new ArrayList<>();
@@ -627,7 +632,7 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
             play.setDisable(true);
             play.setText("Lanzando...");
             play.setGraphic(null);
-            new LaunchFlow(ctx, navigator, play).play(vn.id(), vn.title(),
+            new LaunchFlow(ctx, navigator, play).play(vn.id(), ctx.names().title(vn),
                     () -> {
                         load(false);
                         navigator.refreshSidebar();
@@ -655,7 +660,7 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
         CoverView cover = ctx.libraryService().coverPending(vn) && !ctx.coverService().hasOverride(entry)
                 ? new CoverView((String) null, false, COVER_LOAD_WIDTH, COVER_LOAD_HEIGHT, null)
                 : new CoverView(Covers.file(ctx, entry), Covers.sensitive(ctx, entry), COVER_LOAD_WIDTH,
-                COVER_LOAD_HEIGHT, vn.title());
+                COVER_LOAD_HEIGHT, ctx.names().title(vn));
         cover.bindSize(coverWidth); // se carga al máximo y se reduce al tamaño elegido
         cover.setRevealed(revealToggle.isSelected());
         if (item.exeMissing()) {
@@ -663,7 +668,7 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
         }
         covers.add(cover);
 
-        Label title = new Label(vn.title());
+        Label title = new Label(ctx.names().title(vn));
         title.getStyleClass().add("tile-title");
         title.maxWidthProperty().bind(coverWidth);
         Label developer = new Label(vn.developerNames());
