@@ -1,7 +1,7 @@
 # Traspaso: VN Launcher después de la 1.0
 
 Estado a 22/12/2026. **La 1.0.0 está publicada** (etiqueta `v1.0.0`, release «VN Launcher 1.0.0» con
-`VN-Launcher-1.0.0.exe`). `main` compila y pasa sus 286 tests.
+`VN-Launcher-1.0.0.exe`). `main` compila y pasa sus 294 tests.
 
 Este documento es para empezar una conversación nueva sin contexto. Léelo entero antes de tocar nada.
 El trabajo pendiente, con el detalle de cada tarea, está en [`roadmap.md`](roadmap.md). Para arrancar
@@ -82,6 +82,8 @@ grep -h "tests=" target/surefire-reports/*.xml | sed -E 's/.*tests="([0-9]+)".*/
    «Buscar» (180, 214), «Ajustes» (180, 260); campo de Buscar (700, 212); primer resultado (700, 372);
    pie del panel de Buscar: «Añadir a la biblioteca» (1428, 945), «Ver ficha» (1677, 945). Si no
    cuadran, hacer una captura y medir.
+   Además de clics y teclas, `ctrl:0` (Ctrl + tecla), `wheel:N` y `ctrlwheel:N` (rueda del ratón, sola o con
+   Ctrl; N positivo = hacia abajo) sobre donde esté el puntero.
 4. Mirar las capturas con la herramienta de leer archivos (recortarlas con PIL si hace falta).
 5. Al terminar, parar lo que se arrancó: `pkill -f javafx:run; pkill -f com.vnlauncher; pkill Xvfb`.
 
@@ -152,7 +154,7 @@ Recursos: `src/main/resources/com/vnlauncher/ui/` (`styles.css` y un `.fxml` por
 Tablas: `vn`, `developer`, `vn_developer`, `character`, `vn_character`, `vn_tag`, `vn_screenshot`
 (caché de VNDB); `library_entry`, `route`, `play_session`, `shelf`, `shelf_entry`, `setting` (del
 usuario). Claves de `setting`: `theme`, `content.blur`, `content.show_spoilers`,
-`locale_emulator.path`, `window`, `backup.weekly`, `library.sort`, `updates.on_start`,
+`locale_emulator.path`, `window`, `backup.weekly`, `library.sort`, `library.cover_size`, `updates.on_start`,
 `updates.notified`.
 
 Datos en disco (`AppPaths`): `library.db`, `images/` (caché), `covers/` (portadas propias),
@@ -192,6 +194,9 @@ hay una restauración o importación pendiente.
 - Buscador de la biblioteca: título, título original y desarrollador; sin mayúsculas, tildes ni ancho
   completo (`LibraryQuery.normalize`); el dakuten japonés sí cuenta. Ctrl+F lo enfoca, Esc lo vacía.
 - «Ordenar por» se guarda (`library.sort`) y viaja con el perfil; si no se reconoce, «Último jugado».
+- Tamaño de las portadas (`library.cover_size`, 120–260, por defecto 176): **de este ordenador**, no viaja con
+  el perfil (`PendingOperations.keepLocalSettings`). Cada portada se carga una vez a 260 px y se reduce
+  (`CoverView.bindSize`). En el CSS del `Slider`, el radio de `.track` no puede ser 999 (ver `roadmap.md`).
 - Sin ejecutable, el botón principal es «Elegir ejecutable».
 
 **Ficha y búsqueda**
@@ -251,4 +256,4 @@ hay una restauración o importación pendiente.
 | 1.0 · fase 13 | Versión 1.0.0, licencia MIT, `CHANGELOG.md`, pantalla de licencia en el instalador; publicada el 22/11/2026 |
 | Después | Renombrado de archivos y carpetas a minúsculas, sin tildes y en inglés (`docs/design`, `installer.txt`...) |
 | 1.0.1 | Roadmap puntos 0 y 1: iconos vectoriales y GitHub Action de la release. Publicada el 22/12/2026 |
-| Sin publicar (1.1.0) | Punto 2: «Descargar e instalar» desde la app. Falta probarlo en Windows con una release real |
+| Sin publicar (1.1.0) | Punto 2: «Descargar e instalar» desde la app (falta probarlo en Windows con una release real). Punto 3: tamaño de las portadas |

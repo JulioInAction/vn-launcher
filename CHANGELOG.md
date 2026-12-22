@@ -6,6 +6,8 @@ Todos los cambios importantes de VN Launcher. El formato sigue
 ## [Sin publicar]
 
 ### Novedades
+- **Tamaño de las portadas:** un deslizador junto a «Ordenar por» (de 120 a 260 px) y Ctrl + rueda del ratón
+  cambian el tamaño de la biblioteca al momento; Ctrl + 0 vuelve al de siempre. Se recuerda en cada ordenador.
 - **Descargar e instalar desde la app:** cuando hay una versión nueva, Ajustes → Acerca de la descarga con
   su barra de progreso, comprueba que está intacta (SHA-256) y, tras confirmarlo, abre el instalador y cierra
   VN Launcher. Se puede cancelar, y si la descarga no coincide con su huella se borra sin instalar nada.

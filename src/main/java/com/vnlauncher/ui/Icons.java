@@ -71,12 +71,29 @@ final class Icons {
         return glyph("M6 1V11 M2 7L6 11L10 7");
     }
 
+    /** Lupa con «−» de 16 px (portadas más pequeñas). */
+    static Node zoomOut() {
+        return thinGlyph("M7 1.5A5.5 5.5 0 1 0 7.01 1.5Z M11 11L14.5 14.5 M4.8 7H9.2");
+    }
+
+    /** Lupa con «+» de 16 px (portadas más grandes). */
+    static Node zoomIn() {
+        return thinGlyph("M7 1.5A5.5 5.5 0 1 0 7.01 1.5Z M11 11L14.5 14.5 M4.8 7H9.2 M7 4.8V9.2");
+    }
+
     /** Triángulo de «Jugar», de 12 px, relleno y con las esquinas redondeadas. */
     static Node play() {
         SVGPath play = new SVGPath();
         play.setContent("M2.5 1.2L10.5 6L2.5 10.8Z");
         play.getStyleClass().add("icon-glyph-fill");
         return play;
+    }
+
+    /** Como {@link #glyph} pero con un trazo más fino, para los iconos de 16 px con detalle. */
+    private static Node thinGlyph(String content) {
+        Node glyph = glyph(content);
+        glyph.getStyleClass().add("icon-thin");
+        return glyph;
     }
 
     /** Un icono de trazo fino, redondeado, del color {@code -vn-icon} del botón o la etiqueta que lo lleva. */

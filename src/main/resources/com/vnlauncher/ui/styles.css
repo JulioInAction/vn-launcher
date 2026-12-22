@@ -408,6 +408,11 @@
     -fx-stroke-line-join: round;
 }
 
+/* Los iconos de 16 px con detalle (lupas): un trazo más fino */
+.icon-glyph.icon-thin {
+    -fx-stroke-width: 1.4;
+}
+
 /* El triángulo de «Jugar»: relleno, con un trazo del mismo color para redondear las esquinas */
 .icon-glyph-fill {
     -fx-fill: -vn-icon;
@@ -2307,4 +2312,51 @@
     -fx-graphic-text-gap: 8;
     -fx-font-family: "Inter Medium";
     -fx-font-size: 16px;
+}
+
+/* ---- Tamaño de las portadas (CoverSizeControl, library-*.png): cápsula con lupas y deslizador */
+.cover-size-box {
+    -fx-background-color: transparent;
+    -fx-background-radius: 12;
+    -fx-border-color: -vn-border2;
+    -fx-border-radius: 12;
+    -fx-padding: 0 12 0 12;
+    -fx-min-height: 44;
+    -fx-pref-height: 44;
+    -fx-max-height: 44;
+    -vn-icon: -vn-muted;
+}
+
+.button.cover-size-step {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 8;
+    -fx-padding: 4;
+    -fx-min-width: 0;
+    -fx-min-height: 0;
+    -fx-cursor: hand;
+    -vn-icon: -vn-muted;
+}
+
+.button.cover-size-step:hover {
+    -fx-background-color: -vn-sel;
+    -vn-icon: -vn-text;
+}
+
+/* Pista fina (el relleno rosa lo pone CoverSizeControl) y tirador rosa con un aro más claro */
+/* El radio de la pista NO puede ser 999 como en otros sitios: SliderSkin lo usa para calcular su largo */
+.slider.cover-size-slider .track {
+    -fx-background-color: -vn-border2;
+    -fx-background-insets: 0;
+    -fx-background-radius: 2;
+    -fx-padding: 2 0 2 0;
+}
+
+.slider.cover-size-slider .thumb,
+.slider.cover-size-slider:focused .thumb {
+    -fx-background-color: -vn-accent-dim, -vn-accent;
+    -fx-background-insets: 0, 3;
+    -fx-background-radius: 999, 999;
+    -fx-padding: 8;
+    -fx-effect: null;
 }

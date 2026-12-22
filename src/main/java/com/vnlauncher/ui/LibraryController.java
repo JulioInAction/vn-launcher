@@ -9,11 +9,15 @@ import com.vnlauncher.model.RouteSummary;
 import com.vnlauncher.model.Shelf;
 import com.vnlauncher.model.VisualNovel;
 import com.vnlauncher.model.VnTag;
+import com.vnlauncher.service.CoverSize;
 import com.vnlauncher.service.LibraryQuery;
 import com.vnlauncher.service.LibraryService;
 import com.vnlauncher.service.LibrarySort;
 import com.vnlauncher.util.PlayTime;
 import com.vnlauncher.util.RelativeTime;
+import javafx.animation.PauseTransition;
+import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -25,6 +29,7 @@ import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
@@ -33,6 +38,7 @@ import javafx.event.EventHandler;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -60,9 +66,14 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
 
     private static final System.Logger LOG = System.getLogger(LibraryController.class.getName());
 
-    /** Portadas en proporción 2:3 (design.md, "Medidas"). */
-    private static final double COVER_WIDTH = 176;
-    private static final double COVER_HEIGHT = 264;
+    /**
+     * Portadas en proporción 2:3 (design.md, "Medidas"). Cada una se carga UNA vez al tamaño máximo y se
+     * reduce al elegido (deslizador de Ctrl + rueda): así cambiar el tamaño en vivo no vuelve a leer imágenes.
+     */
+    private static final double COVER_LOAD_WIDTH = CoverSize.MAX;
+    private static final double COVER_LOAD_HEIGHT = CoverSize.height(CoverSize.MAX);
+    /** Cuánto esperar tras el último movimiento del deslizador antes de guardar el tamaño. */
+    private static final javafx.util.Duration SAVE_DELAY = javafx.util.Duration.millis(400);
 
     /** MessageFormat con {@code choice}: «1 novela», «9 novelas». */
     private static final String COUNT = "{0,choice,0#0 novelas|1#1 novela|1<{0,number,integer} novelas}";
@@ -110,11 +121,20 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
     @FXML private ComboBox<LibrarySort> sortBox;
     @FXML private Label emptyLabel;
     @FXML private TilePane grid;
+    @FXML private ScrollPane libraryScroll;
 
     /** true mientras se pone el texto del buscador por código (no es el usuario escribiendo). */
     private boolean syncingText;
     /** Ctrl+F, en la escena donde esté la biblioteca. */
     private final EventHandler<KeyEvent> findShortcut = this::onFindShortcut;
+    /** Ctrl + 0, en la misma escena. */
+    private final EventHandler<KeyEvent> resetZoomShortcut = this::onResetZoomShortcut;
+    /** El ancho de las portadas: todas las de la cuadrícula lo siguen, así que cambia en vivo. */
+    private final DoubleProperty coverWidth = new SimpleDoubleProperty(CoverSize.DEFAULT);
+    private final CoverSize.Wheel zoomWheel = new CoverSize.Wheel();
+    private final PauseTransition saveCoverSize = new PauseTransition(SAVE_DELAY);
+    /** true mientras se pone el tamaño guardado: eso no es un cambio del usuario y no se vuelve a guardar. */
+    private boolean loadingCoverSize;
 
     /** Los filtros: estado o estantería, etiqueta y texto del buscador. */
     private LibraryQuery query = LibraryQuery.ALL;
@@ -134,7 +154,8 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
     @FXML
     private void initialize() {
         showCoversProgress(false);
-        grid.setPrefTileWidth(COVER_WIDTH);
+        grid.prefTileWidthProperty().bind(coverWidth);
+        setUpCoverSize();
         addButton.setGraphic(Icons.plus());
         addButton.setGraphicTextGap(10);
         // Un "listener" se ejecuta cada vez que cambia la propiedad (aquí, marcar/desmarcar).
@@ -160,9 +181,11 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
         searchField.sceneProperty().addListener((obs, oldScene, scene) -> {
             if (oldScene != null) {
                 oldScene.removeEventFilter(KeyEvent.KEY_PRESSED, findShortcut);
+                oldScene.removeEventFilter(KeyEvent.KEY_PRESSED, resetZoomShortcut);
             }
             if (scene != null) {
                 scene.addEventFilter(KeyEvent.KEY_PRESSED, findShortcut);
+                scene.addEventFilter(KeyEvent.KEY_PRESSED, resetZoomShortcut);
             }
         });
 
@@ -179,6 +202,60 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
                 },
                 error -> sortBox.valueProperty().addListener((obs, oldValue, chosen) -> onSortChosen(chosen)));
         sortBox.valueProperty().addListener((obs, oldValue, sort) -> render());
+    }
+
+    /**
+     * El tamaño de las portadas: la cápsula con el deslizador al final de la fila de filtros, Ctrl + rueda
+     * sobre la biblioteca, y el tamaño guardado (de este ordenador) al abrir. Cada cambio se guarda 400 ms
+     * después del último, para no escribir en la base de datos a cada movimiento.
+     */
+    private void setUpCoverSize() {
+        CoverSizeControl control = new CoverSizeControl(coverWidth);
+        HBox.setMargin(control, new Insets(0, 0, 0, 8));
+        filtersRow.getChildren().add(control);
+
+        libraryScroll.addEventFilter(ScrollEvent.SCROLL, event -> {
+            if (!event.isShortcutDown()) {
+                zoomWheel.reset();
+                return;
+            }
+            int notches = zoomWheel.add(event.getDeltaY());
+            if (notches != 0) {
+                coverWidth.set(CoverSize.step(coverWidth.get(), notches));
+            }
+            event.consume(); // con Ctrl no se desplaza la página
+        });
+
+        saveCoverSize.setOnFinished(event -> {
+            int width = CoverSize.clamp(coverWidth.get());
+            BackgroundTasks.run(ctx.background(), () -> {
+                        ctx.settingsService().setCoverSize(width);
+                        return null;
+                    },
+                    saved -> { },
+                    "No se ha podido guardar el tamaño de las portadas.");
+        });
+        coverWidth.addListener((obs, was, now) -> {
+            if (!loadingCoverSize) {
+                saveCoverSize.playFromStart();
+            }
+        });
+        BackgroundTasks.run(ctx.background(), () -> ctx.settingsService().coverSize(),
+                width -> {
+                    loadingCoverSize = true;
+                    coverWidth.set(width);
+                    loadingCoverSize = false;
+                },
+                error -> { }); // sin el ajuste se queda el de por defecto
+    }
+
+    /** Ctrl + 0: el tamaño de por defecto. Solo si la biblioteca está a la vista. */
+    private void onResetZoomShortcut(KeyEvent event) {
+        if (event.isShortcutDown() && (event.getCode() == KeyCode.DIGIT0 || event.getCode() == KeyCode.NUMPAD0)
+                && libraryScroll.getScene() != null) {
+            coverWidth.set(CoverSize.DEFAULT);
+            event.consume();
+        }
     }
 
     private void onSortChosen(LibrarySort sort) {
@@ -576,9 +653,10 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
         VisualNovel vn = entry.vn();
         // Portada de VNDB aún sin descargar (y ninguna elegida): hueco vacío en vez de iniciales
         CoverView cover = ctx.libraryService().coverPending(vn) && !ctx.coverService().hasOverride(entry)
-                ? new CoverView((String) null, false, COVER_WIDTH, COVER_HEIGHT, null)
-                : new CoverView(Covers.file(ctx, entry), Covers.sensitive(ctx, entry), COVER_WIDTH, COVER_HEIGHT,
-                vn.title());
+                ? new CoverView((String) null, false, COVER_LOAD_WIDTH, COVER_LOAD_HEIGHT, null)
+                : new CoverView(Covers.file(ctx, entry), Covers.sensitive(ctx, entry), COVER_LOAD_WIDTH,
+                COVER_LOAD_HEIGHT, vn.title());
+        cover.bindSize(coverWidth); // se carga al máximo y se reduce al tamaño elegido
         cover.setRevealed(revealToggle.isSelected());
         if (item.exeMissing()) {
             cover.markMissing(); // el juego se ha movido o desinstalado
@@ -587,10 +665,10 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
 
         Label title = new Label(vn.title());
         title.getStyleClass().add("tile-title");
-        title.setMaxWidth(COVER_WIDTH);
+        title.maxWidthProperty().bind(coverWidth);
         Label developer = new Label(vn.developerNames());
         developer.getStyleClass().addAll("meta", "small");
-        developer.setMaxWidth(COVER_WIDTH);
+        developer.maxWidthProperty().bind(coverWidth);
 
         // Estado (Jugando, En pausa...) y "Rutas 1/3 · 36 h" o "Sin jugar"
         Label statusPill = new Label(item.status().label());
@@ -608,7 +686,7 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
         // línea de abajo en vez de cortarse con "..."
         FlowPane statusRow = new FlowPane(8, 4, statusPill, detailLabel);
         statusRow.setAlignment(Pos.CENTER_LEFT);
-        statusRow.setPrefWrapLength(COVER_WIDTH);
+        statusRow.prefWrapLengthProperty().bind(coverWidth);
 
         VBox tile = new VBox(4, cover, title, developer, statusRow);
         VBox.setMargin(title, new Insets(8, 0, 0, 0));
