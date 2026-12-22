@@ -55,9 +55,28 @@ class UpdateServiceTest {
     }
 
     private UpdateService serviceFor(String current) {
-        URI endpoint = URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/releases/latest");
+        String origin = "http://127.0.0.1:" + server.getAddress().getPort();
+        URI endpoint = URI.create(origin + "/releases/latest");
+        // Las descargas de confianza son las del propio servidor de pruebas, como con -Dvnlauncher.updates.url
         return new UpdateService(HttpClient.newHttpClient(), endpoint, current, settings,
-                Clock.fixed(NOW, ZoneOffset.UTC));
+                Clock.fixed(NOW, ZoneOffset.UTC), origin + "/download/");
+    }
+
+    private String downloads() {
+        return "http://127.0.0.1:" + server.getAddress().getPort() + "/download/v1.0.1/";
+    }
+
+    /** Una release con los archivos que dice cada par {@code nombre → dirección}, y su tamaño. */
+    private String releaseWithAssets(String... nameAndUrlPairs) {
+        StringBuilder assets = new StringBuilder();
+        for (int i = 0; i < nameAndUrlPairs.length; i += 2) {
+            assets.append(i == 0 ? "" : ",").append("{\"name\":\"").append(nameAndUrlPairs[i])
+                    .append("\",\"browser_download_url\":\"").append(nameAndUrlPairs[i + 1])
+                    .append("\",\"size\":").append(nameAndUrlPairs[i].endsWith(".sha256") ? 88 : 59_000_000)
+                    .append("}");
+        }
+        return "{\"tag_name\":\"v1.0.1\",\"html_url\":\"https://github.com/JulioInAction/vn-launcher/releases/tag/v1.0.1\","
+                + "\"assets\":[" + assets + "]}";
     }
 
     private static String release(String tag, String url) {
@@ -137,6 +156,73 @@ class UpdateServiceTest {
 
         assertEquals("https://github.com/JulioInAction/vn-launcher/releases/tag/v1.0.1",
                 service.check().release().url());
+    }
+
+    @Test
+    void readsTheInstallerAndItsChecksumFromTheAssets() {
+        body = releaseWithAssets(
+                "VN-Launcher-1.0.1.exe", downloads() + "VN-Launcher-1.0.1.exe",
+                "VN-Launcher-1.0.1.exe.sha256", downloads() + "VN-Launcher-1.0.1.exe.sha256");
+
+        UpdateService.Release release = service.check().release();
+
+        assertTrue(release.hasInstaller());
+        assertEquals(downloads() + "VN-Launcher-1.0.1.exe", release.installerUrl());
+        assertEquals(downloads() + "VN-Launcher-1.0.1.exe.sha256", release.checksumUrl());
+        assertEquals(59_000_000, release.installerSize());
+        assertEquals("https://github.com/JulioInAction/vn-launcher/releases/tag/v1.0.1", release.url());
+    }
+
+    @Test
+    void aReleaseWithoutAssetsOnlyHasItsPage() {
+        body = release("v1.0.1", "https://github.com/JulioInAction/vn-launcher/releases/tag/v1.0.1");
+
+        UpdateService.Release release = service.check().release();
+
+        assertFalse(release.hasInstaller());
+        assertNull(release.installerUrl());
+        assertNull(release.checksumUrl());
+        assertEquals("1.0.1", release.version());
+    }
+
+    @Test
+    void withoutTheChecksumThereIsNoInstaller() {
+        body = releaseWithAssets("VN-Launcher-1.0.1.exe", downloads() + "VN-Launcher-1.0.1.exe");
+
+        assertFalse(service.check().release().hasInstaller(), "Sin huella no se puede comprobar: no se ofrece");
+    }
+
+    @Test
+    void assetsFromOutsideTheRepositoryAreIgnored() {
+        body = releaseWithAssets(
+                "VN-Launcher-1.0.1.exe", "https://malo.example.com/VN-Launcher-1.0.1.exe",
+                "VN-Launcher-1.0.1.exe.sha256", "https://malo.example.com/VN-Launcher-1.0.1.exe.sha256");
+
+        assertFalse(service.check().release().hasInstaller());
+    }
+
+    @Test
+    void trickyAddressesAreIgnored() {
+        String exe = "VN-Launcher-1.0.1.exe";
+        String sum = exe + ".sha256";
+        // Sube un nivel con «..» para salirse de la carpeta de confianza
+        body = releaseWithAssets(exe, downloads() + "../../../otro/" + exe, sum, downloads() + sum);
+        assertFalse(service.check().release().hasInstaller(), "«..»");
+        // Parámetros en la dirección
+        body = releaseWithAssets(exe, downloads() + exe + "?x=1", sum, downloads() + sum);
+        assertFalse(service.check().release().hasInstaller(), "Parámetros");
+        // La dirección no acaba en el nombre del archivo
+        body = releaseWithAssets(exe, downloads() + "otro.exe", sum, downloads() + sum);
+        assertFalse(service.check().release().hasInstaller(), "Otro archivo");
+    }
+
+    @Test
+    void onlyTheExpectedFileNamesCount() {
+        body = releaseWithAssets(
+                "VN-Launcher-1.0.0.exe", downloads() + "VN-Launcher-1.0.0.exe",
+                "VN-Launcher-1.0.0.exe.sha256", downloads() + "VN-Launcher-1.0.0.exe.sha256");
+
+        assertFalse(service.check().release().hasInstaller(), "Los archivos son de otra versión");
     }
 
     @Test

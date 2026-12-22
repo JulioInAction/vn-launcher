@@ -42,97 +42,62 @@ dentro de una frase, no un icono.
 
 ---
 
-## ~~1. GitHub Action que construye el instalador~~ — hecho (falta la prueba real)
+## ~~1. GitHub Action que construye el instalador~~ — hecho
 
-Escrita en `.github/workflows/release.yml` y descrita en `development.md` («Release automática») y
-`handoff.md` («Publicar una versión»). Decisiones del usuario:
-- La release sale **en borrador**, para revisarla y publicarla él.
-- Solo el `.exe` y su `.sha256`; sin versión portable.
-- Estrena la **1.0.1** (con los iconos del punto 0): `pom.xml` y `CHANGELOG.md` ya están en 1.0.1.
+`.github/workflows/release.yml`, descrita en `development.md` («Release automática») y `handoff.md`
+(«Publicar una versión»). Decisiones del usuario: la release sale **en borrador**, solo el `.exe` y su
+`.sha256` (sin versión portable) y la estrena la 1.0.1. Probada de punta a punta: la ejecución a mano
+(2 min 17 s en `windows-latest`, con WiX y Temurin 26 ya incluidos, y los 270 tests pasando en Windows)
+y después la de la etiqueta `v1.0.1`, que dejó el borrador con los dos archivos. La 1.0.1 está
+publicada.
 
-Lo que hace: comprobar que la etiqueta coincide con el `pom.xml`, pasar los tests, `mvn clean package
--P instalador`, renombrar a `VN-Launcher-X.Y.Z.exe`, escribir el `.sha256` (formato de `sha256sum`) y
-crear el borrador con las notas sacadas del `CHANGELOG.md`. Con «Run workflow» a mano no crea release:
-sube el instalador como artefacto.
+Lección: la release se crea **solo** subiendo la etiqueta desde la terminal. Si se crea a mano desde la
+web, la Action falla al final con «Ya existe una release» y hay que borrarla (la etiqueta se queda) y
+volver a lanzar la ejecución con «Re-run all jobs».
 
-**Qué no se ha podido probar desde Linux** (queda para la primera ejecución real):
-- Que la imagen `windows-latest` traiga WiX 3 (si no, el paso lo instala con Chocolatey) y que
-  `setup-java` ofrezca Temurin 26.
-- Que los 270 tests pasen en Windows (nunca han corrido allí). Si alguno falla, se arregla el test o el
-  código; no se salta.
-- El instalador resultante. Lo prueba el usuario encima de la 1.0.0.
-
-**Para cerrar:** fusionar en `main` (la Action solo aparece en la pestaña Actions desde la rama por
-defecto), lanzarla a mano para ver que va, y después crear la etiqueta `v1.0.1` y publicar el borrador.
-Sin firma de código, SmartScreen seguirá avisando; firmar cuesta dinero y no se hace sin que el
-usuario lo pida.
+Sin firma de código, SmartScreen seguirá avisando; firmar cuesta dinero y no se hace sin que el usuario
+lo pida.
 
 ---
 
-## 2. «Descargar e instalar» desde la app
+## ~~2. «Descargar e instalar» desde la app~~ — hecho (falta la prueba real en Windows)
 
-**Depende de:** punto 1 (necesita el `.exe` y su `.sha256` en cada release).
+En Ajustes → Acerca de, el recuadro azul «Hay una versión nueva» ofrece «Descargar e instalar». Baja el
+`.exe` de la release a una carpeta temporal con barra de progreso («Descargando… 5,0 MB de 12,0 MB»),
+comprueba su SHA-256 con el `.sha256` de la release, pide confirmar («Se cerrará VN Launcher para
+instalar la X», con «Instalar ahora» / «Cancelar»), lanza el instalador y cierra la app.
 
-**Objetivo (pedido por el usuario):** un botón «Descargar e instalar» que baja el `.exe` de la release a
-una carpeta temporal con progreso, comprueba su SHA-256 (el publicado por la Action), lo lanza y
-cierra la app. Si el hash no coincide, se borra el archivo y se avisa, sin ejecutar nada.
+Decisiones del usuario:
+- Diálogo de confirmación antes de cerrar (no se cierra directamente).
+- **Sin «Ver novedades» al lado**: con instalador solo está «Descargar e instalar». «Ver novedades»
+  sigue saliendo cuando la release no trae instalador (antiguas, subidas a mano) y en sistemas que no
+  son Windows.
+- Descarga cancelable («Cancelar»; no deja ni el `.part` ni la carpeta).
+- El instalador se abre con su asistente normal, no en silencio.
 
-**Qué hay ya:**
-- `service/UpdateService.java`: `check()` devuelve `Result(status, release, checkedAt)`, con
-  `Release(version, url)`. Lee `tag_name` y `html_url` del JSON de GitHub; solo se fía de enlaces de
-  `https://github.com/JulioInAction/vn-launcher/`. Tests en `UpdateServiceTest` (servidor HTTP local).
-- `ui/SettingsController.java`, `renderUpdates()`: recuadro azul «Hay una versión nueva: X» con
-  «Ver novedades» (botón principal de 44 px que abre la página de la release).
-- El `HttpClient` de `AppContext` sigue redirecciones (las descargas de GitHub redirigen a otro dominio).
-- Para cerrar la app: `Platform.exit()`; `Main.stop()` y `AppContext.shutdown()` cierran las sesiones
-  de juego abiertas y sueltan el bloqueo de instancia única.
+Cómo está hecho:
+- `UpdateService.Release` gana `installerUrl`, `checksumUrl` y `installerSize` (`hasInstaller()`). Solo
+  acepta los archivos `VN-Launcher-<versión>.exe` y `.exe.sha256` alojados en
+  `https://github.com/JulioInAction/vn-launcher/releases/download/` (sin `..`, parámetros ni otro nombre).
+- `service/UpdateInstaller`: primero baja la huella (si falta o no vale, ni se baja el instalador);
+  descarga a `.part` calculando el SHA-256 al vuelo; comprueba tamaño y hash; renombra a `.exe`. Cualquier
+  fallo o cancelación borra todo. El lanzador se inyecta (`Launcher`) y `discard` borra un instalador ya
+  descargado. `cleanLeftovers` borra, al arrancar, las carpetas `vn-launcher-update*` de más de un día
+  (la app se cierra al instalar y no puede borrar el instalador que lanzó).
+- `SettingsController`: estados `IDLE / DOWNLOADING / VERIFYING / FAILED`. Si se sale de Ajustes mientras
+  baja, la descarga se cancela. Con un juego abierto, el diálogo lo avisa (el juego sigue abierto, pero
+  se deja de contar su tiempo). Sin red es un error esperado (línea en el recuadro y «Reintentar»).
+- Solo en Windows (`UpdateInstaller.supportedHere()`). Con `-Dvnlauncher.updates.url` también se ofrece
+  en otros sistemas, y las descargas de confianza pasan a ser las de ese mismo servidor; allí el lanzador
+  solo apunta en el registro, no ejecuta nada.
 
-**Propuesta:**
-1. `UpdateService`: leer también `assets[]` (`name`, `browser_download_url`, `size`). `Release` gana
-   `installerUrl`, `checksumUrl` y `installerSize`, que pueden faltar (releases antiguas o subidas a
-   mano): entonces solo se ofrece «Ver novedades».
-   - Solo se aceptan URLs que empiecen por
-     `https://github.com/JulioInAction/vn-launcher/releases/download/`.
-   - Nombres esperados: `VN-Launcher-<versión>.exe` y `VN-Launcher-<versión>.exe.sha256`.
-2. Descarga (método nuevo, en segundo plano):
-   - Carpeta temporal propia (`Files.createTempDirectory("vn-launcher-update")`), archivo `.part`.
-   - El SHA-256 se calcula mientras se descarga (`DigestInputStream`) y se compara con el primer token
-     del `.sha256`, sin distinguir mayúsculas.
-   - Avisa del progreso (bytes descargados y total) y se puede cancelar (`Task.cancel()`).
-   - Si el hash no coincide, falta el `.sha256` o el tamaño no cuadra: borrar y fallar. Nunca ejecutar
-     un archivo sin comprobar.
-   - Al terminar bien, renombrar el `.part` a `.exe`.
-3. Lanzar: `new ProcessBuilder(exe).start()` y después `Platform.exit()`. El lanzador se inyecta
-   (interfaz o función) para que los tests no ejecuten nada.
-4. Interfaz, dentro del recuadro azul (`renderUpdates`):
-   - Botón principal «Descargar e instalar» y, al lado, «Ver novedades» como secundario.
-   - Durante la descarga: barra de progreso, «Descargando… 12,3 de 85,0 MB» (`Formats.fileSize`) y
-     «Cancelar».
-   - Después: «Comprobando…» y, antes de cerrar, diálogo «Se cerrará VN Launcher para instalar la X»
-     con «Instalar ahora» / «Cancelar» (ver preguntas).
-   - Si falla: línea en el recuadro con el motivo y «Reintentar». Sin red es un error esperado
-     (aviso, no el diálogo «Algo ha fallado»).
-   - Solo en Windows: en otros sistemas no hay `.exe` que instalar; solo «Ver novedades».
-   - Si hay un juego abierto, avisar antes: al cerrar la app se cierra su sesión de juego.
+Probado: tests con servidor HTTP local (hash bueno y malo, sin huella, huella inválida, tamaño que no
+cuadra, cancelar a medias, URLs de fuera) y la interfaz en Xvfb con `tools/fake-release-server/server.py`
+(progreso, cancelar, hash malo con «Reintentar», confirmar y cerrar; sin restos en la carpeta temporal).
 
-**Tests** (`UpdateServiceTest` o uno nuevo con servidor HTTP local):
-- Lee los assets y deja vacías las URLs si faltan.
-- Rechaza URLs de fuera del repositorio.
-- Descarga con hash correcto: el archivo queda y se llamaría al lanzador.
-- Hash incorrecto o `.sha256` ausente: no queda archivo y no se lanza nada.
-- Avisa del progreso y se puede cancelar a medias sin dejar el `.part`.
-
-**Comprobación:** en Xvfb con `-Dvnlauncher.updates.url` y un servidor local que sirva un JSON con
-assets que apunten a él mismo. Para eso habrá que permitir, solo en modo prueba, URLs locales (por
-ejemplo, que el prefijo de confianza salga de la misma propiedad). La prueba real del instalador la
-hace el usuario en Windows con una release de verdad.
-
-**Preguntas para el usuario:**
-- ¿Diálogo de confirmación antes de cerrar la app (propuesta) o cerrar directamente al terminar?
-- ¿«Ver novedades» se queda como botón secundario al lado?
-- ¿Se puede cancelar la descarga (propuesta: sí)?
-- El instalador se abre con su asistente normal (el usuario pulsa «Instalar»). ¿Basta o se quiere
-  instalación silenciosa? (Habría que comprobar qué opciones admite el `.exe` de `jpackage`.)
+**Falta la prueba real en Windows**, con una release de verdad más nueva que la instalada: que el
+asistente se abra, que no se pelee con la app aún cerrándose y que sustituya la versión conservando los
+datos.
 
 ---
 
