@@ -9,6 +9,7 @@ import com.vnlauncher.model.LibraryEntry;
 import com.vnlauncher.model.LibraryItem;
 import com.vnlauncher.model.PlayStatus;
 import com.vnlauncher.model.RouteSummary;
+import com.vnlauncher.model.VnRelation;
 import com.vnlauncher.model.VisualNovel;
 
 import java.io.IOException;
@@ -131,6 +132,11 @@ public class LibraryService {
     }
 
     /** Toda la biblioteca con el estado de cada VN (el fijado a mano, o el calculado). */
+    /** Las secuelas y precuelas oficiales de las novelas de la biblioteca, para ordenarla por sagas. */
+    public Map<String, List<VnRelation>> sagaLinks() throws SQLException {
+        return vnRepository.libraryRelations();
+    }
+
     public List<LibraryItem> findAllWithStatus() throws SQLException {
         // Una consulta para las rutas de todas las VNs y otra para los tiempos (no una por VN)
         Map<String, RouteSummary> routes = routeRepository.summariesByVn();

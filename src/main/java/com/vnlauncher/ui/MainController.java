@@ -100,6 +100,13 @@ public class MainController implements Navigator {
         }
     }
 
+    /** Ha cambiado algo de lo que se ve en la biblioteca (un relleno en segundo plano, el ajuste de nombres): vuelve a leerla. */
+    public void libraryDataChanged() {
+        if (libraryController != null) {
+            libraryController.reload();
+        }
+    }
+
     @Override
     public void showLibrary() {
         library().showAll(); // recarga: puede haber VNs nuevas añadidas desde la búsqueda

@@ -31,7 +31,7 @@ class CatalogServiceTest {
                 "Texto [url=https://x]enlace[/url].",
                 new ImageDto("https://t.vndb.org/cv/95/75895.jpg", 0.0, 0.5),
                 List.of(new ProducerDto("p24", "Key", null)),
-                null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null);
 
         VisualNovel vn = CatalogService.toModel(dto);
 
@@ -45,7 +45,7 @@ class CatalogServiceTest {
     @Test
     void handlesMissingImageAndDevelopers() {
         VnDto dto = new VnDto("v1", "Sin datos", null, null, null, null, null,
-                null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null);
 
         VisualNovel vn = CatalogService.toModel(dto);
 
@@ -186,5 +186,34 @@ class CatalogServiceTest {
                 new RelationDto("v1", "Original", "preq", false))), "Sin oficiales, vale la no oficial");
         assertNull(CatalogService.mainRelation(List.of()));
         assertNull(CatalogService.mainRelation(null));
+    }
+
+    @Test
+    void mapsTheEnglishTitleAndTheOfficialSequels() {
+        VnDto dto = new VnDto("v810", "Kara no Shoujo", "殻ノ少女", "2008-07-04", null, null, null,
+                null, null, null, null, null, null, null, null,
+                List.of(new com.vnlauncher.api.dto.TitleDto("en", "Kara no Shojo", true),
+                        new com.vnlauncher.api.dto.TitleDto("ja", "殻ノ少女", true)),
+                List.of(new com.vnlauncher.api.dto.RelationDto("v5922", null, "seq", true),
+                        new com.vnlauncher.api.dto.RelationDto("v21002", null, "char", false)));
+
+        VisualNovel vn = CatalogService.toModel(dto);
+
+        assertEquals("Kara no Shojo", vn.titleEn());
+        assertEquals(List.of(new com.vnlauncher.model.VnRelation("v5922", com.vnlauncher.model.VnRelation.Kind.SEQUEL)),
+                vn.relations());
+        assertTrue(vn.linksFetched());
+    }
+
+    @Test
+    void ifTitlesAndRelationsWereNotRequestedTheyAreNotMarkedAsRead() {
+        VnDto dto = new VnDto("v1", "Sin datos", null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null, null);
+
+        VisualNovel vn = CatalogService.toModel(dto);
+
+        assertFalse(vn.linksFetched(), "Así no se pisan los guardados");
+        assertNull(vn.titleEn());
+        assertTrue(vn.relations().isEmpty());
     }
 }

@@ -371,10 +371,11 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
     private void renderPreviewVn(VisualNovel vn) {
         boolean sensitive = ctx.contentFilter().isSensitive(vn.imageSexual(), vn.imageViolence());
         coverBox.getChildren().setAll(
-                new CoverView(vn.imageUrl(), sensitive, 220, 330, vn.title()).revealOnClick());
-        titleLabel.setText(vn.title());
-        altTitleLabel.setText(vn.altTitle() == null ? "" : vn.altTitle());
-        altTitleLabel.setManaged(vn.altTitle() != null);
+                new CoverView(vn.imageUrl(), sensitive, 220, 330, ctx.names().title(vn)).revealOnClick());
+        titleLabel.setText(ctx.names().title(vn));
+        String otherName = ctx.names().subtitle(vn);
+        altTitleLabel.setText(otherName == null ? "" : otherName);
+        altTitleLabel.setManaged(otherName != null);
         metaLabel.setText(SearchController.meta(vn));
         String devStatus = VnFacts.devStatus(previewHit.stats().devStatus());
         devStatusPill.setText(devStatus == null ? "" : devStatus);
@@ -593,7 +594,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
     private void renderVn(LibraryEntry loaded) {
         VisualNovel vn = loaded.vn();
         // Si es sensible, clic en la portada para mostrarla u ocultarla
-        CoverView cover = new CoverView(Covers.file(ctx, loaded), Covers.sensitive(ctx, loaded), 220, 330, vn.title())
+        CoverView cover = new CoverView(Covers.file(ctx, loaded), Covers.sensitive(ctx, loaded), 220, 330, ctx.names().title(vn))
                 .revealOnClick();
         // Debajo, a 6 px, el control para cambiarla: siempre ocupa sus 44 px (50 en total con la
         // separación), así que al abrirse no mueve nada
@@ -603,10 +604,11 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
         }));
         coverBox.getChildren().setAll(new VBox(CoverChanger.GAP, cover, changer));
 
-        titleLabel.setText(vn.title());
-        routesPane.setVnTitle(vn.title());
-        altTitleLabel.setText(vn.altTitle() == null ? "" : vn.altTitle());
-        altTitleLabel.setManaged(vn.altTitle() != null);
+        titleLabel.setText(ctx.names().title(vn));
+        routesPane.setVnTitle(ctx.names().title(vn));
+        String otherName = ctx.names().subtitle(vn);
+        altTitleLabel.setText(otherName == null ? "" : otherName);
+        altTitleLabel.setManaged(otherName != null);
         metaLabel.setText(SearchController.meta(vn));
         renderDescription(vn.description());
     }
@@ -654,7 +656,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
         HBox.setHgrow(texts, Priority.ALWAYS);
         Button find = new Button(FIND_EXE);
         find.setMinWidth(Region.USE_PREF_SIZE);
-        find.setOnAction(event -> launchFlow.chooseExecutable(vnId, entry.vn().title(), entry.exePath(),
+        find.setOnAction(event -> launchFlow.chooseExecutable(vnId, ctx.names().title(entry.vn()), entry.exePath(),
                 this::reloadPlayData));
         HBox notice = new HBox(14, icon, texts, find);
         notice.setAlignment(Pos.CENTER_LEFT);
@@ -997,12 +999,12 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
         }
         if (!entry.hasExecutable()) {
             // «Elegir ejecutable»: el selector de archivos; al guardarlo, el botón pasa a «Jugar»
-            launchFlow.chooseExecutable(vnId, entry.vn().title(), null, this::reloadPlayData);
+            launchFlow.chooseExecutable(vnId, ctx.names().title(entry.vn()), null, this::reloadPlayData);
             return;
         }
         launching = true;
         renderPlayButton();
-        launchFlow.play(vnId, entry.vn().title(),
+        launchFlow.play(vnId, ctx.names().title(entry.vn()),
                 () -> {
                     launching = false;
                     reloadPlayData();   // última partida + botón "Jugando..."
@@ -1034,7 +1036,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
             @Override
             public void chooseExecutable(Node owner) {
                 // Con un LaunchFlow anclado al diálogo: el selector de archivos sale encima de él
-                new LaunchFlow(ctx, navigator, owner).chooseExecutable(vnId, entry.vn().title(),
+                new LaunchFlow(ctx, navigator, owner).chooseExecutable(vnId, ctx.names().title(entry.vn()),
                         entry.exePath(), VnDetailController.this::reloadPlayData);
             }
 
@@ -1042,7 +1044,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
             public void chooseConfig(Node owner) {
                 // Empieza en la carpeta del programa actual o, si no hay, en la del juego
                 String startFrom = entry.hasConfigExecutable() ? entry.configExePath() : entry.exePath();
-                new LaunchFlow(ctx, navigator, owner).chooseConfig(vnId, entry.vn().title(), startFrom,
+                new LaunchFlow(ctx, navigator, owner).chooseConfig(vnId, ctx.names().title(entry.vn()), startFrom,
                         VnDetailController.this::reloadPlayData);
             }
 
@@ -1062,7 +1064,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
 
     /** «Abrir programa de configuración» en el «⋯». */
     private void onOpenConfig() {
-        launchFlow.openConfig(vnId, entry.vn().title(), () -> { },
+        launchFlow.openConfig(vnId, ctx.names().title(entry.vn()), () -> { },
                 this::reloadPlayData); // por si se eligió otro .exe en el diálogo de error
     }
 

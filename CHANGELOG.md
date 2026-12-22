@@ -6,6 +6,12 @@ Todos los cambios importantes de VN Launcher. El formato sigue
 ## [Sin publicar]
 
 ### Novedades
+- **Orden por sagas:** «Ordenar por → Título» ya no es solo alfabético: las novelas que son secuela o precuela
+  oficial una de otra salen juntas y en orden de lectura (por ejemplo, «Kara no Shoujo», «The Second Episode» y
+  «The Last Episode»). Al actualizar, VN Launcher pide a VNDB los datos que faltan de tu biblioteca, en segundo plano.
+- **Nombres de las novelas:** en Ajustes → Apariencia puedes elegir ver el nombre romanizado (como hasta ahora),
+  el original (en japonés, por ejemplo) o el título oficial en inglés. Si una novela no lo tiene, se ve el
+  romanizado. El buscador de la biblioteca también encuentra por el título en inglés.
 - **Tamaño de las portadas:** un deslizador junto a «Ordenar por» (de 120 a 260 px) y Ctrl + rueda del ratón
   cambian el tamaño de la biblioteca al momento; Ctrl + 0 vuelve al de siempre. Se recuerda en cada ordenador.
 - **Descargar e instalar desde la app:** cuando hay una versión nueva, Ajustes → Acerca de la descarga con

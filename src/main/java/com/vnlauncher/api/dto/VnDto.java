@@ -13,6 +13,8 @@ import java.util.List;
  * @param lengthMinutes duración media según los votos de los usuarios; null si no hay bastantes
  * @param rating        valoración de 10 a 100; null si no hay votos
  * @param devstatus     0 = terminada, 1 = en desarrollo, 2 = cancelada
+ * @param titles        títulos por idioma; null si no se pidieron
+ * @param relations     relaciones con otras VNs (solo id, tipo y si es oficial); null si no se pidieron
  */
 public record VnDto(
         String id,
@@ -31,6 +33,8 @@ public record VnDto(
         Integer votecount,
         List<String> languages,
         List<String> platforms,
-        Integer devstatus
+        Integer devstatus,
+        List<TitleDto> titles,
+        List<RelationDto> relations
 ) {
 }

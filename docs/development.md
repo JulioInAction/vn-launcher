@@ -317,6 +317,17 @@ de seguridad (`ProfileService`):
 `vn-launcher.lock` (`FileChannel.tryLock`). Si otra VN Launcher lo tiene, sale «VN Launcher ya está
 abierto» y esta se cierra. Si la app se cierra de golpe, el sistema suelta el bloqueo solo.
 
+## Orden por sagas y nombres
+
+- **Sagas (`SagaOrder`):** «Ordenar por → Título» agrupa las novelas conectadas por secuelas y precuelas
+  **oficiales** de VNDB. Dentro de cada saga, precuela antes que secuela; entre sagas, por el título de la
+  primera. Las demás relaciones (personajes compartidos, fandiscs...) y todas las no oficiales se descartan al
+  guardar (`VnLinks.officialSequels`). Se guardan en `vn_relation`.
+- **Datos:** `VN_FIELDS` pide `titles.*` y `relations.*` junto al resto, y `LinksBackfillService` rellena al
+  arrancar, en segundo plano, lo guardado con versiones anteriores (una petición por cada 50 novelas).
+- **Nombres:** el ajuste `display.names` (romanizado, original, localizado) lo aplica `NameDisplay`. «Original»
+  es `vn.alt_title`; «Localizado», el título oficial en inglés (`vn.title_en`); sin él, el romanizado.
+
 ## Actualizaciones
 
 `UpdateService` pregunta a GitHub por la última release (`/releases/latest`, que no devuelve borradores)

@@ -1,9 +1,12 @@
 package com.vnlauncher.service;
 
 import com.vnlauncher.model.LibraryItem;
+import com.vnlauncher.model.VnRelation;
 
 import java.time.Instant;
 import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Órdenes posibles de la biblioteca ("Ordenar por"). Cada uno lleva su Comparator: el objeto que
@@ -51,5 +54,18 @@ public enum LibrarySort {
 
     public Comparator<LibraryItem> comparator() {
         return comparator.thenComparing(BY_TITLE);
+    }
+
+    /**
+     * Ordena la biblioteca. «Título» tiene en cuenta las sagas (ver {@link SagaOrder}), que dependen de todas
+     * las novelas a la vez; los demás órdenes comparan de dos en dos.
+     *
+     * @param links las secuelas y precuelas oficiales de cada novela (por id); vacío si no se conocen
+     */
+    public List<LibraryItem> sort(List<LibraryItem> items, Map<String, List<VnRelation>> links) {
+        if (this == TITLE) {
+            return SagaOrder.order(items, links);
+        }
+        return items.stream().sorted(comparator()).toList();
     }
 }
