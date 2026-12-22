@@ -152,6 +152,28 @@ class PendingOperationsTest {
     }
 
     @Test
+    void theLanguageIsThisComputersToo() throws Exception {
+        current.put(SettingsService.LANGUAGE, "en");
+        stageDarkTheme(RESTORE).put(SettingsService.LANGUAGE, "es");
+
+        PendingOperations.applyPending(paths).orElseThrow();
+
+        assertEquals(Optional.of("en"),
+                new SettingsRepository(new Database(paths.databaseFile())).get(SettingsService.LANGUAGE),
+                "El idioma de aquí, no el de los datos nuevos");
+    }
+
+    @Test
+    void withoutALanguageChosenHereTheNewOneIsNotUsedEither() throws Exception {
+        stageDarkTheme(RESTORE).put(SettingsService.LANGUAGE, "en");
+
+        PendingOperations.applyPending(paths).orElseThrow();
+
+        assertTrue(new SettingsRepository(new Database(paths.databaseFile())).get(SettingsService.LANGUAGE).isEmpty(),
+                "El del sistema, como la primera vez");
+    }
+
+    @Test
     void withoutAWindowHereTheNewOneIsNotUsedEither() throws Exception {
         stageDarkTheme(RESTORE).put(SettingsService.WINDOW, "-1920;0;2560;1440;false");
 
