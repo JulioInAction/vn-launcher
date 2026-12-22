@@ -129,4 +129,28 @@ class SettingsServiceTest {
         repository.put("library.sort", "ORDEN_DE_UNA_VERSION_FUTURA");
         assertEquals(LibrarySort.LAST_PLAYED, settings.librarySort());
     }
+
+    @Test
+    void coverSizeIsRememberedClampedAndAWeirdValueFallsBackToTheDefault() throws Exception {
+        Database db = new Database(tempDir.resolve("test2.db"));
+        db.migrate();
+        SettingsRepository repository = new SettingsRepository(db);
+        SettingsService settings = new SettingsService(repository, ContentFilter.withDefaults());
+
+        assertEquals(176, settings.coverSize(), "Por defecto");
+
+        settings.setCoverSize(200);
+        assertEquals(200, settings.coverSize());
+        assertEquals("200", repository.get("library.cover_size").orElseThrow());
+
+        settings.setCoverSize(5000);
+        assertEquals(260, settings.coverSize(), "Se guarda dentro del límite");
+        settings.setCoverSize(1);
+        assertEquals(120, settings.coverSize());
+
+        repository.put("library.cover_size", "enorme");
+        assertEquals(176, settings.coverSize());
+        repository.put("library.cover_size", "9999");
+        assertEquals(176, settings.coverSize(), "Fuera de rango: el de por defecto");
+    }
 }

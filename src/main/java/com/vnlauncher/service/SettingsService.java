@@ -23,6 +23,8 @@ public class SettingsService {
     static final String WINDOW = "window";   // "x;y;ancho;alto;maximizada"
     static final String WEEKLY_BACKUPS = "backup.weekly";
     static final String LIBRARY_SORT = "library.sort";
+    /** Ancho de las portadas de la biblioteca, en píxeles. Es de este ordenador (depende de la pantalla). */
+    static final String COVER_SIZE = "library.cover_size";
     static final String UPDATES_ON_START = "updates.on_start";
     static final String UPDATES_NOTIFIED = "updates.notified";
 
@@ -145,6 +147,15 @@ public class SettingsService {
 
     public void setLibrarySort(LibrarySort sort) throws SQLException {
         repository.put(LIBRARY_SORT, sort.name());
+    }
+
+    /** El ancho de las portadas; el de por defecto si falta o no vale (ver {@link CoverSize#parse}). */
+    public int coverSize() throws SQLException {
+        return CoverSize.parse(repository.get(COVER_SIZE).orElse(null));
+    }
+
+    public void setCoverSize(int width) throws SQLException {
+        repository.put(COVER_SIZE, Integer.toString(CoverSize.clamp(width)));
     }
 
     public BlurLevel blurLevel() throws SQLException {
