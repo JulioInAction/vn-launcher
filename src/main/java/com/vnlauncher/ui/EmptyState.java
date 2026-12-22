@@ -27,6 +27,11 @@ final class EmptyState {
      * @param lines  párrafos de explicación
      */
     static VBox create(Node icon, String title, Button action, String... lines) {
+        return create(icon, title, (Node) action, lines);
+    }
+
+    /** Igual, con cualquier nodo como acción (por ejemplo, una fila con dos botones). */
+    static VBox create(Node icon, String title, Node action, String... lines) {
         VBox box = new VBox(10);
         box.setAlignment(Pos.CENTER);
         box.getStyleClass().add("empty-state");

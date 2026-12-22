@@ -46,6 +46,7 @@ terminado y, si hace falta, de lanzarla con Locale Emulator para que el texto ja
 - Tamaño de las portadas ajustable con un deslizador o con Ctrl + rueda del ratón
 - Estados automáticos según lo que juegas (Jugando, Pendiente, Completada), o fijados a mano, también En pausa y Abandonada
 - Estanterías propias con colores, para organizarla a tu manera
+- Escanea una carpeta de juegos y propone qué novela es cada uno, para añadirlos de golpe con su ejecutable
 - Ficha de cada novela con descripción, etiquetas, capturas y sus personajes principales
 - Rutas de cada heroína en el orden que quieras, marcando las que llevas y las que has terminado
 - Lanza los juegos directamente, con Locale Emulator si los necesitan, y abre su programa de configuración

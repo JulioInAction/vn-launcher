@@ -174,6 +174,26 @@ class PendingOperationsTest {
     }
 
     @Test
+    void theScannedFoldersAreThisComputersToo() throws Exception {
+        current.put(SettingsService.SCAN_FOLDERS, "D:\\Juegos");
+        stageDarkTheme(RESTORE).put(SettingsService.SCAN_FOLDERS, "E:\\Otros");
+
+        PendingOperations.applyPending(paths).orElseThrow();
+
+        assertEquals(Optional.of("D:\\Juegos"),
+                new SettingsRepository(new Database(paths.databaseFile())).get(SettingsService.SCAN_FOLDERS));
+    }
+
+    @Test
+    void foldersScannedOnAnotherComputerAreNotKept() throws Exception {
+        stageDarkTheme(RESTORE).put(SettingsService.SCAN_FOLDERS, "E:\\Otros");
+
+        PendingOperations.applyPending(paths).orElseThrow();
+
+        assertTrue(new SettingsRepository(new Database(paths.databaseFile())).get(SettingsService.SCAN_FOLDERS).isEmpty());
+    }
+
+    @Test
     void withoutAWindowHereTheNewOneIsNotUsedEither() throws Exception {
         stageDarkTheme(RESTORE).put(SettingsService.WINDOW, "-1920;0;2560;1440;false");
 

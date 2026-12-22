@@ -177,4 +177,20 @@ class SettingsServiceTest {
         repository.put("display.names", "de-una-version-futura");
         assertEquals(com.vnlauncher.model.NamePreference.ROMANIZED, settings.namePreference());
     }
+
+    @Test
+    void scannedFoldersAreRememberedWithoutDuplicatesOrBlankLines() throws Exception {
+        Database db = new Database(tempDir.resolve("test4.db"));
+        db.migrate();
+        SettingsService settings = new SettingsService(new SettingsRepository(db), ContentFilter.withDefaults());
+
+        assertEquals(java.util.List.of(), settings.scanFolders(), "Al principio, ninguna");
+
+        settings.setScanFolders(java.util.List.of(java.nio.file.Path.of("/juegos"), java.nio.file.Path.of("/otros"),
+                java.nio.file.Path.of("/juegos")));
+        assertEquals(java.util.List.of(java.nio.file.Path.of("/juegos"), java.nio.file.Path.of("/otros")), settings.scanFolders());
+
+        settings.setScanFolders(java.util.List.of());
+        assertEquals(java.util.List.of(), settings.scanFolders());
+    }
 }

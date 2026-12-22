@@ -5,6 +5,11 @@ Todos los cambios importantes de VN Launcher. El formato sigue
 
 ## [Sin publicar]
 
+### Novedades
+- **Escanear una carpeta de juegos:** «Añadir VN → Escanear una carpeta…» busca los juegos instalados (cada carpeta
+  con un `.exe`, hasta tres niveles), propone qué novela de VNDB es cada uno y te deja revisar la lista antes de
+  añadirlos a la biblioteca con su ejecutable. Las carpetas se recuerdan en Ajustes para volver a escanearlas.
+
 ## [1.1.0] - 2026-12-22
 
 ### Novedades
