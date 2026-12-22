@@ -68,7 +68,7 @@
             <VBox.margin><Insets right="-8"/></VBox.margin>
             <VBox spacing="0">
                 <!-- 4. Estado: los cinco estados con su contador (SidebarController) -->
-                <Label text="ESTADO" styleClass="caps, sidebar-block">
+                <Label text="%sidebar.estado" styleClass="caps, sidebar-block">
                     <VBox.margin><Insets bottom="4"/></VBox.margin>
                 </Label>
                 <VBox fx:id="statusBox" spacing="0"/>
@@ -78,12 +78,12 @@
                 <!-- 5. Mis estanterías: «+» para crear una, las del usuario y «+ Nueva estantería» -->
                 <HBox alignment="CENTER_LEFT" styleClass="sidebar-block">
                     <VBox.margin><Insets bottom="4"/></VBox.margin>
-                    <Label text="MIS ESTANTERÍAS" styleClass="caps"/>
+                    <Label text="%sidebar.mis_estanterias" styleClass="caps"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Button fx:id="addShelfButton" styleClass="sidebar-add"/>
                 </HBox>
                 <VBox fx:id="shelvesBox" spacing="0"/>
-                <Button fx:id="newShelfButton" text="Nueva estantería" onAction="#createShelf" styleClass="new-shelf"
+                <Button fx:id="newShelfButton" text="%sidebar.new_shelf" onAction="#createShelf" styleClass="new-shelf"
                         maxWidth="Infinity"/>
             </VBox>
         </ScrollPane>
@@ -91,9 +91,9 @@
         <!-- 6. Contador de peticiones a VNDB (el tema se cambia en Ajustes → Apariencia) -->
         <VBox spacing="8" styleClass="sidebar-block">
             <HBox alignment="CENTER_LEFT" spacing="8">
-                <Label text="Peticiones VNDB" styleClass="muted, small">
+                <Label text="%sidebar.peticiones_vndb" styleClass="muted, small">
                     <tooltip>
-                        <Tooltip text="Peticiones a VNDB en los últimos 5 minutos. El límite es 200."/>
+                        <Tooltip text="%sidebar.peticiones_vndb_ultimos_5_minutos"/>
                     </tooltip>
                 </Label>
                 <Region HBox.hgrow="ALWAYS"/>

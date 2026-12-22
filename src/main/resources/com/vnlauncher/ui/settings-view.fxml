@@ -25,30 +25,30 @@
             fitToWidth="true" styleClass="plain-scroll">
 
     <VBox spacing="20" styleClass="page-content" maxWidth="1000">
-        <Label text="Ajustes" styleClass="page-title"/>
+        <Label text="%settingsview.ajustes" styleClass="page-title"/>
 
         <!-- ================================================= Locale Emulator -->
         <VBox styleClass="card, settings-card">
-            <Label text="Locale Emulator" styleClass="settings-card-title"/>
+            <Label text="%settingsview.locale_emulator" styleClass="settings-card-title"/>
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="Ruta de LEProc.exe" styleClass="settings-label"/>
-                    <Label text="Se usa con las novelas marcadas para abrirse en japonés."
+                    <Label text="%settingsview.ruta_leproc_exe" styleClass="settings-label"/>
+                    <Label text="%settingsview.usa_novelas_marcadas_para_abrirse"
                            styleClass="settings-desc" wrapText="true"/>
                     <Label fx:id="leStatusLabel"/>
                 </VBox>
                 <TextField fx:id="lePathField" styleClass="mono" prefWidth="340"
                            promptText="C:\Herramientas\Locale Emulator\LEProc.exe"/>
-                <Button text="Examinar..." onAction="#onBrowseLocaleEmulator" minWidth="-Infinity"/>
+                <Button text="%settingsview.examinar" onAction="#onBrowseLocaleEmulator" minWidth="-Infinity"/>
             </HBox>
         </VBox>
 
         <!-- ================================================= Apariencia -->
         <VBox styleClass="card, settings-card">
-            <Label text="Apariencia" styleClass="settings-card-title"/>
+            <Label text="%settingsview.apariencia" styleClass="settings-card-title"/>
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="Tema" styleClass="settings-label"/>
+                    <Label text="%settingsview.tema" styleClass="settings-label"/>
                 </VBox>
                 <HBox fx:id="themeBox" maxHeight="-Infinity"/>
             </HBox>
@@ -63,8 +63,8 @@
             <Region styleClass="divider"/>
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="Nombres de las novelas" styleClass="settings-label"/>
-                    <Label text="Original es el del idioma de la novela; Localizado, el título oficial en inglés. Si no lo tiene, se ve el romanizado. El orden por título siempre usa el romanizado."
+                    <Label text="%settingsview.nombres_novelas" styleClass="settings-label"/>
+                    <Label text="%settingsview.original_es_idioma_novela_localizado"
                            styleClass="settings-desc" wrapText="true"/>
                 </VBox>
                 <HBox fx:id="namesBox" maxHeight="-Infinity"/>
@@ -73,11 +73,11 @@
 
         <!-- ================================================= Contenido -->
         <VBox styleClass="card, settings-card">
-            <Label text="Contenido" styleClass="settings-card-title"/>
+            <Label text="%settingsview.contenido" styleClass="settings-card-title"/>
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="Mostrar spoilers" styleClass="settings-label"/>
-                    <Label text="Personajes y etiquetas que VNDB marca como spoiler. Si está apagado, los personajes salen tapados con un botón para verlos y las etiquetas no se muestran."
+                    <Label text="%settingsview.mostrar_spoilers" styleClass="settings-label"/>
+                    <Label text="%settingsview.personajes_etiquetas_vndb_marca_como"
                            styleClass="settings-desc" wrapText="true"/>
                 </VBox>
                 <HBox fx:id="spoilersBox" maxHeight="-Infinity"/>
@@ -85,8 +85,8 @@
             <Region styleClass="divider"/>
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="Difuminar imágenes" styleClass="settings-label"/>
-                    <Label text="Según la valoración de cada imagen en VNDB. Siempre puedes mostrarlas una a una."
+                    <Label text="%settingsview.difuminar_imagenes" styleClass="settings-label"/>
+                    <Label text="%settingsview.segun_valoracion_cada_imagen_vndb"
                            styleClass="settings-desc" wrapText="true"/>
                 </VBox>
                 <HBox fx:id="blurBox" maxHeight="-Infinity"/>
@@ -95,72 +95,72 @@
 
         <!-- ================================================= Datos -->
         <VBox styleClass="card, settings-card">
-            <Label text="Datos" styleClass="settings-card-title"/>
+            <Label text="%settingsview.datos" styleClass="settings-card-title"/>
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="Carpeta de datos" styleClass="settings-label"/>
-                    <Label text="Base de datos y todas las imágenes descargadas." styleClass="settings-desc"
+                    <Label text="%settingsview.carpeta_datos" styleClass="settings-label"/>
+                    <Label text="%settingsview.base_datos_todas_imagenes_descargadas" styleClass="settings-desc"
                            wrapText="true"/>
                 </VBox>
                 <!-- Con una ruta larga se corta por el principio ("…\Local\VNLauncher"): lo que
                      interesa es el final. La ruta entera, en el tooltip. -->
                 <Label fx:id="dataDirLabel" styleClass="mono-text" maxWidth="420" textOverrun="LEADING_ELLIPSIS"/>
-                <Button text="Abrir carpeta" onAction="#onOpenDataFolder" minWidth="-Infinity"/>
+                <Button text="%settingsview.abrir_carpeta" onAction="#onOpenDataFolder" minWidth="-Infinity"/>
             </HBox>
             <Region styleClass="divider"/>
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="Caché de imágenes" styleClass="settings-label"/>
-                    <Label text="Portadas e imágenes de personajes. Si la vacías, se vuelven a descargar cuando hagan falta."
+                    <Label text="%settingsview.cache_imagenes" styleClass="settings-label"/>
+                    <Label text="%settingsview.portadas_e_imagenes_personajes_si"
                            styleClass="settings-desc" wrapText="true"/>
                 </VBox>
                 <Label fx:id="cacheSizeLabel" styleClass="settings-value" minWidth="-Infinity"/>
-                <Button fx:id="clearCacheButton" text="Vaciar caché" onAction="#onClearCache" minWidth="-Infinity"/>
+                <Button fx:id="clearCacheButton" text="%settingsview.vaciar_cache" onAction="#onClearCache" minWidth="-Infinity"/>
             </HBox>
         </VBox>
 
         <!-- ================================================= Cuenta de VNDB (aún no disponible) -->
         <VBox styleClass="card, settings-card, settings-disabled">
             <HBox spacing="10" alignment="CENTER_LEFT">
-                <Label text="Cuenta de VNDB" styleClass="settings-card-title"/>
-                <Label text="Próximamente" styleClass="badge"/>
+                <Label text="%settingsview.cuenta_vndb" styleClass="settings-card-title"/>
+                <Label text="%settingsview.proximamente" styleClass="badge"/>
             </HBox>
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="Token de la API" styleClass="settings-label"/>
-                    <Label text="Opcional. Servirá para sincronizar tu lista de VNDB. Se crea en tu perfil de VNDB, en la pestaña Aplicaciones."
+                    <Label text="%settingsview.token_api" styleClass="settings-label"/>
+                    <Label text="%settingsview.opcional_servira_para_sincronizar_tu"
                            styleClass="settings-desc" wrapText="true"/>
                 </VBox>
-                <TextField promptText="Pega aquí tu token" prefWidth="280" minWidth="-Infinity" disable="true"/>
-                <Button text="Conectar" disable="true" minWidth="-Infinity"/>
+                <TextField promptText="%settingsview.pega_aqui_tu_token" prefWidth="280" minWidth="-Infinity" disable="true"/>
+                <Button text="%settingsview.conectar" disable="true" minWidth="-Infinity"/>
             </HBox>
         </VBox>
 
         <!-- ================================================= Perfil y copias de seguridad (ajustes-1-0) -->
         <VBox styleClass="card, settings-card">
-            <Label text="Perfil y copias de seguridad" styleClass="settings-card-title"/>
+            <Label text="%settingsview.perfil_copias_seguridad" styleClass="settings-card-title"/>
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="Exportar perfil" styleClass="settings-label"/>
-                    <Label text="Biblioteca, rutas, tiempo de juego, estanterías, ajustes y portadas propias, en un único archivo .zip."
+                    <Label text="%settingsview.exportar_perfil" styleClass="settings-label"/>
+                    <Label text="%settingsview.biblioteca_rutas_tiempo_juego_estanterias"
                            styleClass="settings-desc" wrapText="true"/>
                 </VBox>
-                <Button fx:id="exportButton" text="Exportar…" onAction="#onExportProfile" minWidth="-Infinity"/>
+                <Button fx:id="exportButton" text="%settingsview.exportar" onAction="#onExportProfile" minWidth="-Infinity"/>
             </HBox>
             <Region styleClass="divider"/>
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="Importar perfil" styleClass="settings-label"/>
-                    <Label text="Sustituye tu perfil actual por el del archivo. Antes se guarda una copia automática por si quieres volver atrás."
+                    <Label text="%settingsview.importar_perfil" styleClass="settings-label"/>
+                    <Label text="%settingsview.sustituye_tu_perfil_actual_archivo"
                            styleClass="settings-desc" wrapText="true"/>
                 </VBox>
-                <Button fx:id="importButton" text="Importar…" onAction="#onImportProfile" minWidth="-Infinity"/>
+                <Button fx:id="importButton" text="%settingsview.importar" onAction="#onImportProfile" minWidth="-Infinity"/>
             </HBox>
             <Region styleClass="divider"/>
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="Copias automáticas" styleClass="settings-label"/>
-                    <Label text="Una copia cada semana. Antes de actualizar, importar o restaurar se hace siempre. Se guardan las 5 últimas."
+                    <Label text="%settingsview.copias_automaticas" styleClass="settings-label"/>
+                    <Label text="%settingsview.copia_cada_semana_antes_actualizar"
                            styleClass="settings-desc" wrapText="true"/>
                 </VBox>
                 <HBox fx:id="weeklyBackupsBox" maxHeight="-Infinity"/>
@@ -168,29 +168,29 @@
             <!-- Las copias que hay (las pone SettingsController) -->
             <VBox fx:id="backupList" styleClass="backup-list"/>
             <HBox>
-                <Button text="Abrir carpeta de copias" onAction="#onOpenBackupsFolder" minWidth="-Infinity"/>
+                <Button text="%settingsview.abrir_carpeta_copias" onAction="#onOpenBackupsFolder" minWidth="-Infinity"/>
             </HBox>
         </VBox>
 
         <!-- ================================================= Registro de errores (ajustes-1-0) -->
         <VBox styleClass="card, settings-card">
-            <Label text="Registro de errores" styleClass="settings-card-title"/>
+            <Label text="%settingsview.registro_errores" styleClass="settings-card-title"/>
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="Archivo de registro" styleClass="settings-label"/>
-                    <Label text="Si algo falla, el detalle queda guardado. Adjúntalo al informar de un problema."
+                    <Label text="%settingsview.archivo_registro" styleClass="settings-label"/>
+                    <Label text="%settingsview.si_algo_falla_detalle_queda"
                            styleClass="settings-desc" wrapText="true"/>
                 </VBox>
-                <Button fx:id="openLogsButton" text="Abrir carpeta de registros" onAction="#onOpenLogsFolder"
+                <Button fx:id="openLogsButton" text="%settingsview.abrir_carpeta_registros" onAction="#onOpenLogsFolder"
                         minWidth="-Infinity"/>
-                <Button fx:id="copySystemInfoButton" text="Copiar información del sistema"
+                <Button fx:id="copySystemInfoButton" text="%settingsview.copiar_informacion_sistema"
                         onAction="#onCopySystemInfo" minWidth="-Infinity"/>
             </HBox>
         </VBox>
 
         <!-- ================================================= Acerca de -->
         <VBox styleClass="card, settings-card" spacing="10">
-            <Label text="Acerca de" styleClass="settings-card-title"/>
+            <Label text="%settingsview.acerca" styleClass="settings-card-title"/>
             <TextFlow>
                 <Text fx:id="appNameText" styleClass="text-strong"/>
                 <Text fx:id="versionText" styleClass="text-flow-normal"/>
@@ -199,15 +199,15 @@
                  «Comprobar ahora», y el interruptor de la comprobación al arrancar (SettingsController) -->
             <VBox fx:id="updatesBox" spacing="12"/>
             <HBox alignment="BASELINE_LEFT">
-                <Label text="Datos de las novelas: "/>
+                <Label text="%settingsview.datos_novelas"/>
                 <Hyperlink text="VNDB.org" onAction="#onOpenVndb"/>
             </HBox>
             <HBox alignment="BASELINE_LEFT">
-                <Label text="Usa "/>
+                <Label text="%settingsview.usa"/>
                 <Hyperlink text="Locale Emulator" onAction="#onOpenLocaleEmulator"/>
-                <Label text=" (LGPL-3.0) para abrir juegos en japonés."/>
+                <Label text="%settingsview.lgpl_3_0_para_abrir"/>
             </HBox>
-            <Label text="Fuentes Inter y Zen Kaku Gothic New (SIL Open Font License)."/>
+            <Label text="%settingsview.fuentes_inter_zen_kaku_gothic"/>
         </VBox>
     </VBox>
 </ScrollPane>

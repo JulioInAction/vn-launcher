@@ -7,6 +7,7 @@ import com.vnlauncher.model.VnCharacter;
 import com.vnlauncher.service.ContentFilter;
 import com.vnlauncher.service.ImageCacheService;
 import com.vnlauncher.service.RouteService;
+import com.vnlauncher.util.Messages;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -70,13 +71,13 @@ class RoutesPane extends VBox {
         this.contentFilter = contentFilter;
         this.vnId = vnId;
 
-        Label title = new Label("Rutas");
+        Label title = new Label(Messages.text("routes.rutas"));
         title.getStyleClass().add("section-title");
-        Label subtitle = new Label("orden recomendado");
+        Label subtitle = new Label(Messages.text("routes.orden_recomendado"));
         subtitle.getStyleClass().add("muted");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        Button addButton = new Button("Añadir ruta", Icons.plus());
+        Button addButton = new Button(Messages.text("routes.anadir_ruta"), Icons.plus());
         addButton.setGraphicTextGap(10);
         addButton.getStyleClass().add("secondary-button");
         addButton.setOnAction(event -> openCreateDialog());
@@ -131,7 +132,7 @@ class RoutesPane extends VBox {
                     render();
                     onRoutesChanged.accept(loaded);
                 },
-                "No se ha podido guardar la ruta.");
+                Messages.text("routes.no_ha_podido_guardar_ruta"));
     }
 
     /** Título de la VN, para el subtítulo del diálogo de ruta. */
@@ -174,8 +175,8 @@ class RoutesPane extends VBox {
     }
 
     private void confirmDelete(Route route) {
-        if (Dialogs.confirm(this, "¿Eliminar la ruta \"" + route.name() + "\"?",
-                "Se perderán su estado y sus notas.", "Eliminar", true)) {
+        if (Dialogs.confirm(this, Messages.format("routes.delete_title", route.name()),
+                Messages.text("routes.perderan_su_estado_sus_notas"), Messages.text("routes.eliminar"), true)) {
             runThenReload(() -> {
                 routeService.delete(route.id());
                 return null;
@@ -203,9 +204,8 @@ class RoutesPane extends VBox {
     private void render() {
         boolean empty = routes.isEmpty();
         messageLabel.setText(empty
-                ? "Aún no hay rutas. Márcalas en los personajes (\"Marcar con ruta\") o añade una "
-                  + "con el botón, también rutas sin heroína como la común o el true end."
-                : "Arrastra las rutas para cambiar el orden. Clic derecho para más opciones.");
+                ? Messages.text("routes.aun_no_hay_rutas_marcalas")
+                : Messages.text("routes.arrastra_rutas_para_cambiar_orden"));
         list.getChildren().clear();
         for (int i = 0; i < routes.size(); i++) {
             list.getChildren().add(createRow(routes.get(i), i));
@@ -240,8 +240,8 @@ class RoutesPane extends VBox {
         // Centrado en vertical: el HBox estira este VBox a todo el alto de la fila (lo marcan el
         // desplegable y el botón, de 44 px) y, sin esto, el nombre se quedaría arriba
         texts.setAlignment(Pos.CENTER_LEFT);
-        String heroine = route.characterId() == null ? "Sin heroína"
-                : vc != null ? vc.character().name() : "Personaje " + route.characterId();
+        String heroine = route.characterId() == null ? Messages.text("routes.sin_heroina")
+                : vc != null ? vc.character().name() : Messages.format("routes.character", route.characterId());
         if (!heroine.equals(route.name())) {
             Label sub = new Label(heroine);
             sub.getStyleClass().add("muted");
@@ -257,7 +257,7 @@ class RoutesPane extends VBox {
 
         Button edit = new Button(null, Icons.pencil());
         edit.getStyleClass().add("icon-button");
-        edit.setTooltip(new Tooltip("Editar o borrar la ruta"));
+        edit.setTooltip(new Tooltip(Messages.text("routes.editar_o_borrar_ruta")));
         edit.setOnAction(e -> openEditDialog(route));
 
         HBox row = new HBox(14, handle, order, avatar, texts, statusBox(route), edit);
@@ -309,21 +309,21 @@ class RoutesPane extends VBox {
     }
 
     private ContextMenu contextMenu(Route route, int index) {
-        MenuItem up = new MenuItem("Subir");
+        MenuItem up = new MenuItem(Messages.text("routes.subir"));
         up.setDisable(index == 0);
         up.setOnAction(e -> runThenReload(() -> {
             routeService.moveUp(route.id());
             return null;
         }));
-        MenuItem down = new MenuItem("Bajar");
+        MenuItem down = new MenuItem(Messages.text("routes.bajar"));
         down.setDisable(index == routes.size() - 1);
         down.setOnAction(e -> runThenReload(() -> {
             routeService.moveDown(route.id());
             return null;
         }));
-        MenuItem edit = new MenuItem("Editar...");
+        MenuItem edit = new MenuItem(Messages.text("routes.editar"));
         edit.setOnAction(e -> openEditDialog(route));
-        MenuItem delete = new MenuItem("Borrar...");
+        MenuItem delete = new MenuItem(Messages.text("routes.borrar"));
         delete.setOnAction(e -> confirmDelete(route));
         return new ContextMenu(up, down, new SeparatorMenuItem(), edit, delete);
     }

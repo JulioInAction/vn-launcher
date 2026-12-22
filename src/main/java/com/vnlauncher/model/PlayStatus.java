@@ -1,5 +1,6 @@
 package com.vnlauncher.model;
 
+import com.vnlauncher.util.Messages;
 import java.time.Instant;
 import java.util.OptionalInt;
 
@@ -17,11 +18,11 @@ import java.util.OptionalInt;
  * El fijado a mano manda sobre el calculado ({@link #effective}) hasta que se vuelve a «Automático».
  */
 public enum PlayStatus {
-    PLAYING("Jugando", "Jugando", 1),
-    PENDING("Pendiente", "Pendientes", 0),
-    COMPLETED("Completada", "Completadas", 2),
-    PAUSED("En pausa", "En pausa", 3),
-    DROPPED("Abandonada", "Abandonadas", 4);
+    PLAYING(Messages.text("playstatus.jugando"), Messages.text("playstatus.jugando"), 1),
+    PENDING(Messages.text("playstatus.pendiente"), Messages.text("playstatus.pendientes"), 0),
+    COMPLETED(Messages.text("playstatus.completada"), Messages.text("playstatus.completadas"), 2),
+    PAUSED(Messages.text("playstatus.pausa"), Messages.text("playstatus.pausa"), 3),
+    DROPPED(Messages.text("playstatus.abandonada"), Messages.text("playstatus.abandonadas"), 4);
 
     private final String label;
     private final String shelfName;

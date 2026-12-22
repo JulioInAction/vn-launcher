@@ -1,6 +1,7 @@
 package com.vnlauncher.ui;
 
 import com.vnlauncher.model.VnStats;
+import com.vnlauncher.util.Messages;
 import com.vnlauncher.util.VnFacts;
 
 import java.util.ArrayList;
@@ -28,8 +29,8 @@ final class DetailLayout {
 
     /** A dónde lleva el «‹» de arriba: de dónde se vino. El icono lo pone quien dibuja el botón. */
     enum Back {
-        LIBRARY("Biblioteca"),
-        SEARCH("Buscar");
+        LIBRARY(Messages.text("detaillayout.biblioteca")),
+        SEARCH(Messages.text("detaillayout.buscar"));
 
         private final String label;
 
@@ -105,13 +106,13 @@ final class DetailLayout {
     static List<FactCard> factCards(VnStats stats) {
         List<FactCard> cards = new ArrayList<>();
         if (VnFacts.hasLength(stats.lengthMinutes(), stats.lengthVotes())) {
-            cards.add(new FactCard("Duración", VnFacts.length(stats.lengthMinutes(), stats.lengthVotes())));
+            cards.add(new FactCard(Messages.text("detaillayout.duracion"), VnFacts.length(stats.lengthMinutes(), stats.lengthVotes())));
         }
         if (VnFacts.hasRating(stats.rating(), stats.voteCount())) {
-            cards.add(new FactCard("Valoración", VnFacts.rating(stats.rating(), stats.voteCount())));
+            cards.add(new FactCard(Messages.text("detaillayout.valoracion"), VnFacts.rating(stats.rating(), stats.voteCount())));
         }
         if (!stats.languages().isEmpty()) {
-            cards.add(new FactCard("Idiomas", VnFacts.languages(stats.languages(), stats.originalLanguage())));
+            cards.add(new FactCard(Messages.text("detaillayout.idiomas"), VnFacts.languages(stats.languages(), stats.originalLanguage())));
         }
         return cards;
     }

@@ -2,6 +2,7 @@ package com.vnlauncher.ui;
 
 import com.vnlauncher.app.AppContext;
 import com.vnlauncher.model.Theme;
+import com.vnlauncher.util.Messages;
 import javafx.application.ColorScheme;
 import javafx.application.Platform;
 import javafx.scene.Parent;
@@ -67,7 +68,7 @@ final class ThemeManager {
                     return null;
                 },
                 ignored -> { },
-                "No se ha podido guardar el tema.");
+                Messages.text("theme.no_ha_podido_guardar_tema"));
     }
 
     private void apply() {

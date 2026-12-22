@@ -1,6 +1,7 @@
 package com.vnlauncher.ui;
 
 import com.vnlauncher.model.PlayStatus;
+import com.vnlauncher.util.Messages;
 import javafx.geometry.Pos;
 import javafx.geometry.Side;
 import javafx.scene.Node;
@@ -33,13 +34,13 @@ import java.util.function.Consumer;
  */
 final class StatusPicker extends Button {
 
-    static final String AUTOMATIC = "Automático";
+    static final String AUTOMATIC = Messages.text("status.automatic");
     /** «Según tus rutas y partidas (ahora: Jugando)» */
-    static final String AUTOMATIC_HINT = "Según tus rutas y partidas (ahora: %s)";
-    static final String MANUAL_HINT = "Fijado a mano";
+    static final String AUTOMATIC_HINT = Messages.text("status.automatic_hint");
+    static final String MANUAL_HINT = Messages.text("status.manual_hint");
     /** Lo que se ve en la pastilla detrás del estado: «En pausa · fijado». */
-    static final String MANUAL_SUFFIX = "· fijado";
-    static final String AUTOMATIC_SUFFIX = "· automático";
+    static final String MANUAL_SUFFIX = Messages.text("status.manual_suffix");
+    static final String AUTOMATIC_SUFFIX = Messages.text("status.automatic_suffix");
 
     private static final String CHEVRON = "M1 1 L6 6 L11 1";
     private static final String CHECK = "M1 5.5 L4.5 9 L11 1.5";

@@ -137,70 +137,43 @@ Windows con muchas novelas** (200 o más) y avise si va a tirones o se ven borro
 
 ---
 
-## 4. Traducción completa al inglés (1.1)
+## ~~4. Traducción completa al inglés (1.1)~~ — hecho (falta que el usuario revise el inglés)
 
-**Objetivo:** toda la app en inglés o en español, a elegir en Ajustes.
+Toda la app está en español o en inglés, a elegir en Ajustes → Apariencia → Idioma.
 
-**Qué hay ya (preparado durante la 1.0):**
-- Las frases son plantillas completas (`String.format` / `MessageFormat`, plurales con `choice`), sin
-  pegar trozos. Las negritas van con `<b>…</b>` y `RichText`.
-- Fechas con patrones fijos en `util/Formats.java`, porque el instalador no lleva `jdk.localedata`
-  (los datos de idioma que no son inglés). El inglés sí viene en `java.base`, así que
-  `Locale.ENGLISH` funciona; el español hay que seguir haciéndolo a mano (por ejemplo, la coma decimal
-  de `Formats.fileSize` y `VnFacts.thousands`).
-- Tamaño aproximado: unos 630 literales en `ui/*.java` (no todos son texto visible), 74 textos en
-  los `.fxml` y textos visibles en unos 30 archivos fuera de `ui/` (`service/`, `model/`, `util/`,
-  `app/`, `api/`, `db/`): mensajes de error, nombres de enums (`PlayStatus`, `LibrarySort`, `BlurLevel`,
-  `Theme`, `BackupKind`…), tablas de `VnFacts` (idiomas y plataformas), `RelativeTime`, `PlayTime`.
-- Los datos de VNDB (títulos, descripciones, etiquetas) vienen en inglés y no se traducen.
+Decisiones del usuario:
+- **Primera vez:** el idioma del sistema (inglés si el sistema está en inglés; español en cualquier otro caso).
+- **Cambiar de idioma reinicia la app** (con confirmación, y avisando si hay un juego abierto).
+- El idioma es **de este ordenador** (`language`): no viaja con el perfil y `PendingOperations.keepLocalSettings`
+  lo conserva al restaurar o importar.
+- Fecha en inglés: `Dec 22, 2026, 6:55 PM`.
+- El **registro de errores** (`logs/`) y los «Detalles técnicos» del diálogo de error **se quedan en español**
+  (es para el desarrollador); sí se traducen sus títulos, botones y explicaciones.
+- **README en inglés: más adelante**, como paso aparte cuando todo esté estable.
 
-**Qué NO se traduce** (son identificadores guardados, no texto):
-valores de `setting` (`oscuro`, `ninguna`…), claves de color de estantería (`rosa`…), nombres de los
-archivos de copia (`…-semanal.db`), carpetas internas (`pendiente/`) y el argumento `--esperar-pid`.
-Lo que se ve de ellos (por ejemplo, «Semanal» en la lista de copias) sí se traduce.
+Cómo está hecho:
+- `util/Messages`: `text(clave)` y `format(clave, args…)` sobre `i18n/messages_es.properties` y `messages_en.properties`
+  (UTF-8, unas 665 claves). **El idioma se fija una vez al arrancar** (`Main`, con `LanguageChoice`: lee la clave
+  `language` de la base antes de abrirla, o el idioma del sistema) y antes de cargar ninguna pantalla, así que las
+  constantes `static final String X = Messages.text("clave")` valen. Por eso `Main` no guarda textos en constantes.
+- Los textos son plantillas completas (`%s` para `String.format`, `{0}` para `MessageFormat` con `choice`); `Views.load`
+  pasa el bundle al `FXMLLoader` (`%clave` en los `.fxml`). Claves por pantalla (`library.*`, `detail.*`, `settings.*`…).
+- `Formats`, `RelativeTime`, `PlayTime` y `VnFacts` siguen el idioma (patrones de fecha, separador decimal y de miles,
+  nombres de idiomas y plataformas en las claves `lang.*` y `platform.*`, sin `jdk.localedata`).
+- Las frases que se montaban pegando trozos se reescribieron como plantillas completas (`LaunchFlow` tiene frases
+  propias para el juego y para la configuración; las relaciones de la búsqueda son `relation.*`).
+- Los datos de VNDB (descripciones, etiquetas, personajes) no se traducen.
 
-**Propuesta, en commits separados que dejen la app funcionando en cada paso:**
-1. **Infraestructura:**
-   - `src/main/resources/com/vnlauncher/i18n/messages.properties` (español, el idioma base) y
-     `messages_en.properties`. Los `.properties` se leen en UTF-8 desde Java 9.
-   - Una clase de acceso (por ejemplo `util/Messages`) con `text(key)` y `format(key, args…)`
-     (`MessageFormat` con el `Locale` del idioma elegido).
-   - `ui/Views.load` pasa el bundle al `FXMLLoader` (`setResources`) para usar `%clave` en los `.fxml`.
-   - Ajuste `language` (`es`, `en`; ver preguntas) leído al arrancar, antes de crear la primera vista.
-   - Ojo con los módulos: el bundle está en el mismo módulo `com.vnlauncher` y se carga desde una clase
-     suya; comprobar que se encuentra con la app empaquetada (`jlink`/`jpackage`) y no solo con
-     `mvn javafx:run`.
-2. **Formatos por idioma:** `Formats` (fecha y hora; propuesta en inglés: `MMM d, yyyy, h:mm a` o
-   `yyyy-MM-dd HH:mm`), separador decimal y de miles, `RelativeTime` («hace 3 h» / «3 h ago»),
-   `PlayTime`. Los patrones van en el bundle.
-3. **Pasar los textos pantalla a pantalla:** barra lateral → biblioteca → buscar → ficha (y
-   `DetailLayout`) → diálogos → ajustes → avisos y errores (`ErrorReporter`, `StartupNotices`,
-   `Notice`) → servicios y enums → `VnFacts`. Claves por pantalla: `library.empty.title`,
-   `detail.menu.refresh`…
-4. **Selector en Ajustes → Apariencia:** un `Segmented` «Español / English» (como el del tema).
-   Cambiar de idioma reinicia la app con `Relauncher` (ya existe) o se aplica al volver a abrirla
-   (ver preguntas).
-5. **Inglés:** Claude escribe la traducción; el usuario la revisa.
+Tests (`MessagesTest`, `NoHardcodedTextTest`, `LanguageChoiceTest`): los dos idiomas tienen **las mismas claves**; todas las
+plantillas se pueden formatear (las de `choice`, con 0, 1 y 2); ningún apóstrofo sin doblar en un `MessageFormat`; cada
+`%clave` de los `.fxml` existe; y ninguna cadena con letras españolas en `ui/` ni `model/` sin pasar por `Messages`.
 
-**Tests:**
-- Los dos bundles tienen exactamente las mismas claves.
-- Cada patrón se puede formatear sin error, y los de `choice` con 0, 1 y 2.
-- Cada `%clave` de los `.fxml` existe en el bundle.
-- Una prueba que busque literales con letras españolas (á, é, ñ, ¿…) en `ui/*.java` y falle si
-  aparece uno nuevo fuera de una lista permitida (para no volver a meter textos sueltos).
-- Los tests actuales que comparan textos en español siguen pasando con el idioma español.
+Probado en Xvfb en inglés: biblioteca, búsqueda, ficha, ajustes y diálogos, y el cambio de idioma con reinicio
+(vuelve en el idioma nuevo). **Falta:** que el usuario revise el inglés en `messages_en.properties` y mire en Windows
+que ningún texto se corta (el inglés suele ser más corto, pero no siempre).
 
-**Comprobación:** recorrer todas las pantallas en Xvfb en los dos idiomas buscando textos sin
-traducir, textos cortados (el inglés suele ser más corto, el alemán no) y fechas.
-
-**Preguntas para el usuario:**
-- Idioma por defecto la primera vez: ¿el del sistema (inglés si el sistema está en inglés, español en
-  otro caso) o siempre español?
-- ¿Cambiar de idioma reinicia la app (más sencillo y seguro) o se aplica en el momento?
-- ¿El idioma es de este ordenador o viaja con el perfil? Propuesta: de este ordenador.
-- Formato de fecha en inglés.
-- El registro de errores (`logs/`), ¿se queda en español? Propuesta: sí, es para el desarrollador.
-- ¿README en inglés también (por ejemplo, `README.en.md`)?
+**Para añadir un texto nuevo:** clave en `messages_es.properties` y en `messages_en.properties`, y `Messages.text` /
+`Messages.format` (o `%clave` en un `.fxml`). Para otro idioma: un `Language` nuevo y su `messages_xx.properties`.
 
 ---
 

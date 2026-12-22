@@ -3,6 +3,7 @@ package com.vnlauncher.ui;
 import com.vnlauncher.model.Shelf;
 import com.vnlauncher.model.ShelfColor;
 import com.vnlauncher.service.ShelfService;
+import com.vnlauncher.util.Messages;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.geometry.Pos;
@@ -35,14 +36,14 @@ final class ShelfDialog {
     record Result(boolean delete, String name, ShelfColor color, int position) {
     }
 
-    static final String NEW_TITLE = "Nueva estantería";
-    static final String EDIT_TITLE = "Editar estantería";
-    static final String CREATE = "Crear estantería";
-    static final String SAVE = "Guardar";
-    static final String DELETE = "Eliminar estantería";
-    static final String PREVIEW = "Así se verá en la barra lateral";
+    static final String NEW_TITLE = Messages.text("shelfdialog.new_title");
+    static final String EDIT_TITLE = Messages.text("shelfdialog.edit_title");
+    static final String CREATE = Messages.text("shelfdialog.create");
+    static final String SAVE = Messages.text("shelfdialog.save");
+    static final String DELETE = Messages.text("shelfdialog.delete");
+    static final String PREVIEW = Messages.text("shelfdialog.preview");
     /** «Posición 2 de 3 en la barra lateral» */
-    static final String POSITION = "Posición %d de %d en la barra lateral";
+    static final String POSITION = Messages.text("shelfdialog.position");
 
     private ShelfDialog() {
     }
@@ -64,7 +65,7 @@ final class ShelfDialog {
                                          ShelfColor color) {
         // --- Nombre: como mucho 40 caracteres (el TextFormatter rechaza lo que pase de ahí)
         TextField nameField = new TextField(name);
-        nameField.setPromptText("p. ej. Favoritas");
+        nameField.setPromptText(Messages.text("shelfdialog.p_ej_favoritas"));
         nameField.setTextFormatter(new TextFormatter<String>(change ->
                 change.getControlNewText().length() <= ShelfService.MAX_NAME ? change : null));
         Label problem = new Label();
@@ -114,8 +115,8 @@ final class ShelfDialog {
 
         ModalDialog dialog = new ModalDialog(owner, 560)
                 .titleWithClose(editing == null ? NEW_TITLE : EDIT_TITLE)
-                .content(field("Nombre", nameField, problem))
-                .content(field("Color", swatches))
+                .content(field(Messages.text("shelfdialog.nombre"), nameField, problem))
+                .content(field(Messages.text("shelfdialog.color"), swatches))
                 .content(new VBox(8, previewLabel, preview));
 
         // --- Al editar: cambiarla de sitio sin arrastrar (se guarda al pulsar «Guardar»)
@@ -123,8 +124,8 @@ final class ShelfDialog {
         if (editing != null && existing.size() > 1) {
             Label where = new Label();
             where.getStyleClass().add("text2");
-            Button up = new Button("Subir", Icons.arrowUp());
-            Button down = new Button("Bajar", Icons.arrowDown());
+            Button up = new Button(Messages.text("shelfdialog.subir"), Icons.arrowUp());
+            Button down = new Button(Messages.text("shelfdialog.bajar"), Icons.arrowDown());
             up.getStyleClass().add("small-button");
             down.getStyleClass().add("small-button");
             Runnable refresh = () -> {
@@ -151,7 +152,7 @@ final class ShelfDialog {
         if (editing != null) {
             dialog.button("delete", DELETE, ModalDialog.ButtonKind.DANGER);
         }
-        dialog.button("cancel", "Cancelar", ModalDialog.ButtonKind.SECONDARY);
+        dialog.button("cancel", Messages.text("shelfdialog.cancelar"), ModalDialog.ButtonKind.SECONDARY);
         Button primary = dialog.button("save", editing == null ? CREATE : SAVE, ModalDialog.ButtonKind.PRIMARY);
 
         // Mientras se escribe: el problema del nombre debajo (salvo «vacío», que solo desactiva)

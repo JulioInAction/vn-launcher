@@ -1,5 +1,6 @@
 package com.vnlauncher.model;
 
+import com.vnlauncher.util.Messages;
 /**
  * Qué imágenes se difuminan (Ajustes → Contenido → Difuminar imágenes).
  *
@@ -8,9 +9,9 @@ package com.vnlauncher.model;
  * medio camino: a partir de 1.5 la mayoría la considera explícita; a partir de 0.5, sugerente.
  */
 public enum BlurLevel {
-    NONE("ninguna", "No difuminar", Double.POSITIVE_INFINITY),
-    EXPLICIT("explicitas", "Solo explícitas", 1.5),
-    SUGGESTIVE("sugerentes", "Sugerentes y explícitas", 0.5);
+    NONE("ninguna", Messages.text("blur.no_difuminar"), Double.POSITIVE_INFINITY),
+    EXPLICIT("explicitas", Messages.text("blur.solo_explicitas"), 1.5),
+    SUGGESTIVE("sugerentes", Messages.text("blur.sugerentes_explicitas"), 0.5);
 
     private final String settingValue;
     private final String label;

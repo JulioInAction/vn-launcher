@@ -1,5 +1,6 @@
 package com.vnlauncher.model;
 
+import com.vnlauncher.util.Messages;
 import java.util.Arrays;
 import java.util.Optional;
 
@@ -9,14 +10,14 @@ import java.util.Optional;
  * {@code shelf-rosa}, que usa el color -vn-shelf-rosa del tema.
  */
 public enum ShelfColor {
-    PINK("rosa", "Rosa"),
-    BLUE("azul", "Azul"),
-    ORANGE("naranja", "Naranja"),
-    GREEN("verde", "Verde"),
-    PURPLE("morado", "Morado"),
-    TEAL("turquesa", "Turquesa"),
-    GREY("gris", "Gris"),
-    CORAL("coral", "Coral");
+    PINK("rosa", Messages.text("shelfcolor.rosa")),
+    BLUE("azul", Messages.text("shelfcolor.azul")),
+    ORANGE("naranja", Messages.text("shelfcolor.naranja")),
+    GREEN("verde", Messages.text("shelfcolor.verde")),
+    PURPLE("morado", Messages.text("shelfcolor.morado")),
+    TEAL("turquesa", Messages.text("shelfcolor.turquesa")),
+    GREY("gris", Messages.text("shelfcolor.gris")),
+    CORAL("coral", Messages.text("shelfcolor.coral"));
 
     private final String key;
     private final String label;

@@ -2,6 +2,7 @@ package com.vnlauncher.service;
 
 import com.vnlauncher.model.LibraryItem;
 import com.vnlauncher.model.VnRelation;
+import com.vnlauncher.util.Messages;
 
 import java.time.Instant;
 import java.util.Comparator;
@@ -14,16 +15,16 @@ import java.util.Map;
  */
 public enum LibrarySort {
 
-    LAST_PLAYED("Último jugado",
+    LAST_PLAYED(Messages.text("sort.ultimo_jugado"),
             // nullsLast: las que nunca se han jugado (lastPlayedAt null) van al final
             Comparator.comparing((LibraryItem i) -> i.entry().lastPlayedAt(),
                     Comparator.nullsLast(Comparator.<Instant>reverseOrder()))),
     // "Todos iguales" (devuelve 0): así decide el desempate por título de comparator().
     // (Una constante de enum no puede usar BY_TITLE aquí: aún no está inicializado.)
-    TITLE("Título", (a, b) -> 0),
-    RECENTLY_ADDED("Añadida recientemente",
+    TITLE(Messages.text("sort.titulo"), (a, b) -> 0),
+    RECENTLY_ADDED(Messages.text("sort.anadida_recientemente"),
             Comparator.comparing((LibraryItem i) -> i.entry().addedAt()).reversed()),
-    PLAY_TIME("Tiempo jugado",
+    PLAY_TIME(Messages.text("sort.tiempo_jugado"),
             Comparator.comparingLong(LibraryItem::playSeconds).reversed());
 
     /** Desempate común: por título, sin distinguir mayúsculas. */

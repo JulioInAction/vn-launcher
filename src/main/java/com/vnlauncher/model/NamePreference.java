@@ -1,5 +1,6 @@
 package com.vnlauncher.model;
 
+import com.vnlauncher.util.Messages;
 /**
  * Qué nombre de cada novela se ve (Ajustes → Apariencia → «Nombres de las novelas»). El orden por título
  * no cambia con esto: siempre va por el nombre romanizado.
@@ -7,11 +8,11 @@ package com.vnlauncher.model;
 public enum NamePreference {
 
     /** El de VNDB, escrito con letras latinas (como hasta la 1.0.1): «Kara no Shoujo». */
-    ROMANIZED("romanizado", "Romanizado"),
+    ROMANIZED("romanizado", Messages.text("names.romanizado")),
     /** El del idioma original de la novela («殻ノ少女»); si no tiene otro, el romanizado. */
-    ORIGINAL("original", "Original"),
+    ORIGINAL("original", Messages.text("names.original")),
     /** El título oficial en inglés («Kara no Shojo»); si no tiene, el romanizado. */
-    LOCALIZED("localizado", "Localizado (inglés)");
+    LOCALIZED("localizado", Messages.text("names.localizado_ingles"));
 
     private final String settingValue;
     private final String label;

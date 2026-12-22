@@ -5,32 +5,29 @@ import com.vnlauncher.model.BackupKind;
 import com.vnlauncher.service.PendingOperation;
 import com.vnlauncher.service.PendingOperations;
 import com.vnlauncher.util.Formats;
+import com.vnlauncher.util.Messages;
 import javafx.application.Platform;
 import javafx.scene.Node;
 
 /** Avisos al arrancar que no son errores del arranque en sí. */
 public final class StartupNotices {
 
-    static final String ALREADY_RUNNING_TITLE = "VN Launcher ya está abierto";
-    static final String ALREADY_RUNNING = "Búscalo en la barra de tareas. Solo puede haber una ventana "
-            + "abierta a la vez, para que los cambios de una no pisen los de la otra.";
+    static final String ALREADY_RUNNING_TITLE = Messages.text("startup.already_running_title");
+    static final String ALREADY_RUNNING = Messages.text("startup.already_running");
 
-    static final String RESTORED_TITLE = "Copia restaurada";
+    static final String RESTORED_TITLE = Messages.text("startup.restored_title");
     /** «… como estaba el 21/11/2026, 10:42. Si quieres deshacerlo, restaura la copia «Antes de restaurar una copia».» */
-    static final String RESTORED = "Tu biblioteca vuelve a estar como estaba el %s. Si quieres deshacerlo, "
-            + "restaura la copia «%s».";
-    static final String RESTORE_FAILED = "No se ha podido restaurar la copia.";
+    static final String RESTORED = Messages.text("startup.restored");
+    static final String RESTORE_FAILED = Messages.text("startup.restore_failed");
 
-    static final String IMPORTED_TITLE = "Perfil importado";
+    static final String IMPORTED_TITLE = Messages.text("startup.imported_title");
     /** «… el perfil exportado el 21/11/2026, 10:42. Si quieres deshacerlo, restaura la copia «Antes de importar un perfil».» */
-    static final String IMPORTED = "Ya tienes aquí el perfil exportado el %s. Si quieres deshacerlo, "
-            + "restaura la copia «%s» desde Ajustes.";
-    static final String IMPORT_FAILED = "No se ha podido importar el perfil.";
+    static final String IMPORTED = Messages.text("startup.imported");
+    static final String IMPORT_FAILED = Messages.text("startup.import_failed");
 
     /** Si ni siquiera se pudo leer qué había que hacer. */
-    static final String PENDING_FAILED = "No se ha podido terminar de restaurar la copia o importar el perfil.";
-    static final String FAILED_ADVICE = "Tu biblioteca sigue como estaba. Si vuelve a pasar, "
-            + "adjunta el registro al informar del problema.";
+    static final String PENDING_FAILED = Messages.text("startup.pending_failed");
+    static final String FAILED_ADVICE = Messages.text("startup.failed_advice");
 
     private StartupNotices() {
     }

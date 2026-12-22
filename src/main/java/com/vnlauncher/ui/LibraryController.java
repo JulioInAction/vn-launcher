@@ -14,6 +14,7 @@ import com.vnlauncher.service.CoverSize;
 import com.vnlauncher.service.LibraryQuery;
 import com.vnlauncher.service.LibraryService;
 import com.vnlauncher.service.LibrarySort;
+import com.vnlauncher.util.Messages;
 import com.vnlauncher.util.PlayTime;
 import com.vnlauncher.util.RelativeTime;
 import javafx.animation.PauseTransition;
@@ -78,23 +79,21 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
     private static final javafx.util.Duration SAVE_DELAY = javafx.util.Duration.millis(400);
 
     /** MessageFormat con {@code choice}: «1 novela», «9 novelas». */
-    private static final String COUNT = "{0,choice,0#0 novelas|1#1 novela|1<{0,number,integer} novelas}";
-    private static final String MISSING_TOOLTIP = "No se encuentra el ejecutable. Ábrelo en su ficha para buscarlo.";
-    private static final String STATUS_FILTER = "Estado: %s";
-    private static final String SHELF_FILTER = "Estantería: %s";
-    private static final String EMPTY_SHELF = "La estantería «%s» está vacía. Añade novelas desde su ficha, "
-            + "con «+ Añadir a estantería».";
-    private static final String NONE_IN_SHELF_WITH_TAG = "Ninguna novela de «%s» tiene la etiqueta «%s».";
-    private static final String TAG_FILTER = "Etiqueta: %s";
-    private static final String NONE_MATCHING = "Ninguna novela coincide con «%s».";
-    private static final String SHOW_SENSITIVE = "Mostrar imágenes sensibles";
-    private static final String HIDE_SENSITIVE = "Ocultar imágenes sensibles";
-    private static final String REMOVE_FILTER = "Quitar el filtro";
-    private static final String NONE_WITH_STATUS = "No hay ninguna novela con el estado «%s».";
-    private static final String NONE_WITH_TAG = "Ninguna novela de tu biblioteca tiene la etiqueta «%s».";
-    private static final String NONE_WITH_BOTH = "Ninguna novela con el estado «%s» tiene la etiqueta «%s».";
-    private static final String WITHOUT_TAGS = "{0,choice,1#1 novela aún no tiene|1<{0,number,integer} novelas "
-            + "aún no tienen} sus etiquetas: se descargan al abrir su ficha.";
+    private static final String COUNT = Messages.text("library.count");
+    private static final String MISSING_TOOLTIP = Messages.text("library.missing_tooltip");
+    private static final String STATUS_FILTER = Messages.text("library.status_filter");
+    private static final String SHELF_FILTER = Messages.text("library.shelf_filter");
+    private static final String EMPTY_SHELF = Messages.text("library.empty_shelf");
+    private static final String NONE_IN_SHELF_WITH_TAG = Messages.text("library.none_in_shelf_with_tag");
+    private static final String TAG_FILTER = Messages.text("library.tag_filter");
+    private static final String NONE_MATCHING = Messages.text("library.none_matching");
+    private static final String SHOW_SENSITIVE = Messages.text("library.show_sensitive");
+    private static final String HIDE_SENSITIVE = Messages.text("library.hide_sensitive");
+    private static final String REMOVE_FILTER = Messages.text("library.remove_filter");
+    private static final String NONE_WITH_STATUS = Messages.text("library.none_with_status");
+    private static final String NONE_WITH_TAG = Messages.text("library.none_with_tag");
+    private static final String NONE_WITH_BOTH = Messages.text("library.none_with_both");
+    private static final String WITHOUT_TAGS = Messages.text("library.without_tags");
 
     /**
      * Lo que carga la tarea de fondo: la biblioteca, la ruta en curso de la última VN jugada; si se
@@ -237,7 +236,7 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
                         return null;
                     },
                     saved -> { },
-                    "No se ha podido guardar el tamaño de las portadas.");
+                    Messages.text("library.no_ha_podido_guardar_tamano"));
         });
         coverWidth.addListener((obs, was, now) -> {
             if (!loadingCoverSize) {
@@ -268,7 +267,7 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
                     return null;
                 },
                 saved -> { },
-                "No se ha podido guardar el orden.");
+                Messages.text("library.no_ha_podido_guardar_orden"));
     }
 
     /** Ctrl+F: al buscador, con lo escrito seleccionado. Solo si la biblioteca está a la vista. */
@@ -408,7 +407,7 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
                         downloadCovers();
                     }
                 },
-                "No se ha podido cargar la biblioteca.");
+                Messages.text("library.no_ha_podido_cargar_biblioteca"));
     }
 
     /**
@@ -425,7 +424,7 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
             @Override
             protected Integer call() throws Exception {
                 return library.downloadMissingCovers((done, total) -> {
-                    updateMessage("Descargando portadas · " + done + " de " + total);
+                    updateMessage(Messages.format("library.downloading_covers", done, total));
                     updateProgress(done, total);
                 });
             }
@@ -554,13 +553,12 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
     private void renderEmptyLibrary(boolean empty) {
         emptyBox.getChildren().clear();
         if (empty) {
-            Button search = new Button("Buscar en VNDB");
+            Button search = new Button(Messages.text("library.buscar_vndb"));
             search.getStyleClass().addAll("primary-button", "big-button");
             search.setOnAction(event -> navigator.showSearch());
             emptyBox.getChildren().add(EmptyState.create(EmptyState.booksIcon(),
-                    "Tu biblioteca está vacía", search,
-                    "Busca una novela en VNDB y añádela. Los datos se guardan en tu ordenador, así que "
-                            + "después funciona sin conexión."));
+                    Messages.text("library.tu_biblioteca_esta_vacia"), search,
+                    Messages.text("library.busca_novela_vndb_anadela_datos")));
             continueCard.setVisible(false);
             continueCard.setManaged(false);
             grid.getChildren().clear();
@@ -595,21 +593,21 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
                 ctx.names().title(vn));
         cover.setRevealed(revealToggle.isSelected());
 
-        Label caps = new Label("CONTINUAR");
+        Label caps = new Label(Messages.text("library.continuar"));
         caps.getStyleClass().addAll("caps", "continue-caps");
         Label title = new Label(ctx.names().title(vn));
         title.getStyleClass().add("card-title");
         // "Ruta Unlimited Blade Works · Rin Tohsaka · última partida hace 2 días"
         List<String> parts = new ArrayList<>();
         data.currentRoute().ifPresent(route -> {
-            parts.add("Ruta " + route.routeName());
+            parts.add(Messages.format("library.route", route.routeName()));
             if (route.heroineName() != null && !route.heroineName().equals(route.routeName())) {
                 parts.add(route.heroineName());
             }
         });
         boolean running = ctx.launchService().isRunning(vn.id());
-        parts.add(running ? "jugando ahora"
-                : "última partida " + RelativeTime.format(entry.lastPlayedAt(), Instant.now(), ZoneId.systemDefault()));
+        parts.add(running ? Messages.text("library.jugando_ahora")
+                : Messages.format("library.last_played", RelativeTime.format(entry.lastPlayedAt(), Instant.now(), ZoneId.systemDefault())));
         Label meta = new Label(String.join(" · ", parts));
         meta.getStyleClass().add("text2");
         meta.setWrapText(true); // con la ventana estrecha, en dos líneas mejor que cortado
@@ -617,7 +615,7 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
         HBox.setHgrow(texts, Priority.ALWAYS);
         texts.setMinWidth(0);
 
-        Button play = running ? new Button("Jugando...") : new Button("Jugar", Icons.play());
+        Button play = running ? new Button(Messages.text("library.jugando")) : new Button(Messages.text("library.jugar"), Icons.play());
         play.setGraphicTextGap(10);
         play.getStyleClass().addAll("primary-button", "big-button");
         play.setMinWidth(Region.USE_PREF_SIZE); // el botón nunca se corta ("Ju..."); cede el texto
@@ -630,7 +628,7 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
         }
         play.setOnAction(event -> {
             play.setDisable(true);
-            play.setText("Lanzando...");
+            play.setText(Messages.text("library.lanzando"));
             play.setGraphic(null);
             new LaunchFlow(ctx, navigator, play).play(vn.id(), ctx.names().title(vn),
                     () -> {
@@ -642,7 +640,7 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
 
         continueCard.getChildren().addAll(cover, texts);
         if (entry.useLocaleEmulator()) {
-            Label le = new Label("Locale Emulator");
+            Label le = new Label(Messages.text("library.locale_emulator"));
             le.getStyleClass().add("badge");
             le.setMinWidth(Region.USE_PREF_SIZE);
             continueCard.getChildren().add(le);
@@ -682,7 +680,7 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
         List<String> details = new ArrayList<>();
         RouteSummary routes = item.routes();
         if (routes.total() > 0) {
-            details.add("Rutas " + routes.completed() + "/" + routes.total());
+            details.add(Messages.format("library.routes_progress", routes.completed(), routes.total()));
         }
         details.add(PlayTime.formatShort(item.playSeconds()));
         Label detailLabel = new Label(String.join(" · ", details));

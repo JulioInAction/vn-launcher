@@ -26,7 +26,7 @@
     <VBox spacing="28" styleClass="page-content">
         <VBox spacing="14">
             <HBox spacing="12" alignment="CENTER_LEFT">
-                <Label text="Biblioteca" styleClass="page-title"/>
+                <Label text="%library.biblioteca" styleClass="page-title"/>
                 <Label fx:id="countLabel" styleClass="meta"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <!-- "Descargando portadas · 3 de 8": solo mientras se descargan -->
@@ -34,7 +34,7 @@
                 <!-- El ojo: muestra u oculta las imágenes sensibles mientras dure la sesión (no cambia el ajuste) -->
                 <ToggleButton fx:id="revealToggle" styleClass="eye-button"/>
                 <Region minWidth="12"/>
-                <Button fx:id="addButton" text="Añadir VN" onAction="#onAddVn"/>
+                <Button fx:id="addButton" text="%library.anadir_vn" onAction="#onAddVn"/>
             </HBox>
             <ProgressBar fx:id="coversBar" progress="0" maxWidth="Infinity" styleClass="thin-bar"/>
         </VBox>
@@ -49,13 +49,13 @@
         <VBox spacing="10">
             <HBox fx:id="filtersRow" spacing="8" alignment="CENTER_LEFT">
                 <!-- Título, título original y desarrollador. Ctrl+F lo enfoca; Esc lo vacía -->
-                <TextField fx:id="searchField" promptText="Buscar en tu biblioteca" prefWidth="280"
+                <TextField fx:id="searchField" promptText="%library.buscar_tu_biblioteca" prefWidth="280"
                            minWidth="-Infinity"/>
                 <!-- FlowPane: si los chips no caben en una línea (ventana estrecha), pasan a la de
                      abajo en vez de empujar y cortar el desplegable de orden -->
                 <FlowPane fx:id="activeFiltersBox" hgap="8" vgap="8" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT"/>
                 <!-- minWidth="-Infinity" = Region.USE_PREF_SIZE: no encoger por debajo de su texto -->
-                <Label text="Ordenar por" styleClass="meta" minWidth="-Infinity"/>
+                <Label text="%library.ordenar" styleClass="meta" minWidth="-Infinity"/>
                 <ComboBox fx:id="sortBox" prefWidth="200" minWidth="-Infinity"/>
             </HBox>
             <Label fx:id="filterNote" styleClass="meta" wrapText="true"/>

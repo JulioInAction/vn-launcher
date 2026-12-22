@@ -8,6 +8,7 @@ import com.vnlauncher.service.LibraryQuery;
 import com.vnlauncher.model.VnTag;
 import com.vnlauncher.model.Theme;
 import com.vnlauncher.service.PlaytimeTracker;
+import com.vnlauncher.util.Messages;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
@@ -226,7 +227,7 @@ public class MainController implements Navigator {
                     context.updateService().acknowledge();
                     return null;
                 },
-                done -> { }, "No se ha podido guardar el aviso de versión.");
+                done -> { }, Messages.text("mainview.no_ha_podido_guardar_aviso"));
         leaveSearch();
         SettingsController settings = new SettingsController(context, themeManager, urlOpener, relauncher);
         root.setCenter(Views.load("settings-view.fxml", settings));
