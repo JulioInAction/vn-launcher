@@ -18,7 +18,8 @@ import java.util.regex.Pattern;
 
 /**
  * Avisa de que hay una versión nueva: mira la última release de GitHub y la compara con la que
- * está instalada. No descarga nada; «Ver novedades» solo abre la página de la release.
+ * está instalada. No descarga nada: eso lo hace {@link UpdateInstaller} con los datos de
+ * {@link Release}.
  *
  * <p>Si no se puede comprobar (sin red, GitHub caído, límite de peticiones) no es un error: queda
  * como {@link Status#FAILED} y nadie se entera salvo la línea de Ajustes. Un 404 es que aún no hay
@@ -32,14 +33,34 @@ public class UpdateService {
             URI.create("https://api.github.com/repos/JulioInAction/vn-launcher/releases/latest");
     private static final String RELEASES_PAGE = "https://github.com/JulioInAction/vn-launcher/releases/tag/";
     private static final String TRUSTED_PREFIX = "https://github.com/JulioInAction/vn-launcher/";
+    /** De dónde se fía de que se descargue un instalador: los archivos adjuntos de las releases de este repositorio. */
+    public static final String DOWNLOAD_PREFIX = TRUSTED_PREFIX + "releases/download/";
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
     /** «v1.0.10», «1.0», «2.1.0-beta»: lo que cuenta son los números del principio. */
     private static final Pattern VERSION = Pattern.compile("^[vV]?(\\d+(?:\\.\\d+)*)");
 
     public enum Status { AVAILABLE, UP_TO_DATE, FAILED }
 
-    /** @param version sin la «v»: «1.0.1»; url: la página de la release */
-    public record Release(String version, String url) {
+    /**
+     * @param version       sin la «v»: «1.0.1»
+     * @param url           la página de la release
+     * @param installerUrl  el {@code VN-Launcher-<versión>.exe} de la release; null si no lo trae (releases
+     *                      antiguas o subidas a mano)
+     * @param checksumUrl   su {@code .sha256}; null si falta
+     * @param installerSize lo que pesa el instalador, en bytes; 0 si no se sabe
+     */
+    public record Release(String version, String url, String installerUrl, String checksumUrl,
+                          long installerSize) {
+
+        /** Una release sin instalador: solo se puede abrir su página. */
+        public Release(String version, String url) {
+            this(version, url, null, null, 0);
+        }
+
+        /** Si se puede descargar e instalar: están el instalador y su huella, y se sabe lo que pesa. */
+        public boolean hasInstaller() {
+            return installerUrl != null && checksumUrl != null && installerSize > 0;
+        }
     }
 
     /** @param release la versión nueva si {@code status} es AVAILABLE; si no, null */
@@ -51,16 +72,24 @@ public class UpdateService {
     private final String currentVersion;
     private final SettingsService settings;
     private final Clock clock;
+    private final String downloadPrefix;
     private final ObjectMapper json = new ObjectMapper();
     private volatile Result last;
 
     public UpdateService(HttpClient http, URI endpoint, String currentVersion, SettingsService settings,
                          Clock clock) {
+        this(http, endpoint, currentVersion, settings, clock, DOWNLOAD_PREFIX);
+    }
+
+    /** @param downloadPrefix las direcciones de descarga que se aceptan; solo cambia al probar con un servidor local */
+    public UpdateService(HttpClient http, URI endpoint, String currentVersion, SettingsService settings,
+                         Clock clock, String downloadPrefix) {
         this.http = http;
         this.endpoint = endpoint;
         this.currentVersion = currentVersion;
         this.settings = settings;
         this.clock = clock;
+        this.downloadPrefix = downloadPrefix;
     }
 
     /** La última comprobación de esta sesión, si hubo alguna. */
@@ -111,7 +140,48 @@ public class UpdateService {
         if (!isNewer(tag, currentVersion)) {
             return new Result(Status.UP_TO_DATE, null, now);
         }
-        return new Result(Status.AVAILABLE, new Release(versionOf(tag), pageOf(body, tag)), now);
+        return new Result(Status.AVAILABLE, releaseOf(body, tag), now);
+    }
+
+    /**
+     * La release con su página y, si los trae, el instalador y su huella. Solo se aceptan los archivos
+     * con el nombre que pone la Action ({@code VN-Launcher-1.0.1.exe} y {@code VN-Launcher-1.0.1.exe.sha256})
+     * y alojados en las releases de este repositorio; cualquier otra cosa se ignora.
+     */
+    private Release releaseOf(JsonNode body, String tag) {
+        String version = versionOf(tag);
+        String page = pageOf(body, tag);
+        String installerName = "VN-Launcher-" + version + ".exe";
+        String checksumName = installerName + ".sha256";
+        String installerUrl = null;
+        String checksumUrl = null;
+        long size = 0;
+        for (JsonNode asset : body.path("assets")) {
+            String name = asset.path("name").asText("");
+            String url = asset.path("browser_download_url").asText("");
+            if (name.equals(installerName) && isDownloadOf(url, name)) {
+                installerUrl = url;
+                size = asset.path("size").asLong(0);
+            } else if (name.equals(checksumName) && isDownloadOf(url, name)) {
+                checksumUrl = url;
+            }
+        }
+        if (installerUrl == null || checksumUrl == null || size <= 0) {
+            return new Release(version, page);
+        }
+        return new Release(version, page, installerUrl, checksumUrl, size);
+    }
+
+    /** Si {@code url} es el archivo {@code name} de una release de nuestro repositorio (sin «..», parámetros ni trucos). */
+    private boolean isDownloadOf(String url, String name) {
+        try {
+            URI uri = URI.create(url);
+            return url.startsWith(downloadPrefix) && url.endsWith("/" + name)
+                    && uri.normalize().toString().equals(url)
+                    && uri.getRawQuery() == null && uri.getRawFragment() == null;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 
     /** La página de la release. Un enlace que no sea de nuestro repositorio no se abre: se usa el de la etiqueta. */

@@ -5,6 +5,11 @@ Todos los cambios importantes de VN Launcher. El formato sigue
 
 ## [Sin publicar]
 
+### Novedades
+- **Descargar e instalar desde la app:** cuando hay una versión nueva, Ajustes → Acerca de la descarga con
+  su barra de progreso, comprueba que está intacta (SHA-256) y, tras confirmarlo, abre el instalador y cierra
+  VN Launcher. Se puede cancelar, y si la descarga no coincide con su huella se borra sin instalar nada.
+
 ## [1.0.1] - 2026-12-21
 
 ### Cambios

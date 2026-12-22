@@ -2,6 +2,7 @@ package com.vnlauncher.ui;
 
 import com.vnlauncher.app.AppContext;
 import com.vnlauncher.app.AppInfo;
+import com.vnlauncher.service.UpdateInstaller;
 import com.vnlauncher.service.UpdateService;
 import com.vnlauncher.app.SystemInfo;
 import com.vnlauncher.model.BackupInfo;
@@ -13,11 +14,14 @@ import com.vnlauncher.util.DisplayPaths;
 import com.vnlauncher.util.Formats;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.Clipboard;
@@ -49,6 +53,8 @@ import java.util.function.Consumer;
  * tabla setting (no hay botón "Guardar").
  */
 public class SettingsController {
+
+    private static final System.Logger LOG = System.getLogger(SettingsController.class.getName());
 
     /** Lo que se carga en segundo plano al abrir la pantalla. */
     private record Loaded(Optional<Path> lePath, boolean showSpoilers, BlurLevel blur, long cacheBytes,
@@ -200,6 +206,30 @@ public class SettingsController {
     private static final String CHECK_NOW = "Comprobar ahora";
     private static final String CHECKING = "Comprobando…";
     private static final String CHECK_ON_START = "Buscar actualizaciones al arrancar";
+    private static final String INSTALL = "Descargar e instalar";
+    private static final String RETRY = "Reintentar";
+    private static final String CANCEL_DOWNLOAD = "Cancelar";
+    /** «Descargando… 12,3 MB de 85,0 MB» */
+    private static final String DOWNLOADING = "Descargando… %s de %s";
+    private static final String VERIFYING = "Comprobando la descarga…";
+    private static final String DOWNLOAD_FAILED = "No se ha podido descargar la actualización. "
+            + "Comprueba tu conexión e inténtalo de nuevo.";
+    private static final String LAUNCH_FAILED = "No se ha podido abrir el instalador. Inténtalo de nuevo.";
+    private static final String CONFIRM_INSTALL_TITLE = "Instalar la versión %s";
+    private static final String CONFIRM_INSTALL = "Se cerrará VN Launcher para instalar la %s. Tu biblioteca y "
+            + "tus ajustes se conservan.";
+    private static final String CONFIRM_INSTALL_GAME = "Tienes un juego abierto: seguirá abierto, pero al cerrar "
+            + "VN Launcher se deja de contar su tiempo.";
+    private static final String INSTALL_NOW = "Instalar ahora";
+
+    /** En qué punto está «Descargar e instalar». */
+    private enum Install { IDLE, DOWNLOADING, VERIFYING, FAILED }
+
+    private Install install = Install.IDLE;
+    private String installError;
+    private Task<Path> downloadTask;
+    private final ProgressBar downloadBar = new ProgressBar(0);
+    private final Label downloadLabel = new Label();
 
     /** El aviso (o la línea de estado) y, debajo, el interruptor de la comprobación al arrancar. */
     private void buildUpdates() {
@@ -233,18 +263,46 @@ public class SettingsController {
             updateStatus.getStyleClass().add("update-box");
             Label title = new Label(String.format(NEW_VERSION, release.version()));
             title.getStyleClass().add("text-strong");
-            Label current = new Label(String.format(CURRENT_VERSION, AppInfo.VERSION));
-            current.getStyleClass().add("update-box-sub");
-            VBox texts = new VBox(2, title, current);
+            // Con instalador (y en Windows) se descarga e instala; si no, solo se abre la página de la release
+            boolean canInstall = release.hasInstaller() && UpdateInstaller.supportedHere();
+            Label sub = new Label(String.format(CURRENT_VERSION, AppInfo.VERSION));
+            if (canInstall && (install == Install.DOWNLOADING || install == Install.VERIFYING)) {
+                sub = downloadLabel;
+            } else if (canInstall && install == Install.FAILED) {
+                sub = new Label(installError);
+                sub.setWrapText(true);
+            }
+            sub.getStyleClass().add("update-box-sub");
+            VBox texts = new VBox(2, title, sub);
+            if (canInstall && install == Install.DOWNLOADING) {
+                downloadBar.getStyleClass().add("thin-bar");
+                downloadBar.setMaxWidth(Double.MAX_VALUE);
+                VBox.setMargin(downloadBar, new Insets(8, 0, 0, 0));
+                texts.getChildren().add(downloadBar);
+            }
             HBox.setHgrow(texts, Priority.ALWAYS);
-            // Abre la página de la release en el navegador; no descarga nada
-            Button news = new Button(SEE_NEWS, Icons.externalLink());
-            news.setContentDisplay(ContentDisplay.RIGHT);
-            news.setGraphicTextGap(8);
-            news.getStyleClass().addAll("primary-button", "update-button");
-            news.setMinWidth(Region.USE_PREF_SIZE);
-            news.setOnAction(event -> urlOpener.accept(release.url()));
-            updateStatus.getChildren().addAll(texts, news);
+            updateStatus.getChildren().add(texts);
+            if (!canInstall) {
+                Button news = new Button(SEE_NEWS, Icons.externalLink());
+                news.setContentDisplay(ContentDisplay.RIGHT);
+                news.setGraphicTextGap(8);
+                news.getStyleClass().addAll("primary-button", "update-button");
+                news.setMinWidth(Region.USE_PREF_SIZE);
+                news.setOnAction(event -> urlOpener.accept(release.url()));
+                updateStatus.getChildren().add(news);
+            } else if (install == Install.DOWNLOADING) {
+                Button cancel = new Button(CANCEL_DOWNLOAD);
+                cancel.getStyleClass().add("update-button");
+                cancel.setMinWidth(Region.USE_PREF_SIZE);
+                cancel.setOnAction(event -> cancelInstall());
+                updateStatus.getChildren().add(cancel);
+            } else if (install != Install.VERIFYING) {
+                Button download = new Button(install == Install.FAILED ? RETRY : INSTALL);
+                download.getStyleClass().addAll("primary-button", "update-button");
+                download.setMinWidth(Region.USE_PREF_SIZE);
+                download.setOnAction(event -> startInstall(release));
+                updateStatus.getChildren().add(download);
+            }
             return;
         }
         String line;
@@ -265,6 +323,99 @@ public class SettingsController {
         check.setMinWidth(Region.USE_PREF_SIZE);
         check.setOnAction(event -> onCheckUpdates());
         updateStatus.getChildren().addAll(text, check);
+    }
+
+    // ------------------------------------------------------------------ descargar e instalar
+
+    /** «Descargar e instalar»: baja y comprueba el instalador en segundo plano, con progreso. */
+    private void startInstall(UpdateService.Release release) {
+        install = Install.DOWNLOADING;
+        installError = null;
+        downloadBar.setProgress(0);
+        downloadLabel.setText(String.format(DOWNLOADING, Formats.fileSize(0),
+                Formats.fileSize(release.installerSize())));
+        renderUpdates();
+        downloadTask = BackgroundTasks.runAndHandle(ctx.background(),
+                () -> ctx.updateInstaller().download(release,
+                        (done, total) -> Platform.runLater(() -> onDownloadProgress(done, total)),
+                        () -> false),
+                path -> Platform.runLater(() -> downloaded(release, path)),
+                error -> Platform.runLater(() -> downloadFailed(error)));
+    }
+
+    private void onDownloadProgress(long done, long total) {
+        if (install != Install.DOWNLOADING) {
+            return;
+        }
+        if (updateStatus.getScene() == null) { // se salió de Ajustes: la descarga no sigue
+            downloadTask.cancel(true);
+            install = Install.IDLE;
+            return;
+        }
+        downloadBar.setProgress(total > 0 ? (double) done / total : 0);
+        downloadLabel.setText(String.format(DOWNLOADING, Formats.fileSize(done), Formats.fileSize(total)));
+        if (done >= total) { // ya está todo: falta la comprobación del hash, que es instantánea
+            install = Install.VERIFYING;
+            downloadLabel.setText(VERIFYING);
+            renderUpdates();
+        }
+    }
+
+    private void cancelInstall() {
+        if (downloadTask != null) {
+            downloadTask.cancel(true); // la tarea borra el .part y su carpeta al cortarse
+        }
+        install = Install.IDLE;
+        renderUpdates();
+    }
+
+    /** El instalador está descargado y comprobado: se pide confirmar antes de cerrar la app. */
+    private void downloaded(UpdateService.Release release, Path installer) {
+        install = Install.IDLE;
+        if (updateStatus.getScene() == null) { // se salió de Ajustes mientras terminaba
+            UpdateInstaller.discard(installer);
+            return;
+        }
+        renderUpdates();
+        String message = String.format(CONFIRM_INSTALL, release.version());
+        if (ctx.launchService().isAnyRunning()) {
+            message += "\n\n" + CONFIRM_INSTALL_GAME;
+        }
+        if (!Dialogs.confirm(updateStatus, String.format(CONFIRM_INSTALL_TITLE, release.version()), message,
+                INSTALL_NOW, false)) {
+            UpdateInstaller.discard(installer);
+            return;
+        }
+        BackgroundTasks.runAndHandle(ctx.background(),
+                () -> {
+                    ctx.updateInstaller().launch(installer);
+                    return installer;
+                },
+                launched -> Platform.exit(), // Main.stop() cierra todo y suelta el bloqueo; el instalador ya está abierto
+                error -> Platform.runLater(() -> {
+                    LOG.log(System.Logger.Level.WARNING, "No se pudo abrir el instalador", error);
+                    UpdateInstaller.discard(installer);
+                    install = Install.FAILED;
+                    installError = LAUNCH_FAILED;
+                    renderUpdates();
+                }));
+    }
+
+    private void downloadFailed(Throwable error) {
+        if (error instanceof UpdateInstaller.UpdateException update) {
+            installError = update.getMessage(); // ya es una frase para el usuario
+            LOG.log(System.Logger.Level.WARNING, "Descarga de la actualización rechazada: {0}", update.getMessage());
+        } else if (ErrorReporter.isExpected(error)) { // sin red, disco...
+            installError = DOWNLOAD_FAILED;
+            LOG.log(System.Logger.Level.WARNING, "No se pudo descargar la actualización: {0}", error.toString());
+        } else {
+            install = Install.IDLE;
+            renderUpdates();
+            ErrorReporter.report("No se ha podido descargar la actualización.", error);
+            return;
+        }
+        install = Install.FAILED;
+        renderUpdates();
     }
 
     private void onCheckUpdates() {
