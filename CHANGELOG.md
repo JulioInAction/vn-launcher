@@ -5,6 +5,8 @@ Todos los cambios importantes de VN Launcher. El formato sigue
 
 ## [Sin publicar]
 
+## [1.2.0] - 2026-12-22
+
 ### Novedades
 - **Escanear una carpeta de juegos:** «Añadir VN → Escanear una carpeta…» busca los juegos instalados (cada carpeta
   con un `.exe`, hasta tres niveles), propone qué novela de VNDB es cada uno y te deja revisar la lista antes de
@@ -72,6 +74,7 @@ La 0.1.0 ya incluía la búsqueda en VNDB, la biblioteca, los personajes, las ru
 Emulator opcional), el tiempo de juego, los temas claro y oscuro y el instalador para Windows. La
 instalación de la 1.0.0 sustituye a la de la 0.1.0 y conserva tus datos.
 
+[1.2.0]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.2.0
 [1.1.0]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.1.0
 [1.0.1]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.0.1
 [1.0.0]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.0.0
