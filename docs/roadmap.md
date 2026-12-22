@@ -372,6 +372,15 @@ cuando la novela los tenga.
   trae el inglés «Cartagra ~Affliction of the Soul~», muy distinto del romanizado. Muchas novelas solo
   tienen el japonés.
 
+### Decisiones del usuario (22/12/2026)
+- **Sagas:** solo cuentan las secuelas/precuelas **oficiales** (`seq`/`preq` con `relation_official` en
+  verdadero). Cualquier relación no oficial no cuenta **en absoluto**, ni para agrupar ni para ordenar.
+  El resto de tipos (`char`, `fan`, `side`...) tampoco, como en la propuesta.
+- **Nombres:** se sigue la propuesta de abajo (ajuste «Nombres de las novelas» con Romanizado / Original /
+  Localizado).
+- Lo demás (si el orden por sagas va siempre o con interruptor, idioma de «Localizado», etc.) sigue
+  abierto: se pregunta al empezar el punto.
+
 ### A. Orden por saga
 Propuesta:
 1. **Qué es una saga:** las novelas de la biblioteca unidas por relaciones oficiales `seq`/`preq`
