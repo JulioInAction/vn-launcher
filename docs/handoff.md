@@ -1,7 +1,7 @@
 # Traspaso: VN Launcher después de la 1.0
 
-Estado a 22/12/2026. **La 1.0.0 está publicada** (etiqueta `v1.0.0`, release «VN Launcher 1.0.0» con
-`VN-Launcher-1.0.0.exe`). `main` compila y pasa sus 351 tests.
+Estado a 22/12/2026. **La 1.0.1 está publicada** (etiqueta `v1.0.1`, con `VN-Launcher-1.0.1.exe`); la **1.1.0 está
+preparada** (versión y `CHANGELOG` listos; falta etiquetar `v1.1.0`). `main` compila y pasa sus 351 tests.
 
 Este documento es para empezar una conversación nueva sin contexto. Léelo entero antes de tocar nada.
 El trabajo pendiente, con el detalle de cada tarea, está en [`roadmap.md`](roadmap.md). Para arrancar
@@ -269,4 +269,4 @@ hay una restauración o importación pendiente.
 | 1.0 · fase 13 | Versión 1.0.0, licencia MIT, `CHANGELOG.md`, pantalla de licencia en el instalador; publicada el 22/11/2026 |
 | Después | Renombrado de archivos y carpetas a minúsculas, sin tildes y en inglés (`docs/design`, `installer.txt`...) |
 | 1.0.1 | Roadmap puntos 0 y 1: iconos vectoriales y GitHub Action de la release. Publicada el 22/12/2026 |
-| Sin publicar (1.1.0) | Punto 2: «Descargar e instalar» desde la app (falta probarlo en Windows con una release real). Punto 3: tamaño de las portadas. Punto 8: orden por sagas y nombres. Punto 4: traducción al inglés (falta revisar el inglés) |
+| 1.1.0 (preparada) | Punto 2: «Descargar e instalar» desde la app (falta probarlo en Windows con una release real). Punto 3: tamaño de las portadas. Punto 8: orden por sagas y nombres. Punto 4: traducción al inglés (falta revisar el inglés) |

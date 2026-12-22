@@ -365,9 +365,8 @@ el instalador que acaba de lanzar. Para probarlo sin una release real: `tools/fa
 
 ## Estado y planes
 
-La 1.0.1 está publicada. Lo pendiente (tamaño de las
-portadas, traducción al inglés, Discord Rich Presence, sincronizar con la lista de VNDB, Linux y Steam Deck)
-está detallado en [`roadmap.md`](roadmap.md); la forma de trabajar y las decisiones que no se deben
+La 1.0.1 está publicada y la 1.1.0 está preparada. Lo pendiente (Discord Rich Presence, sincronizar con la lista de
+VNDB, Linux y Steam Deck) está detallado en [`roadmap.md`](roadmap.md); la forma de trabajar y las decisiones que no se deben
 romper, en [`handoff.md`](handoff.md).
 
 ## Licencias
