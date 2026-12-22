@@ -96,4 +96,16 @@ class LibraryQueryTest {
         assertEquals(List.of("v2"), search.apply("ｆａｔｅ"), "Escribir en ancho completo");
         assertEquals(List.of(), search.apply("クラナト"), "Sin dakuten es otra palabra");
     }
+
+    @Test
+    void theSearchAlsoFindsTheOfficialEnglishTitle() {
+        VisualNovel vn = new VisualNovel("v810", "Kara no Shoujo", "殻ノ少女", null, null, null, null, null, null,
+                List.of(), "Kara no Shojo", List.of(), true);
+        LibraryItem kara = new LibraryItem(new com.vnlauncher.model.LibraryEntry(vn, java.time.Instant.EPOCH, null, null,
+                null, false, null, null, null), PlayStatus.PENDING, com.vnlauncher.model.RouteSummary.NONE, 0, false, false);
+
+        assertEquals(1, LibraryQuery.ALL.withText("shojo").apply(List.of(kara), java.util.Set.of(), java.util.Set.of()).size(),
+                "Por el título en inglés (otra romanización)");
+        assertEquals(1, LibraryQuery.ALL.withText("shoujo").apply(List.of(kara), java.util.Set.of(), java.util.Set.of()).size());
+    }
 }

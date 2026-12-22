@@ -153,4 +153,28 @@ class SettingsServiceTest {
         repository.put("library.cover_size", "9999");
         assertEquals(176, settings.coverSize(), "Fuera de rango: el de por defecto");
     }
+
+    @Test
+    void theNamePreferenceIsRememberedAppliedAndUnknownValuesAreRomanized() throws Exception {
+        Database db = new Database(tempDir.resolve("test3.db"));
+        db.migrate();
+        SettingsRepository repository = new SettingsRepository(db);
+        SettingsService settings = new SettingsService(repository, ContentFilter.withDefaults());
+
+        assertEquals(com.vnlauncher.model.NamePreference.ROMANIZED, settings.namePreference(), "Por defecto");
+
+        settings.setNamePreference(com.vnlauncher.model.NamePreference.ORIGINAL);
+        assertEquals(com.vnlauncher.model.NamePreference.ORIGINAL, settings.namePreference());
+        assertEquals("original", repository.get("display.names").orElseThrow());
+        assertEquals(com.vnlauncher.model.NamePreference.ORIGINAL, settings.names().preference(), "Aplicado en memoria");
+
+        // Al arrancar se carga lo guardado
+        SettingsService restarted = new SettingsService(repository, ContentFilter.withDefaults());
+        assertEquals(com.vnlauncher.model.NamePreference.ROMANIZED, restarted.names().preference());
+        restarted.loadNames();
+        assertEquals(com.vnlauncher.model.NamePreference.ORIGINAL, restarted.names().preference());
+
+        repository.put("display.names", "de-una-version-futura");
+        assertEquals(com.vnlauncher.model.NamePreference.ROMANIZED, settings.namePreference());
+    }
 }

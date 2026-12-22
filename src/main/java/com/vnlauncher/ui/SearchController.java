@@ -292,7 +292,7 @@ public class SearchController {
                 },
                 ignored -> {
                     inLibrary.add(vn.id());
-                    statusLabel.setText("\"" + vn.title() + "\" añadida a tu biblioteca");
+                    statusLabel.setText("\"" + ctx.names().title(vn) + "\" añadida a tu biblioteca");
                     renderResults();
                     renderFooter();
                     navigator.refreshSidebar(); // cambia el número de "Pendientes"
@@ -321,9 +321,9 @@ public class SearchController {
     /** Tarjeta de un resultado: miniatura · título y desarrollador/año · Añadir o ✓ En tu biblioteca. */
     private Node resultCard(SearchHit hit) {
         VisualNovel vn = hit.vn();
-        CoverView thumb = new CoverView(vn.imageUrl(), isSensitive(vn), 56, 84, vn.title());
+        CoverView thumb = new CoverView(vn.imageUrl(), isSensitive(vn), 56, 84, ctx.names().title(vn));
 
-        Label title = new Label(vn.title());
+        Label title = new Label(ctx.names().title(vn));
         title.getStyleClass().add("result-title");
         // Títulos largos ("CLANNAD - Hikari Mimamoru Sakamichi de"): en varias líneas, sin cortarse
         title.setWrapText(true);
@@ -506,15 +506,16 @@ public class SearchController {
 
     /** Portada 180 × 270 y, a su derecha, título, título original, «Desarrollador · año» y estado. */
     private Node header(VisualNovel vn, VnStats stats) {
-        CoverView cover = new CoverView(vn.imageUrl(), isSensitive(vn), COVER_WIDTH, COVER_HEIGHT, vn.title())
+        CoverView cover = new CoverView(vn.imageUrl(), isSensitive(vn), COVER_WIDTH, COVER_HEIGHT, ctx.names().title(vn))
                 .revealOnClick();
 
-        Label title = new Label(vn.title());
+        Label title = new Label(ctx.names().title(vn));
         title.getStyleClass().add("preview-title");
         title.setWrapText(true);
         VBox texts = new VBox(8, title);
-        if (vn.altTitle() != null && !vn.altTitle().isBlank() && !vn.altTitle().equals(vn.title())) {
-            Label original = new Label(vn.altTitle());
+        String otherName = ctx.names().subtitle(vn); // «el otro nombre»: el original, o el romanizado con «Original»
+        if (otherName != null) {
+            Label original = new Label(otherName);
             original.getStyleClass().addAll("meta", "original-text");
             original.setWrapText(true);
             texts.getChildren().add(original);

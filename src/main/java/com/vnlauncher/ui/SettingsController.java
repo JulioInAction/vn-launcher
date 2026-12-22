@@ -7,6 +7,7 @@ import com.vnlauncher.service.UpdateService;
 import com.vnlauncher.app.SystemInfo;
 import com.vnlauncher.model.BackupInfo;
 import com.vnlauncher.model.BlurLevel;
+import com.vnlauncher.model.NamePreference;
 import com.vnlauncher.model.ProfilePreview;
 import com.vnlauncher.model.Theme;
 import com.vnlauncher.service.InvalidDataFileException;
@@ -58,7 +59,7 @@ public class SettingsController {
 
     /** Lo que se carga en segundo plano al abrir la pantalla. */
     private record Loaded(Optional<Path> lePath, boolean showSpoilers, BlurLevel blur, long cacheBytes,
-                          boolean weeklyBackups, List<BackupInfo> backups) {
+                          boolean weeklyBackups, List<BackupInfo> backups, NamePreference names) {
     }
 
     private static final String NO_BACKUPS = "Todavía no hay copias. La primera semanal se hace al abrir la app.";
@@ -104,6 +105,7 @@ public class SettingsController {
     @FXML private TextField lePathField;
     @FXML private Label leStatusLabel;
     @FXML private HBox themeBox;
+    @FXML private HBox namesBox;
     @FXML private HBox spoilersBox;
     @FXML private HBox blurBox;
     @FXML private Label dataDirLabel;
@@ -128,6 +130,8 @@ public class SettingsController {
     private final HBox updateStatus = new HBox(16);
     /** true mientras «Comprobar ahora» espera a GitHub. */
     private boolean checkingUpdates;
+    private final Segmented<NamePreference> names =
+            new Segmented<>(Arrays.asList(NamePreference.values()), NamePreference::label);
     private final Segmented<BlurLevel> blur =
             new Segmented<>(Arrays.asList(BlurLevel.values()), BlurLevel::label);
 
@@ -142,6 +146,7 @@ public class SettingsController {
     @FXML
     private void initialize() {
         themeBox.getChildren().add(theme);
+        namesBox.getChildren().add(names);
         spoilersBox.getChildren().add(spoilers);
         blurBox.getChildren().add(blur);
         weeklyBackupsBox.getChildren().add(weeklyBackups);
@@ -175,12 +180,14 @@ public class SettingsController {
         BackgroundTasks.run(ctx.background(),
                 () -> new Loaded(ctx.settingsService().localeEmulatorPath(), ctx.settingsService().showSpoilers(),
                         ctx.settingsService().blurLevel(), ctx.imageCache().cacheSizeBytes(),
-                        ctx.settingsService().weeklyBackups(), ctx.backupService().list()),
+                        ctx.settingsService().weeklyBackups(), ctx.backupService().list(),
+                        ctx.settingsService().namePreference()),
                 loaded -> {
                     lePathField.setText(loaded.lePath().map(Path::toString).orElse(""));
                     renderLocaleEmulatorStatus(loaded.lePath().orElse(null));
                     spoilers.setSelected(loaded.showSpoilers());
                     blur.setValue(loaded.blur());
+                    names.setValue(loaded.names());
                     cacheSizeLabel.setText(formatBytes(loaded.cacheBytes()));
                     weeklyBackups.setSelected(loaded.weeklyBackups());
                     renderBackups(loaded.backups());
@@ -189,6 +196,9 @@ public class SettingsController {
                             save(() -> ctx.settingsService().setShowSpoilers(now)));
                     blur.valueProperty().addListener((obs, was, now) ->
                             save(() -> ctx.settingsService().setBlurLevel(now)));
+                    // Se aplica al momento en memoria; el resto de pantallas lo leen al dibujarse
+                    names.valueProperty().addListener((obs, was, now) ->
+                            save(() -> ctx.settingsService().setNamePreference(now)));
                     weeklyBackups.selectedProperty().addListener((obs, was, now) ->
                             save(() -> ctx.settingsService().setWeeklyBackups(now)));
                 },

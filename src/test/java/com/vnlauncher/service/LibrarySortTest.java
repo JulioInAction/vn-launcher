@@ -46,4 +46,35 @@ class LibrarySortTest {
         assertEquals(List.of("Baldr Sky", "Air", "Kanon", "clannad"), sorted(LibrarySort.RECENTLY_ADDED));
         assertEquals(List.of("Baldr Sky", "clannad", "Kanon", "Air"), sorted(LibrarySort.PLAY_TIME));
     }
+
+    @Test
+    void titleSortGroupsOfficialSagasInReadingOrder() {
+        VisualNovel first = new VisualNovel("v810", "Kara no Shoujo", null, null, "2008", null, null, null, null, List.of());
+        VisualNovel second = new VisualNovel("v5922", "Kara no Shoujo - The Second Episode", null, null, "2013", null,
+                null, null, null, List.of());
+        VisualNovel last = new VisualNovel("v17012", "Kara no Shoujo - The Last Episode", null, null, "2020", null,
+                null, null, null, List.of());
+        List<LibraryItem> items = new java.util.ArrayList<>(ITEMS);
+        for (VisualNovel vn : List.of(last, second, first)) {
+            items.add(new LibraryItem(new LibraryEntry(vn, Instant.EPOCH, null, null, null, false, null, null, null),
+                    PlayStatus.PENDING, RouteSummary.NONE, 0, false, false));
+        }
+        java.util.Map<String, List<com.vnlauncher.model.VnRelation>> links = java.util.Map.of(
+                "v810", List.of(new com.vnlauncher.model.VnRelation("v5922", com.vnlauncher.model.VnRelation.Kind.SEQUEL)),
+                "v5922", List.of(new com.vnlauncher.model.VnRelation("v17012", com.vnlauncher.model.VnRelation.Kind.SEQUEL)));
+
+        List<String> titles = LibrarySort.TITLE.sort(items, links).stream().map(i -> i.entry().vn().title()).toList();
+
+        assertEquals(List.of("Air", "Baldr Sky", "clannad", "Kanon", "Kara no Shoujo",
+                "Kara no Shoujo - The Second Episode", "Kara no Shoujo - The Last Episode"), titles);
+    }
+
+    @Test
+    void otherSortsIgnoreSagas() {
+        java.util.Map<String, List<com.vnlauncher.model.VnRelation>> links = java.util.Map.of(
+                "v-Air", List.of(new com.vnlauncher.model.VnRelation("v-Kanon", com.vnlauncher.model.VnRelation.Kind.SEQUEL)));
+
+        assertEquals(sorted(LibrarySort.PLAY_TIME),
+                LibrarySort.PLAY_TIME.sort(ITEMS, links).stream().map(i -> i.entry().vn().title()).toList());
+    }
 }
