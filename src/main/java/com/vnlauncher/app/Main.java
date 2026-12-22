@@ -42,10 +42,6 @@ public class Main extends Application {
     private static final double MIN_WIDTH = 1200;
     private static final double MIN_HEIGHT = 680;
 
-    private static final String BACKUP_FAILED = "No se ha podido hacer la copia de seguridad antes de actualizar.";
-    private static final String BACKUP_FAILED_ADVICE = "Revisa que quede espacio libre en el disco. "
-            + "La aplicación se ha actualizado igualmente y tus datos siguen en su sitio.";
-
     private AppContext context;
     private Stage stage;
     /** El bloqueo de instancia única; se suelta al cerrar. null si no se pudo crear el archivo. */
@@ -93,7 +89,7 @@ public class Main extends Application {
             theme = context.settingsService().theme();
             savedWindow = context.settingsService().windowBounds();
         } catch (Exception e) {
-            ErrorReporter.showStartupError("No se ha podido preparar la base de datos.", e);
+            ErrorReporter.showStartupError(Messages.text("main.database_failed"), e);
             return; // sin ventana principal, la app termina sola
         }
 
@@ -121,12 +117,12 @@ public class Main extends Application {
             ErrorReporter.setOwner(root);
             context.startBackgroundMaintenance(() -> Platform.runLater(controller::libraryDataChanged)); // copia semanal, limpieza y relleno
             context.preMigrationBackupError().ifPresent(error ->
-                    ErrorReporter.notifyUser(BACKUP_FAILED, BACKUP_FAILED_ADVICE, error));
+                    ErrorReporter.notifyUser(Messages.text("main.backup_failed"), Messages.text("main.backup_failed_advice"), error));
             pending.ifPresent(outcome -> StartupNotices.afterPendingOperation(root, outcome));
             DebugFailures.afterStartup(context); // solo con -Dvnlauncher.debug.fallo=fx|tarea|hilo
         } catch (Exception e) {
             // Un error aquí suele ser un fallo en el FXML (fx:id mal escrito, etc.)
-            ErrorReporter.showStartupError("No se ha podido cargar la interfaz.", e);
+            ErrorReporter.showStartupError(Messages.text("main.interface_failed"), e);
             Platform.exit();
         }
     }

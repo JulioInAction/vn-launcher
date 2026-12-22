@@ -18,6 +18,7 @@ import javafx.scene.shape.SVGPath;
 import javafx.stage.Screen;
 
 import com.vnlauncher.service.CoverSize;
+import com.vnlauncher.util.Messages;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -43,8 +44,8 @@ public class CoverView extends StackPane {
     private static final int AVATAR_COLORS = 6;
 
     private final ImageView imageView = new ImageView();
-    private final Label sensitiveBadge = new Label("Sensible");
-    static final String MISSING = "No encontrado";
+    private final Label sensitiveBadge = new Label(Messages.text("cover.sensible"));
+    static final String MISSING = Messages.text("cover.missing");
     /** Un círculo con «!» dentro, de 12 px. */
     private static final String MISSING_ICON = "M6 0.8A5.2 5.2 0 1 0 6.01 0.8Z M6 3.3V6.6 M6 8.7V8.8";
     private final boolean sensitive;
@@ -191,7 +192,7 @@ public class CoverView extends StackPane {
     public CoverView revealOnClick() {
         if (sensitive) {
             setCursor(Cursor.HAND);
-            Tooltip.install(this, new Tooltip("Clic para mostrar u ocultar la imagen"));
+            Tooltip.install(this, new Tooltip(Messages.text("cover.clic_para_mostrar_u_ocultar")));
             setOnMouseClicked(event -> setRevealed(sensitiveBadge.isVisible()));
         }
         return this;

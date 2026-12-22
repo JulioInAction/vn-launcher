@@ -1,5 +1,6 @@
 package com.vnlauncher.ui;
 
+import com.vnlauncher.util.Messages;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -59,8 +60,8 @@ final class ScreenshotGallery extends Region {
     private final ScreenshotSet shots;
     private final ScreenshotView main = new ScreenshotView(MAIN_RADIUS).withFrame("shot-frame").withBadge();
     private final Label counter = new Label();
-    private final Button prev = arrow(CHEVRON_LEFT, "Captura anterior");
-    private final Button next = arrow(CHEVRON_RIGHT, "Captura siguiente");
+    private final Button prev = arrow(CHEVRON_LEFT, Messages.text("gallerywidget.captura_anterior"));
+    private final Button next = arrow(CHEVRON_RIGHT, Messages.text("gallerywidget.captura_siguiente"));
     /** Ventana por la que se ven las miniaturas (recorta las que no caben) y la tira que se mueve. */
     private final Pane thumbsViewport = new Pane();
     private final Pane thumbsStrip = new Pane();

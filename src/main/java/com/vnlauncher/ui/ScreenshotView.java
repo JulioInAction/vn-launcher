@@ -1,6 +1,7 @@
 package com.vnlauncher.ui;
 
 import com.vnlauncher.util.BoxBlur;
+import com.vnlauncher.util.Messages;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
@@ -69,7 +70,7 @@ final class ScreenshotView extends Region {
 
     /** Añade la etiqueta «Sensible» arriba a la derecha (solo se ve si está difuminada). */
     ScreenshotView withBadge() {
-        badge = new Label("Sensible");
+        badge = new Label(Messages.text("screenshotview.sensible"));
         badge.getStyleClass().add("sensitive-badge");
         badge.setMouseTransparent(true);
         getChildren().add(badge);

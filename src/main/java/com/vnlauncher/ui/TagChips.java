@@ -1,6 +1,7 @@
 package com.vnlauncher.ui;
 
 import com.vnlauncher.model.VnTag;
+import com.vnlauncher.util.Messages;
 import javafx.application.Platform;
 import javafx.scene.control.Button;
 import javafx.scene.control.Tooltip;
@@ -25,8 +26,8 @@ final class TagChips extends FlowPane {
     static final int COLLAPSED_MAX = 5;
     private static final double GAP = 8;
     /** «+52 más» */
-    static final String MORE = "+%d más";
-    static final String LESS = "Mostrar menos";
+    static final String MORE = Messages.text("tags.more");
+    static final String LESS = Messages.text("tags.less");
 
     private final Button toggle = new Button();
     private final Consumer<VnTag> onTagClicked;
@@ -123,7 +124,7 @@ final class TagChips extends FlowPane {
         chip.getStyleClass().add("tag-chip");
         chip.setMinWidth(Region.USE_PREF_SIZE); // nunca "Bucle tem..."
         if (clickable) {
-            chip.setTooltip(new Tooltip("Ver las novelas de tu biblioteca con esta etiqueta"));
+            chip.setTooltip(new Tooltip(Messages.text("tags.ver_novelas_tu_biblioteca_esta")));
             chip.setOnAction(event -> onTagClicked.accept(tag));
         } else {
             chip.getStyleClass().add("tag-chip-static");

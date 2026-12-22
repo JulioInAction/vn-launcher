@@ -1,6 +1,7 @@
 package com.vnlauncher.ui;
 
 import com.vnlauncher.service.CoverSize;
+import com.vnlauncher.util.Messages;
 import javafx.application.Platform;
 import javafx.beans.property.DoubleProperty;
 import javafx.geometry.Pos;
@@ -21,9 +22,9 @@ import java.util.Locale;
  */
 final class CoverSizeControl extends HBox {
 
-    private static final String TOOLTIP = "Tamaño de las portadas · Ctrl + rueda · Ctrl + 0 para restablecer";
-    private static final String SMALLER = "Portadas más pequeñas";
-    private static final String BIGGER = "Portadas más grandes";
+    private static final String TOOLTIP = Messages.text("coversize.tooltip");
+    private static final String SMALLER = Messages.text("coversize.smaller");
+    private static final String BIGGER = Messages.text("coversize.bigger");
 
     private final Slider slider = new Slider(CoverSize.MIN, CoverSize.MAX, CoverSize.DEFAULT);
 

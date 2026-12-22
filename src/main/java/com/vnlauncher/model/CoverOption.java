@@ -1,5 +1,6 @@
 package com.vnlauncher.model;
 
+import com.vnlauncher.util.Messages;
 /**
  * Una imagen de VNDB que se puede elegir como portada en la galería: la de una edición concreta
  * (caja frontal, contraportada, versión digital...).
@@ -19,13 +20,13 @@ public record CoverOption(String imageId, String url, String thumbnailUrl, Strin
     /** "Caja frontal", "Digital"... */
     public String typeLabel() {
         return switch (type == null ? "" : type) {
-            case "pkgfront" -> "Caja frontal";
-            case "pkgback" -> "Caja trasera";
-            case "pkgside" -> "Lateral";
-            case "pkgmed" -> "Disco";
-            case "pkgcontent" -> "Contenido";
-            case "dig" -> "Digital";
-            default -> "Imagen";
+            case "pkgfront" -> Messages.text("coveroption.caja_frontal");
+            case "pkgback" -> Messages.text("coveroption.caja_trasera");
+            case "pkgside" -> Messages.text("coveroption.lateral");
+            case "pkgmed" -> Messages.text("coveroption.disco");
+            case "pkgcontent" -> Messages.text("coveroption.contenido");
+            case "dig" -> Messages.text("coveroption.digital");
+            default -> Messages.text("coveroption.imagen");
         };
     }
 

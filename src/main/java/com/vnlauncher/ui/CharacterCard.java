@@ -2,6 +2,7 @@ package com.vnlauncher.ui;
 
 import com.vnlauncher.model.GameCharacter;
 import com.vnlauncher.model.VnCharacter;
+import com.vnlauncher.util.Messages;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.control.Button;
@@ -45,7 +46,7 @@ class CharacterCard extends VBox {
         setMaxWidth(IMAGE_WIDTH + 16);
 
         if (options.hidden()) {
-            getChildren().addAll(hiddenPlaceholder(onRevealSpoiler), nameLabel("Personaje oculto"));
+            getChildren().addAll(hiddenPlaceholder(onRevealSpoiler), nameLabel(Messages.text("character.personaje_oculto")));
         } else {
             CoverView image = new CoverView(imageFile, options.sensitive(), IMAGE_WIDTH, IMAGE_HEIGHT, c.name());
             revealed = options.revealSensitive();
@@ -73,7 +74,7 @@ class CharacterCard extends VBox {
                 getChildren().add(original);
             }
             if (vc.isSpoiler()) {
-                getChildren().add(pill(vc.spoilerLevel() >= 2 ? "Spoiler mayor" : "Spoiler menor", "pill-spoiler"));
+                getChildren().add(pill(vc.spoilerLevel() >= 2 ? Messages.text("character.spoiler_mayor") : Messages.text("character.spoiler_menor"), "pill-spoiler"));
             }
         }
 
@@ -81,12 +82,12 @@ class CharacterCard extends VBox {
             return; // vista previa: la novela aún no está en la biblioteca, no hay rutas que marcar
         }
         if (options.hasRoute()) {
-            getChildren().add(pill("Tiene ruta", "pill-route"));
+            getChildren().add(pill(Messages.text("character.tiene_ruta"), "pill-route"));
         } else {
-            Button add = new Button("Marcar con ruta");
+            Button add = new Button(Messages.text("character.marcar_ruta"));
             add.getStyleClass().add("small-button");
             add.setMaxWidth(Double.MAX_VALUE);
-            add.setTooltip(new Tooltip("Confirmar que este personaje tiene ruta (se crea como Pendiente)"));
+            add.setTooltip(new Tooltip(Messages.text("character.confirmar_este_personaje_tiene_ruta")));
             add.setOnAction(event -> {
                 add.setDisable(true); // evitar doble clic mientras se guarda
                 onAddRoute.run();
@@ -96,9 +97,9 @@ class CharacterCard extends VBox {
     }
 
     private StackPane hiddenPlaceholder(Runnable onReveal) {
-        Label text = new Label("Oculto por spoiler");
+        Label text = new Label(Messages.text("character.oculto_spoiler"));
         text.getStyleClass().add("small");
-        Button show = new Button("Mostrar");
+        Button show = new Button(Messages.text("character.mostrar"));
         show.getStyleClass().add("small-button");
         show.setOnAction(event -> onReveal.run());
         VBox box = new VBox(10, text, show);

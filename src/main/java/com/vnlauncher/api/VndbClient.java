@@ -11,6 +11,7 @@ import com.vnlauncher.api.dto.VnDetailsDto;
 import com.vnlauncher.api.dto.VnDto;
 import com.vnlauncher.api.dto.VndbQuery;
 import com.vnlauncher.api.dto.VndbResponse;
+import com.vnlauncher.util.Messages;
 import com.vnlauncher.util.Sleeper;
 
 import java.io.IOException;
@@ -233,7 +234,7 @@ public class VndbClient {
                 continue;
             }
             // Cualquier otro error: VNDB explica el motivo en texto plano en el cuerpo.
-            throw new VndbException("VNDB respondió " + status + ": " + response.body().strip(), status);
+            throw new VndbException(Messages.format("vndb.responded", status, response.body().strip()), status);
         }
     }
 
@@ -245,12 +246,12 @@ public class VndbClient {
         } catch (IOException e) {
             // No usamos e.getMessage(): algunas (p. ej. ConnectException) no traen texto y saldría "null".
             // El detalle técnico se conserva como "causa" de la excepción para el registro.
-            throw new VndbException("No se pudo conectar con VNDB. Comprueba tu conexión a internet.", e);
+            throw new VndbException(Messages.text("vndb.no_pudo_conectar_vndb_comprueba"), e);
         } catch (InterruptedException e) {
             // Si alguien interrumpe el hilo (p. ej. al cerrar la app), restauramos la marca de
             // interrupción para que el código de más arriba también se entere.
             Thread.currentThread().interrupt();
-            throw new VndbException("Petición a VNDB interrumpida", e);
+            throw new VndbException(Messages.text("vndb.peticion_vndb_interrumpida"), e);
         }
     }
 
@@ -259,7 +260,7 @@ public class VndbClient {
             sleeper.sleep(delay);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new VndbException("Petición a VNDB interrumpida", e);
+            throw new VndbException(Messages.text("vndb.peticion_vndb_interrumpida"), e);
         }
     }
 
@@ -279,7 +280,7 @@ public class VndbClient {
         try {
             return mapper.readValue(json, type);
         } catch (JsonProcessingException e) {
-            throw new VndbException("Respuesta de VNDB con formato inesperado", e);
+            throw new VndbException(Messages.text("vndb.respuesta_vndb_formato_inesperado"), e);
         }
     }
 }

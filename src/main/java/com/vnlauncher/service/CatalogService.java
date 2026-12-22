@@ -15,6 +15,7 @@ import com.vnlauncher.model.VnDetails;
 import com.vnlauncher.model.VnExtras;
 import com.vnlauncher.model.VnStats;
 import com.vnlauncher.util.VndbMarkup;
+import com.vnlauncher.util.Messages;
 
 import java.util.Comparator;
 import java.util.List;
@@ -34,20 +35,20 @@ public class CatalogService {
 
     /**
      * Prioridad de las relaciones para elegir "la más importante" (primero la que está antes) y
-     * cómo se dice. La relación indica qué ES la otra VN para esta: si la otra es la precuela
+     * la clave del texto que la dice (plantilla con el título de la otra: «Secuela de %s»). La relación indica qué ES la otra VN para esta: si la otra es la precuela
      * ("preq"), esta es su secuela.
      */
     private static final List<Map.Entry<String, String>> RELATIONS = List.of(
-            Map.entry("orig", "Fandisc de "),
-            Map.entry("preq", "Secuela de "),
-            Map.entry("par", "Historia secundaria de "),
-            Map.entry("alt", "Versión alternativa de "),
-            Map.entry("seq", "Precuela de "),
-            Map.entry("fan", "Tiene un fandisc: "),
-            Map.entry("side", "Tiene una historia secundaria: "),
-            Map.entry("ser", "De la misma serie que "),
-            Map.entry("set", "Mismo mundo que "),
-            Map.entry("char", "Comparte personajes con "));
+            Map.entry("orig", "relation.orig"),
+            Map.entry("preq", "relation.preq"),
+            Map.entry("par", "relation.par"),
+            Map.entry("alt", "relation.alt"),
+            Map.entry("seq", "relation.seq"),
+            Map.entry("fan", "relation.fan"),
+            Map.entry("side", "relation.side"),
+            Map.entry("ser", "relation.ser"),
+            Map.entry("set", "relation.set"),
+            Map.entry("char", "relation.char"));
 
     private final VndbClient vndb;
     /**
@@ -148,7 +149,7 @@ public class CatalogService {
                         .filter(r -> Boolean.TRUE.equals(r.relationOfficial()) == official)
                         .findFirst();
                 if (match.isPresent()) {
-                    return type.getValue() + match.get().title();
+                    return Messages.format(type.getValue(), match.get().title());
                 }
             }
         }

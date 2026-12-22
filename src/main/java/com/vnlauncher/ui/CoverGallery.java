@@ -5,6 +5,7 @@ import com.vnlauncher.model.CoverOption;
 import com.vnlauncher.model.LibraryEntry;
 import com.vnlauncher.model.VisualNovel;
 import com.vnlauncher.service.CoverService;
+import com.vnlauncher.util.Messages;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -102,7 +103,7 @@ final class CoverGallery {
         // --- Lo que hay sin preguntar a VNDB: la portada principal (ya descargada) y, si se usa
         //     un archivo propio, ese archivo
         Path mainFile = vn.imagePath() == null ? null : ctx.imageCache().resolve(vn.imagePath());
-        ToggleButton main = tile(new VndbMain(), "Portada de VNDB", "La principal");
+        ToggleButton main = tile(new VndbMain(), Messages.text("gallery.portada_vndb"), Messages.text("gallery.principal"));
         setImage(main, mainFile != null && ctx.imageCache().isCached(vn.imagePath()) ? mainFile : null,
                 ctx.contentFilter().isSensitive(vn.imageSexual(), vn.imageViolence()));
         tiles.getChildren().add(main);
@@ -110,7 +111,7 @@ final class CoverGallery {
             markCurrent(main);
         }
         if (CoverService.isCustom(entry) && covers.hasOverride(entry)) {
-            ToggleButton custom = tile(new CurrentFile(), "Tu imagen", "Imagen propia");
+            ToggleButton custom = tile(new CurrentFile(), Messages.text("gallery.tu_imagen"), Messages.text("gallery.imagen_propia"));
             setImage(custom, covers.effectiveCover(entry), false);
             tiles.getChildren().add(custom);
             markCurrent(custom);
@@ -131,13 +132,13 @@ final class CoverGallery {
         tiles.setPadding(new Insets(2));
 
         ModalDialog dialog = new ModalDialog(owner, 968)
-                .titleWithSubtitle("Cambiar portada", vn.title() + " · imágenes de VNDB de cada edición, o una tuya")
+                .titleWithSubtitle(Messages.text("gallery.cambiar_portada"), Messages.format("gallery.subtitle", ctx.names().title(vn)))
                 .content(status)
                 .content(scroll);
-        Button reset = dialog.button("reset", "Volver a la de VNDB", ModalDialog.ButtonKind.LINK);
+        Button reset = dialog.button("reset", Messages.text("gallery.volver_vndb"), ModalDialog.ButtonKind.LINK);
         reset.setDisable(!covers.hasOverride(entry));
-        dialog.button("cancel", "Cancelar", ModalDialog.ButtonKind.SECONDARY);
-        Button use = dialog.button("use", "Usar esta portada", ModalDialog.ButtonKind.PRIMARY);
+        dialog.button("cancel", Messages.text("gallery.cancelar"), ModalDialog.ButtonKind.SECONDARY);
+        Button use = dialog.button("use", Messages.text("gallery.usar_esta_portada"), ModalDialog.ButtonKind.PRIMARY);
         // Solo se puede confirmar si la elegida no es la que ya se usa
         use.disableProperty().bind(javafx.beans.binding.Bindings.createBooleanBinding(
                 () -> group.getSelectedToggle() == null || isCurrent((ToggleButton) group.getSelectedToggle()),
@@ -170,9 +171,9 @@ final class CoverGallery {
                 error -> {
                     // Sin conexión (no se pudo descargar la imagen): aviso normal. Lo demás no debería pasar.
                     if (ErrorReporter.isExpected(error)) {
-                        Dialogs.error(owner, "No se pudo cambiar la portada", error.getMessage());
+                        Dialogs.error(owner, Messages.text("gallery.no_pudo_cambiar_portada"), error.getMessage());
                     } else {
-                        ErrorReporter.report("No se ha podido cambiar la portada.", error);
+                        ErrorReporter.report(Messages.text("gallery.no_ha_podido_cambiar_portada"), error);
                     }
                 });
     }
@@ -189,9 +190,8 @@ final class CoverGallery {
         Duration wait = ctx.rateLimiter().timeUntilAvailable();
         ProgressIndicator spinner = new ProgressIndicator();
         spinner.setPrefSize(22, 22);
-        Label loading = new Label(wait.isZero() ? "Cargando las imágenes de las ediciones..."
-                : "Esperando al límite de VNDB (" + wait.toMinutesPart() + ":"
-                        + String.format("%02d", wait.toSecondsPart()) + ")...");
+        Label loading = new Label(wait.isZero() ? Messages.text("gallery.cargando_imagenes_ediciones")
+                : Messages.format("gallery.waiting", wait.toMinutesPart(), wait.toSecondsPart()));
         loading.getStyleClass().add("muted");
         HBox row = new HBox(10, spinner, loading);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -201,7 +201,7 @@ final class CoverGallery {
                 options -> {
                     status.getChildren().clear();
                     if (options.isEmpty()) {
-                        Label none = new Label("VNDB no tiene imágenes de las ediciones de esta novela.");
+                        Label none = new Label(Messages.text("gallery.vndb_no_tiene_imagenes_ediciones"));
                         none.getStyleClass().add("muted");
                         status.getChildren().add(none);
                     }
@@ -213,7 +213,7 @@ final class CoverGallery {
     private void addOptions(List<CoverOption> options) {
         List<ToggleButton> added = new java.util.ArrayList<>();
         for (CoverOption option : options) {
-            String name = option.releaseTitle() == null ? "Edición" : option.releaseTitle();
+            String name = option.releaseTitle() == null ? Messages.text("gallery.edicion") : option.releaseTitle();
             ToggleButton tile = tile(new VndbImage(option), name, option.subtitle());
             Tooltip.install(tile, new Tooltip(name + "\n" + option.subtitle()));
             if (CoverService.isCurrent(entry, option)) {
@@ -323,7 +323,7 @@ final class CoverGallery {
 
     /** Etiqueta «Actual» y elegida al abrir. */
     private void markCurrent(ToggleButton tile) {
-        Label current = new Label("Actual");
+        Label current = new Label(Messages.text("gallery.actual"));
         current.getStyleClass().add("gallery-current");
         StackPane.setAlignment(current, Pos.BOTTOM_LEFT);
         StackPane.setMargin(current, new Insets(6));
@@ -341,7 +341,7 @@ final class CoverGallery {
         SVGPath icon = new SVGPath();
         icon.setContent(IMAGE_ICON);
         icon.getStyleClass().add("icon-stroke");
-        Label text = new Label("Elegir archivo...");
+        Label text = new Label(Messages.text("gallery.elegir_archivo"));
         text.getStyleClass().add("gallery-file-text");
         VBox inside = new VBox(8, new Group(icon), text);
         inside.setAlignment(Pos.CENTER);
@@ -353,9 +353,9 @@ final class CoverGallery {
         StackPane framed = new StackPane(frame);
         framed.setPadding(new Insets(5)); // mismo hueco que el marco de las demás tarjetas
 
-        Label name = new Label("Imagen propia");
+        Label name = new Label(Messages.text("gallery.imagen_propia"));
         name.getStyleClass().add("gallery-name");
-        Label detail = new Label("PNG o JPG");
+        Label detail = new Label(Messages.text("gallery.png_o_jpg"));
         detail.getStyleClass().add("gallery-detail");
         VBox box = new VBox(4, framed, name, detail);
         VBox.setMargin(name, new Insets(4, 0, 0, 2));
@@ -370,10 +370,10 @@ final class CoverGallery {
 
     private void chooseFile() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Elige una imagen para la portada");
+        chooser.setTitle(Messages.text("gallery.elige_imagen_para_portada"));
         chooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("Imágenes (PNG o JPG)", "*.png", "*.jpg", "*.jpeg"),
-                new FileChooser.ExtensionFilter("Todos los archivos", "*.*"));
+                new FileChooser.ExtensionFilter(Messages.text("gallery.imagenes_png_o_jpg"), "*.png", "*.jpg", "*.jpeg"),
+                new FileChooser.ExtensionFilter(Messages.text("gallery.todos_archivos"), "*.*"));
         File chosen = chooser.showOpenDialog(fileTile.getScene().getWindow());
         if (chosen == null) {
             return;
@@ -382,7 +382,7 @@ final class CoverGallery {
             tiles.getChildren().remove(newFileTile);
             group.getToggles().remove(newFileTile);
         }
-        newFileTile = tile(new NewFile(chosen.toPath()), "Tu imagen", chosen.getName());
+        newFileTile = tile(new NewFile(chosen.toPath()), Messages.text("gallery.tu_imagen"), chosen.getName());
         setImage(newFileTile, chosen.toPath(), false);
         tiles.getChildren().add(tiles.getChildren().indexOf(fileTile), newFileTile);
         group.selectToggle(newFileTile);

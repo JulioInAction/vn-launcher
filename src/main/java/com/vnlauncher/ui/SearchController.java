@@ -7,6 +7,7 @@ import com.vnlauncher.model.SearchHit;
 import com.vnlauncher.model.VisualNovel;
 import com.vnlauncher.model.VnExtras;
 import com.vnlauncher.model.VnStats;
+import com.vnlauncher.util.Messages;
 import com.vnlauncher.util.VnFacts;
 import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
@@ -155,7 +156,7 @@ public class SearchController {
         hintCard.setManaged(false);
         setBusy(true);
         clearNotice();
-        statusLabel.setText("Buscando \"" + query + "\"...");
+        statusLabel.setText(Messages.format("search.searching", query));
 
         // ¿Hay que esperar por el límite de VNDB? Se pregunta ANTES, sin gastar petición. La tarea
         // esperará sola dentro del RateLimiter; mientras, se muestra la cuenta atrás.
@@ -168,7 +169,7 @@ public class SearchController {
                     hits = result.hits();
                     inLibrary.clear();
                     inLibrary.addAll(result.inLibrary());
-                    statusLabel.setText(hits.size() == 1 ? "1 resultado" : hits.size() + " resultados");
+                    statusLabel.setText(Messages.format(hits.size() == 1 ? "search.result_one" : "search.results", hits.size()));
                     showEmpty(hits.isEmpty() ? query : null);
                     renderResults();
                     selected = null; // búsqueda nueva: el panel se dibuja de cero
@@ -205,17 +206,16 @@ public class SearchController {
     /** Aviso azul "Has llegado al límite de VNDB" con cuenta atrás y "Cancelar búsqueda". */
     private void showRateLimitWait(Duration wait) {
         Instant end = Instant.now().plus(wait);
-        Notice notice = new Notice(Notice.Kind.WAIT).title("Has llegado al límite de VNDB");
-        notice.action("Cancelar búsqueda", () -> {
+        Notice notice = new Notice(Notice.Kind.WAIT).title(Messages.text("search.has_llegado_limite_vndb"));
+        notice.action(Messages.text("search.cancelar_busqueda"), () -> {
             searchTask.cancel(); // interrumpe el hilo que espera en el RateLimiter
             clearNotice();
-            statusLabel.setText("Búsqueda cancelada.");
+            statusLabel.setText(Messages.text("search.busqueda_cancelada"));
             setBusy(false);
         });
         Runnable tick = () -> {
             long left = Math.max(0, Duration.between(Instant.now(), end).toSeconds());
-            notice.text("Son 200 peticiones cada 5 minutos. Tu búsqueda se hará sola en "
-                    + left / 60 + ":" + String.format("%02d", left % 60) + ".");
+            notice.text(Messages.format("search.rate_wait", left / 60, left % 60));
             notice.progress(1.0 - (double) left / Math.max(1, wait.toSeconds()));
         };
         tick.run();
@@ -251,9 +251,9 @@ public class SearchController {
         if (empty) {
             emptyBox.getChildren().add(EmptyState.create(
                     EmptyState.svgIcon(EmptyState.SEARCH_ICON, 1.3),
-                    "No hay resultados para «" + query + "»", null,
-                    "Revisa la ortografía o busca solo una parte del título.",
-                    "Prueba con el título original en japonés o en romaji."));
+                    Messages.format("search.no_results_for", query), null,
+                    Messages.text("search.revisa_ortografia_o_busca_solo"),
+                    Messages.text("search.prueba_titulo_original_japones_o")));
             statusLabel.setText("");
         }
         emptyBox.setVisible(empty);
@@ -282,7 +282,7 @@ public class SearchController {
     /** Añade la VN a la biblioteca: guarda sus datos (0 peticiones) y descarga la portada. */
     private void addToLibrary(VisualNovel vn, Button sourceButton) {
         sourceButton.setDisable(true);
-        sourceButton.setText("Añadiendo...");
+        sourceButton.setText(Messages.text("search.anadiendo"));
         BackgroundTasks.run(ctx.background(),
                 () -> {
                     // Lo que ya se vio de ella (etiquetas, capturas) se guarda ahora: la ficha no lo pide otra vez
@@ -292,14 +292,14 @@ public class SearchController {
                 },
                 ignored -> {
                     inLibrary.add(vn.id());
-                    statusLabel.setText("\"" + ctx.names().title(vn) + "\" añadida a tu biblioteca");
+                    statusLabel.setText(Messages.format("search.added", ctx.names().title(vn)));
                     renderResults();
                     renderFooter();
                     navigator.refreshSidebar(); // cambia el número de "Pendientes"
                 },
                 error -> {
                     statusLabel.setText("");
-                    ErrorReporter.report("No se ha podido añadir la novela a la biblioteca.", error);
+                    ErrorReporter.report(Messages.text("search.no_ha_podido_anadir_novela"), error);
                     renderResults();
                     renderFooter();
                 });
@@ -337,7 +337,7 @@ public class SearchController {
         // Solo se marca lo que ya está en la biblioteca; para añadir, el botón del panel de la derecha
         Node action = null;
         if (inLibrary.contains(vn.id())) {
-            Label done = new Label("En tu biblioteca", Icons.check());
+            Label done = new Label(Messages.text("search.tu_biblioteca"), Icons.check());
             done.getStyleClass().add("in-library");
             done.setMinWidth(Region.USE_PREF_SIZE);
             action = done;
@@ -483,7 +483,7 @@ public class SearchController {
         extrasBox = null;
         previewScroll.setVvalue(0);
         if (selected == null) {
-            Label hint = new Label("Elige un resultado para ver sus detalles.");
+            Label hint = new Label(Messages.text("search.elige_resultado_para_ver_sus"));
             hint.getStyleClass().add("muted");
             hint.setWrapText(true);
             hint.setMaxWidth(INNER_WIDTH);
@@ -542,16 +542,16 @@ public class SearchController {
 
     /** Seis datos en dos columnas: etiqueta pequeña y el valor debajo. */
     private Node facts(VisualNovel vn, VnStats stats) {
-        VBox relation = fact("Relaciones", "");
+        VBox relation = fact(Messages.text("search.relaciones"), "");
         relationValue = (Label) relation.getChildren().get(1);
-        String developers = vn.developerNames().isEmpty() ? "Desconocido" : vn.developerNames();
+        String developers = vn.developerNames().isEmpty() ? Messages.text("search.desconocido") : vn.developerNames();
 
         VBox grid = new VBox(14,
-                factRow(fact("Duración", VnFacts.length(stats.lengthMinutes(), stats.lengthVotes())),
-                        fact("Valoración", VnFacts.rating(stats.rating(), stats.voteCount()))),
-                factRow(fact("Idiomas", VnFacts.languages(stats.languages(), stats.originalLanguage())),
-                        fact("Plataformas", VnFacts.platforms(stats.platforms()))),
-                factRow(relation, fact("Desarrollador", developers)));
+                factRow(fact(Messages.text("search.duracion"), VnFacts.length(stats.lengthMinutes(), stats.lengthVotes())),
+                        fact(Messages.text("search.valoracion"), VnFacts.rating(stats.rating(), stats.voteCount()))),
+                factRow(fact(Messages.text("search.idiomas"), VnFacts.languages(stats.languages(), stats.originalLanguage())),
+                        fact(Messages.text("search.plataformas"), VnFacts.platforms(stats.platforms()))),
+                factRow(relation, fact(Messages.text("search.desarrollador"), developers)));
         grid.setMaxWidth(INNER_WIDTH);
         return grid;
     }
@@ -589,18 +589,18 @@ public class SearchController {
 
         if (cached.isPresent()) {
             VnExtras extras = cached.get();
-            relationValue.setText(extras.relation() == null ? "Ninguna" : extras.relation());
+            relationValue.setText(extras.relation() == null ? Messages.text("search.ninguna") : extras.relation());
             extrasBox.getChildren().add(tagsSection(extras.tags()));
             if (!extras.screenshots().isEmpty()) {
                 extrasBox.getChildren().add(screenshotsRow(extras.screenshots()));
             }
         } else if (extrasFailed.contains(id)) {
-            relationValue.setText("No disponible");
+            relationValue.setText(Messages.text("search.no_disponible"));
             relationValue.getStyleClass().add("muted");
-            Label message = new Label("No se han podido cargar las etiquetas ni las capturas.");
+            Label message = new Label(Messages.text("search.no_han_podido_cargar_etiquetas"));
             message.getStyleClass().add("muted");
             message.setWrapText(true);
-            Hyperlink retry = new Hyperlink("Reintentar");
+            Hyperlink retry = new Hyperlink(Messages.text("search.reintentar"));
             retry.setOnAction(event -> {
                 extrasFailed.remove(id);
                 renderExtras();
@@ -609,9 +609,9 @@ public class SearchController {
             extrasBox.getChildren().add(new VBox(4, message, retry));
         } else {
             // Mientras llegan: los mismos huecos que ocuparán, para que el panel no dé saltos
-            relationValue.setText("Cargando...");
+            relationValue.setText(Messages.text("search.cargando"));
             relationValue.getStyleClass().add("muted");
-            Label loading = new Label("Cargando...");
+            Label loading = new Label(Messages.text("search.cargando"));
             loading.getStyleClass().add("muted");
             HBox placeholders = new HBox(SHOT_GAP);
             for (int i = 0; i < 3; i++) {
@@ -636,7 +636,7 @@ public class SearchController {
                 .limit(MAX_TAGS)
                 .toList();
         if (shown.isEmpty()) {
-            Label none = new Label("Sin etiquetas.");
+            Label none = new Label(Messages.text("search.sin_etiquetas"));
             none.getStyleClass().add("muted");
             return new VBox(10, tagsHeading(), none);
         }
@@ -652,7 +652,7 @@ public class SearchController {
     }
 
     private static Label tagsHeading() {
-        Label heading = new Label("Etiquetas principales (sin spoilers)");
+        Label heading = new Label(Messages.text("search.etiquetas_principales_sin_spoilers"));
         heading.getStyleClass().add("fact-label");
         return heading;
     }
@@ -682,23 +682,23 @@ public class SearchController {
         }
         VisualNovel vn = selected.vn();
         if (inLibrary.contains(vn.id())) {
-            Label done = new Label("En tu biblioteca", Icons.check());
+            Label done = new Label(Messages.text("search.tu_biblioteca"), Icons.check());
             done.getStyleClass().add("in-library");
             Region spacer = new Region();
             HBox.setHgrow(spacer, Priority.ALWAYS);
-            Button open = new Button("Abrir ficha");
+            Button open = new Button(Messages.text("search.abrir_ficha"));
             open.getStyleClass().add("preview-action");
             open.setOnAction(event -> navigator.showVnDetailFromSearch(vn.id()));
             HBox row = new HBox(16, done, spacer, open);
             row.setAlignment(Pos.CENTER_LEFT);
             previewFooter.getChildren().add(row);
         } else {
-            Button add = new Button("Añadir a la biblioteca");
+            Button add = new Button(Messages.text("search.anadir_biblioteca"));
             add.getStyleClass().addAll("primary-button", "preview-action");
             add.setMaxWidth(Double.MAX_VALUE);
             add.setOnAction(event -> addToLibrary(vn, add));
             HBox.setHgrow(add, Priority.ALWAYS);
-            Button view = new Button("Ver ficha");
+            Button view = new Button(Messages.text("search.ver_ficha"));
             view.getStyleClass().add("preview-action");
             view.setMinWidth(Region.USE_PREF_SIZE);
             view.setOnAction(event -> openFicha(selected));
@@ -716,14 +716,14 @@ public class SearchController {
 
     /** "TYPE-MOON · 2004" (solo el año, como en el diseño). */
     static String meta(VisualNovel vn) {
-        String devs = vn.developerNames().isEmpty() ? "Desarrollador desconocido" : vn.developerNames();
+        String devs = vn.developerNames().isEmpty() ? Messages.text("search.desarrollador_desconocido") : vn.developerNames();
         return devs + " · " + year(vn.released());
     }
 
     /** "2004-04-28" → "2004"; "TBA" se deja tal cual; null → "Sin fecha". */
     static String year(String released) {
         if (released == null || released.isBlank()) {
-            return "Sin fecha";
+            return Messages.text("search.sin_fecha");
         }
         return released.length() >= 4 && released.substring(0, 4).chars().allMatch(Character::isDigit)
                 ? released.substring(0, 4) : released;

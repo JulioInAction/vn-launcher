@@ -2,6 +2,7 @@ package com.vnlauncher.ui;
 
 import com.vnlauncher.app.AppContext;
 import com.vnlauncher.service.LaunchException;
+import com.vnlauncher.util.Messages;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.text.Text;
@@ -20,17 +21,27 @@ final class LaunchFlow {
 
     /** Qué se abre: el juego o su programa de configuración. Solo cambian los textos y el servicio. */
     private enum Target {
-        GAME("el juego", "No se encuentra el juego", "Jugar sin Locale Emulator"),
-        CONFIG("la configuración", "No se encuentra el programa de configuración", "Abrir sin Locale Emulator");
+        GAME("launch.game"), CONFIG("launch.config");
 
-        final String what;
+        // Cada caso tiene sus frases completas (no se pega «el juego» / «la configuración» dentro de otras)
         final String notFoundTitle;
         final String withoutLeButton;
+        final String openFailedTitle;
+        final String openFailed;
+        final String leWarning;
+        final String movedHint;
+        final String chooseTitle;
+        final String saveFailed;
 
-        Target(String what, String notFoundTitle, String withoutLeButton) {
-            this.what = what;
-            this.notFoundTitle = notFoundTitle;
-            this.withoutLeButton = withoutLeButton;
+        Target(String prefix) {
+            this.notFoundTitle = Messages.text(prefix + ".not_found_title");
+            this.withoutLeButton = Messages.text(prefix + ".without_le");
+            this.openFailedTitle = Messages.text(prefix + ".open_failed_title");
+            this.openFailed = Messages.text(prefix + ".open_failed");
+            this.leWarning = Messages.text(prefix + ".le_warning");
+            this.movedHint = Messages.text(prefix + ".moved_hint");
+            this.chooseTitle = Messages.text(prefix + ".choose_title");
+            this.saveFailed = Messages.text(prefix + ".save_failed");
         }
     }
 
@@ -97,8 +108,7 @@ final class LaunchFlow {
                         Runnable onLaunched, Runnable onFailed) {
         if (!(error instanceof LaunchException launchError)) {
             // No es un problema conocido al lanzar (falta el .exe, LE...): no debería pasar
-            ErrorReporter.report(target == Target.GAME ? "No se ha podido abrir el juego."
-                    : "No se ha podido abrir el programa de configuración.", error);
+            ErrorReporter.report(target.openFailed, error);
             return;
         }
         Runnable retry = () -> run(target, vnId, title, false, onLaunched, onFailed);
@@ -119,9 +129,8 @@ final class LaunchFlow {
                     navigator.showSettings();
                 }
             }
-            case ALREADY_RUNNING -> Dialogs.info(owner, title,
-                    "El juego ya está abierto. El tiempo se sigue contando.");
-            case START_FAILED -> Dialogs.error(owner, "No se pudo abrir " + target.what, launchError.getMessage());
+            case ALREADY_RUNNING -> Dialogs.info(owner, title, Messages.text("launch.already_running"));
+            case START_FAILED -> Dialogs.error(owner, target.openFailedTitle, launchError.getMessage());
         }
     }
 
@@ -138,7 +147,7 @@ final class LaunchFlow {
         // TextFlow: un párrafo con trozos de distinto estilo (el título en negrita)
         Text bold = new Text(title);
         bold.getStyleClass().add("text-strong");
-        Text rest = new Text(" apuntaba a este archivo, pero ya no existe:");
+        Text rest = new Text(" " + Messages.text("launch.points_to_missing"));
         rest.getStyleClass().add("text-flow-normal");
         TextFlow intro = new TextFlow(bold, rest);
 
@@ -151,27 +160,22 @@ final class LaunchFlow {
                 .title(target.notFoundTitle, true)
                 .content(intro)
                 .content(path)
-                .text(target == Target.GAME
-                        ? "Puede que hayas movido o desinstalado el juego. Tus rutas y tu tiempo de juego no se pierden."
-                        : "Puede que hayas movido el juego. Busca el programa de configuración en su nueva carpeta.");
-        dialog.button("cancel", "Cancelar", ModalDialog.ButtonKind.SECONDARY);
-        dialog.button("browse", "Buscar el .exe", ModalDialog.ButtonKind.PRIMARY);
+                .text(target.movedHint);
+        dialog.button("cancel", Messages.text("launch.cancel"), ModalDialog.ButtonKind.SECONDARY);
+        dialog.button("browse", Messages.text("launch.find_exe"), ModalDialog.ButtonKind.PRIMARY);
         return "browse".equals(dialog.showAndWait());
     }
 
     /** "No se encuentra Locale Emulator": devuelve "without-le", "settings" o null. */
     private String askLocaleEmulatorMissing(Target target, LaunchException.Reason reason) {
-        String first = reason == LaunchException.Reason.LOCALE_EMULATOR_NOT_CONFIGURED
-                ? "Esta novela está configurada para abrirse con Locale Emulator, pero aún no has "
-                  + "indicado dónde está LEProc.exe."
-                : "Esta novela está configurada para abrirse con Locale Emulator, pero no se encuentra "
-                  + "LEProc.exe en la ruta de los ajustes.";
+        String first = Messages.text(reason == LaunchException.Reason.LOCALE_EMULATOR_NOT_CONFIGURED
+                ? "launch.le_not_configured" : "launch.le_not_found");
         ModalDialog dialog = new ModalDialog(owner, 520)
-                .title("No se encuentra Locale Emulator", true)
+                .title(Messages.text("launch.le_missing_title"), true)
                 .text(first)
-                .text("Sin él, puede que " + target.what + " muestre caracteres extraños o no arranque.");
+                .text(target.leWarning);
         dialog.button("without-le", target.withoutLeButton, ModalDialog.ButtonKind.SECONDARY);
-        dialog.button("settings", "Ir a Ajustes", ModalDialog.ButtonKind.PRIMARY);
+        dialog.button("settings", Messages.text("launch.go_settings"), ModalDialog.ButtonKind.PRIMARY);
         return dialog.showAndWait();
     }
 
@@ -181,7 +185,7 @@ final class LaunchFlow {
      * @param currentExe ejecutable actual (para abrir el selector en su carpeta), o null
      */
     void chooseExecutable(String vnId, String title, String currentExe, Runnable after) {
-        File chosen = showExeChooser("Elige el ejecutable de " + title, currentExe);
+        File chosen = showExeChooser(Messages.format("launch.game.choose_title", title), currentExe);
         if (chosen == null) {
             return;
         }
@@ -190,7 +194,7 @@ final class LaunchFlow {
                     return null;
                 },
                 ignored -> after.run(),
-                "No se ha podido guardar el ejecutable.");
+                Messages.text("launch.game.save_failed"));
     }
 
     /**
@@ -200,7 +204,7 @@ final class LaunchFlow {
      * @param startFrom ruta de un archivo de la carpeta donde empezar, o null
      */
     void chooseConfig(String vnId, String title, String startFrom, Runnable after) {
-        File chosen = showExeChooser("Elige el programa de configuración de " + title, startFrom);
+        File chosen = showExeChooser(Messages.format("launch.config.choose_title", title), startFrom);
         if (chosen == null) {
             return;
         }
@@ -209,7 +213,7 @@ final class LaunchFlow {
                     return null;
                 },
                 ignored -> after.run(),
-                "No se ha podido guardar el programa de configuración.");
+                Messages.text("launch.config.save_failed"));
     }
 
     /** Selector de .exe. Devuelve null si el usuario cancela. */
@@ -217,8 +221,8 @@ final class LaunchFlow {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(windowTitle);
         chooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("Ejecutables (*.exe)", "*.exe"),
-                new FileChooser.ExtensionFilter("Todos los archivos", "*.*"));
+                new FileChooser.ExtensionFilter(Messages.text("launch.ejecutables_exe"), "*.exe"),
+                new FileChooser.ExtensionFilter(Messages.text("launch.todos_archivos"), "*.*"));
         if (startFrom != null) {
             Path parent = Path.of(startFrom).getParent();
             if (parent != null && parent.toFile().isDirectory()) {
