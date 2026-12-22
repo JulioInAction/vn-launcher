@@ -5,6 +5,8 @@ Todos los cambios importantes de VN Launcher. El formato sigue
 
 ## [Sin publicar]
 
+## [1.1.0] - 2026-12-22
+
 ### Novedades
 - **VN Launcher en inglés:** toda la aplicación está traducida. En Ajustes → Apariencia → Idioma eliges entre
   español e inglés (la primera vez usa el idioma de tu sistema) y la aplicación se reinicia para cambiarlo. Los datos
@@ -65,5 +67,6 @@ La 0.1.0 ya incluía la búsqueda en VNDB, la biblioteca, los personajes, las ru
 Emulator opcional), el tiempo de juego, los temas claro y oscuro y el instalador para Windows. La
 instalación de la 1.0.0 sustituye a la de la 0.1.0 y conserva tus datos.
 
+[1.1.0]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.1.0
 [1.0.1]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.0.1
 [1.0.0]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.0.0

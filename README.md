@@ -42,6 +42,8 @@ terminado y, si hace falta, de lanzarla con Locale Emulator para que el texto ja
 
 - Busca novelas en VNDB y mira su ficha antes de añadirlas
 - Biblioteca en cuadrícula de portadas, con buscador, filtros por estado y por etiqueta y varias formas de ordenar
+- Ordenar por título agrupa las sagas (secuelas y precuelas oficiales) y las pone en orden de lectura
+- Tamaño de las portadas ajustable con un deslizador o con Ctrl + rueda del ratón
 - Estados automáticos según lo que juegas (Jugando, Pendiente, Completada), o fijados a mano, también En pausa y Abandonada
 - Estanterías propias con colores, para organizarla a tu manera
 - Ficha de cada novela con descripción, etiquetas, capturas y sus personajes principales
@@ -50,9 +52,10 @@ terminado y, si hace falta, de lanzarla con Locale Emulator para que el texto ja
 - Cuenta las partidas y el tiempo total de juego de cada novela
 - Puedes cambiar la portada por la de otra edición o por una imagen tuya
 - Tema claro y oscuro, o el que tenga el sistema
+- En español y en inglés, y los nombres de las novelas en romaji, en su idioma original o con el título oficial en inglés
 - Guarda en local las portadas y los datos de VNDB, así que la biblioteca se ve igual sin conexión
 - Copias de seguridad automáticas y exportar o importar todo tu perfil en un `.zip`
-- Avisa cuando sale una versión nueva
+- Avisa cuando sale una versión nueva y la descarga e instala desde la propia app
 
 ## Plataformas
 
@@ -123,9 +126,6 @@ Desinstalar la app no borra esta carpeta.
 
 ## Próximamente
 
-- Traducción completa al inglés
-- Cambiar el tamaño de las portadas de la biblioteca con un deslizador
-- Descargar e instalar las actualizaciones desde la propia app
 - Discord Rich Presence, para que se vea en tu perfil a qué estás jugando
 - Sincronizar con tu lista de VNDB
 - Versión para Steam Deck, algún día

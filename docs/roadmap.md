@@ -1,6 +1,6 @@
 # Plan después de la 1.0
 
-Estado a 21/12/2026: la 1.0.0 está publicada. Este documento recoge **todo lo pendiente**, en el orden
+Estado a 22/12/2026: la 1.0.1 está publicada y la 1.1.0, preparada. Este documento recoge **todo lo pendiente**, en el orden
 recomendado, con lo necesario para hacer cada punto en una conversación nueva.
 
 Cómo usarlo:
@@ -19,7 +19,7 @@ Cómo usarlo:
 | Versión | Contenido | Puntos |
 |---|---|---|
 | 1.0.1 | Construir el instalador con una GitHub Action, más arreglos pequeños | 0, 1 |
-| 1.1.0 | Descargar e instalar desde la app, tamaño de las portadas, orden por sagas y nombres japoneses o localizados, traducción al inglés | 2, 3, 8, 4 |
+| 1.1.0 (preparada) | Descargar e instalar desde la app, tamaño de las portadas, orden por sagas y nombres japoneses o localizados, traducción al inglés | 2, 3, 8, 4 |
 | 1.2.0 | Discord Rich Presence | 5 |
 | 1.3.0 | Sincronizar con la lista de VNDB | 6 |
 | algún día | Linux y Steam Deck | 7 |
