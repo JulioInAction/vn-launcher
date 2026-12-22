@@ -177,7 +177,10 @@ public class CatalogService {
                 null, // imagePath: un resultado de búsqueda aún no tiene portada descargada
                 image == null ? null : image.sexual(),
                 image == null ? null : image.violence(),
-                producers.stream().map(p -> new Developer(p.id(), p.name(), p.original())).toList()
+                producers.stream().map(p -> new Developer(p.id(), p.name(), p.original())).toList(),
+                VnLinks.englishTitle(dto.titles()),
+                VnLinks.officialSequels(dto.relations()),
+                dto.titles() != null && dto.relations() != null // si no se pidieron, no se pisa lo ya guardado
         );
     }
 }

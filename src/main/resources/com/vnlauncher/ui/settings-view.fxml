@@ -13,7 +13,7 @@
 
 <!-- Ajustes (docs/design/mockups/settings-*.png). Cada bloque es una tarjeta con filas de
      "etiqueta + explicación" a la izquierda y el control a la derecha.
-     Los HBox vacíos con fx:id (themeBox, spoilersBox, blurBox) los rellena SettingsController con
+     Los HBox vacíos con fx:id (themeBox, namesBox, spoilersBox, blurBox) los rellena SettingsController con
      controles propios (Segmented, Switch).
      minWidth="-Infinity" (= USE_PREF_SIZE) en botones y valores: si falta sitio, que se estreche la
      explicación de la izquierda y no el botón ("Exam...").
@@ -51,6 +51,15 @@
                     <Label text="Tema" styleClass="settings-label"/>
                 </VBox>
                 <HBox fx:id="themeBox" maxHeight="-Infinity"/>
+            </HBox>
+            <Region styleClass="divider"/>
+            <HBox styleClass="settings-row">
+                <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
+                    <Label text="Nombres de las novelas" styleClass="settings-label"/>
+                    <Label text="Original es el del idioma de la novela; Localizado, el título oficial en inglés. Si no lo tiene, se ve el romanizado. El orden por título siempre usa el romanizado."
+                           styleClass="settings-desc" wrapText="true"/>
+                </VBox>
+                <HBox fx:id="namesBox" maxHeight="-Infinity"/>
             </HBox>
         </VBox>
 

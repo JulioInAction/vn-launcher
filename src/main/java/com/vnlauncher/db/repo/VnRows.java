@@ -21,7 +21,7 @@ final class VnRows {
 
     /** Columnas de vn en el orden que espera {@link #map}. Con alias "v" para poder hacer JOIN. */
     static final String COLUMNS = "v.id, v.title, v.alt_title, v.description, v.released, "
-            + "v.image_url, v.image_path, v.image_sexual, v.image_violence";
+            + "v.image_url, v.image_path, v.image_sexual, v.image_violence, v.title_en, v.links_fetched_at";
 
     private VnRows() {
     }
@@ -37,7 +37,10 @@ final class VnRows {
                 rs.getString("image_path"),
                 getNullableDouble(rs, "image_sexual"),
                 getNullableDouble(rs, "image_violence"),
-                developers);
+                developers,
+                rs.getString("title_en"),
+                List.of(), // las relaciones solo se leen juntas, para la biblioteca (VnRepository.libraryRelations)
+                rs.getObject("links_fetched_at") != null);
     }
 
     /**

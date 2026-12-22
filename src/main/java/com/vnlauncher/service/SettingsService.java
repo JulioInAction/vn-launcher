@@ -2,6 +2,7 @@ package com.vnlauncher.service;
 
 import com.vnlauncher.db.repo.SettingsRepository;
 import com.vnlauncher.model.BlurLevel;
+import com.vnlauncher.model.NamePreference;
 import com.vnlauncher.model.Theme;
 import com.vnlauncher.model.WindowBounds;
 
@@ -23,6 +24,8 @@ public class SettingsService {
     static final String WINDOW = "window";   // "x;y;ancho;alto;maximizada"
     static final String WEEKLY_BACKUPS = "backup.weekly";
     static final String LIBRARY_SORT = "library.sort";
+    /** Qué nombre de las novelas se ve (romanizado, original, localizado). Viaja con el perfil. */
+    static final String NAMES = "display.names";
     /** Ancho de las portadas de la biblioteca, en píxeles. Es de este ordenador (depende de la pantalla). */
     static final String COVER_SIZE = "library.cover_size";
     static final String UPDATES_ON_START = "updates.on_start";
@@ -31,6 +34,7 @@ public class SettingsService {
 
     private final SettingsRepository repository;
     private final ContentFilter contentFilter;
+    private final NameDisplay names = new NameDisplay();
 
     /**
      * @param contentFilter el filtro que usa toda la app; al cambiar el nivel de difuminado se
@@ -156,6 +160,26 @@ public class SettingsService {
 
     public void setCoverSize(int width) throws SQLException {
         repository.put(COVER_SIZE, Integer.toString(CoverSize.clamp(width)));
+    }
+
+    /** El ajuste «Nombres de las novelas»; el romanizado si falta o no se reconoce. */
+    public NamePreference namePreference() throws SQLException {
+        return NamePreference.fromSetting(repository.get(NAMES).orElse(null));
+    }
+
+    public void setNamePreference(NamePreference preference) throws SQLException {
+        repository.put(NAMES, preference.settingValue());
+        names.setPreference(preference);
+    }
+
+    /** Aplica a {@link #names()} lo guardado. Se llama una vez al arrancar. */
+    public void loadNames() throws SQLException {
+        names.setPreference(namePreference());
+    }
+
+    /** Qué nombre se ve de cada novela (en memoria; ver {@link NameDisplay}). */
+    public NameDisplay names() {
+        return names;
     }
 
     public BlurLevel blurLevel() throws SQLException {

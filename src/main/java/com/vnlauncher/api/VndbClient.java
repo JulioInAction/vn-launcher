@@ -40,6 +40,13 @@ public class VndbClient {
 
     public static final URI DEFAULT_BASE_URI = URI.create("https://api.vndb.org/kana/");
 
+    /** Títulos por idioma (para el título en inglés) y relaciones (para las secuelas y precuelas oficiales). */
+    static final String LINKS_FIELDS = "titles.lang, titles.title, titles.official, "
+            + "relations.id, relations.relation, relations.relation_official";
+
+    /** Cuántas VNs se piden juntas al rellenar lo que falta de la biblioteca (el límite de VNDB por página es 100). */
+    public static final int LINKS_BATCH = 50;
+
     /**
      * Campos que pedimos al buscar VNs. Pedir solo lo necesario hace las respuestas más ligeras.
      * La segunda línea son datos "ligeros" para el panel de la búsqueda (duración, valoración,
@@ -48,7 +55,8 @@ public class VndbClient {
     static final String VN_FIELDS = "id, title, alttitle, released, description, "
             + "image.url, image.sexual, image.violence, "
             + "developers.id, developers.name, developers.original, "
-            + "olang, length_minutes, length_votes, rating, votecount, languages, platforms, devstatus";
+            + "olang, length_minutes, length_votes, rating, votecount, languages, platforms, devstatus, "
+            + LINKS_FIELDS;
 
     /** Datos "pesados" del panel de la búsqueda: solo se piden al seleccionar un resultado. */
     static final String VN_DETAIL_FIELDS = "id, "
@@ -127,6 +135,26 @@ public class VndbClient {
     public Optional<VnDetailsDto> vnDetails(String id) throws VndbException {
         VndbQuery query = new VndbQuery(List.of("id", "=", id), VN_DETAIL_FIELDS, null, 1, null);
         return post("vn", query, VnDetailsDto.class).results().stream().findFirst();
+    }
+
+    /**
+     * El título en inglés y las relaciones de varias VNs a la vez (hasta {@link #LINKS_BATCH}), en UNA
+     * petición. Las que VNDB ya no tenga no vienen en la respuesta.
+     */
+    public List<VnDto> vnLinks(List<String> ids) throws VndbException {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        List<Object> filters;
+        if (ids.size() == 1) {
+            filters = List.of("id", "=", ids.getFirst());
+        } else {
+            filters = new ArrayList<>();
+            filters.add("or");
+            ids.forEach(id -> filters.add(List.of("id", "=", id)));
+        }
+        VndbQuery query = new VndbQuery(filters, "id, " + LINKS_FIELDS, null, Math.min(ids.size(), 100), null);
+        return post("vn", query, VnDto.class).results();
     }
 
     /**
