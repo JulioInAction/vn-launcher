@@ -100,7 +100,6 @@ public class RouteService {
         }
         List<Route> routes = new ArrayList<>(repository.findByVn(route.vnId()));
         Route moving = routes.remove(indexOf(routes, routeId));
-        // Math.clamp (Java 21): limita el valor al rango [0, tamaño] por si llega fuera de rango.
         routes.add(Math.clamp(newIndex, 0, routes.size()), moving);
         renumber(routes);
     }

@@ -7,8 +7,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.function.Consumer;
 
 /**
- * Atajo para el patrón "trabajo en segundo plano → resultado en la interfaz" que se repite
- * en todos los controladores (ver la explicación larga en SearchController).
+ * Trabajo en segundo plano con el resultado en el hilo de la interfaz.
  *
  * <p><b>Errores.</b> Un Task guarda la excepción de su trabajo y la entrega en setOnFailed: NUNCA
  * llega al manejador global de errores. Por eso aquí se registra siempre (aunque la pantalla la

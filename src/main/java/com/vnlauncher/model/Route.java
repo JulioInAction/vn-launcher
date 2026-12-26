@@ -20,10 +20,6 @@ public record Route(
         String notes,
         Instant completedAt
 ) {
-    /**
-     * Los records son inmutables: para "cambiar" un campo se crea una copia con ese campo distinto.
-     * Estos métodos "with..." lo hacen más legible que llamar al constructor con 8 parámetros.
-     */
     public Route withOrder(int newOrder) {
         return new Route(id, vnId, characterId, name, newOrder, status, notes, completedAt);
     }

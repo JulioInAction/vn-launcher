@@ -8,8 +8,6 @@ import java.nio.file.Path;
  * «Copiar información del sistema» (Ajustes → Registro de errores) y la cabecera del registro al
  * arrancar: versión de la app, de Java y de JavaFX, sistema operativo, versión del esquema de la
  * base de datos y carpeta de datos.
- *
- * <p>Es una plantilla completa (no trozos pegados), para poder traducirla entera más adelante.
  */
 public final class SystemInfo {
 

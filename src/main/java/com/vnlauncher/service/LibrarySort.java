@@ -10,8 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Órdenes posibles de la biblioteca ("Ordenar por"). Cada uno lleva su Comparator: el objeto que
- * sabe decir cuál de dos elementos va antes. Se combinan con thenComparing para desempatar.
+ * Órdenes posibles de la biblioteca ("Ordenar por").
  */
 public enum LibrarySort {
 

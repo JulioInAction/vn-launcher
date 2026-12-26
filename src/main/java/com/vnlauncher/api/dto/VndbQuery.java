@@ -9,7 +9,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  * </pre>
  *
  * @param filters filtros en el formato de VNDB. Es Object porque pueden ser listas anidadas,
- *                p. ej. ["vn", "=", ["id", "=", "v4"]] para pedir personajes de una VN (Fase 3).
+ *                p. ej. ["vn", "=", ["id", "=", "v4"]] para pedir personajes de una VN.
  * @param fields  campos que queremos que nos devuelva, separados por comas.
  * @param sort    campo de ordenación; null = el de por defecto.
  * @param results número de resultados por página (máximo 100).

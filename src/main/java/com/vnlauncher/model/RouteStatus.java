@@ -13,7 +13,6 @@ public enum RouteStatus {
 
     private final String label;
 
-    // Los enums pueden tener constructor y campos: cada constante se crea con su texto.
     RouteStatus(String label) {
         this.label = label;
     }

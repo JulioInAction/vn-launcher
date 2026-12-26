@@ -5,9 +5,8 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 
 /**
- * Aplica el tema claro u oscuro. En styles.css todos los colores son variables definidas en
- * ".root" (oscuro) y redefinidas en ".root.tema-claro"; así que cambiar de tema es tan simple
- * como poner o quitar la clase "tema-claro" en el nodo raíz. JavaFX recalcula el CSS al momento.
+ * Aplica el tema claro u oscuro poniendo o quitando la clase "tema-claro" en el nodo raíz: styles.css
+ * redefine con ella los colores de ".root".
  */
 final class Themes {
 

@@ -39,7 +39,7 @@ class Segmented<T> extends HBox {
         for (T option : options) {
             ToggleButton button = new ToggleButton(label.apply(option));
             button.setToggleGroup(group);
-            button.setUserData(option); // guardamos la opción en el botón para recuperarla luego
+            button.setUserData(option);
             // Que nunca se encoja por debajo de su texto (si falta sitio, que ceda la explicación)
             button.setMinWidth(Region.USE_PREF_SIZE);
             buttons.put(option, button);

@@ -18,13 +18,10 @@ import java.util.logging.Logger;
 /**
  * Registro de la aplicación en archivos: logs/vn-launcher0.log (el actual), vn-launcher1.log...
  *
- * <p>Usa java.util.logging, que viene con Java (sin librerías nuevas). Los {@code System.Logger}
- * que ya hay por la app (VndbClient, PlaytimeTracker...) escriben aquí sin cambiarlos: cuando el
- * módulo java.logging está presente, System.Logger le pasa todo.
+ * <p>Los {@code System.Logger} de toda la app acaban aquí: con el módulo java.logging presente,
+ * System.Logger le pasa los mensajes.
  *
- * <p><b>Rotación.</b> El {@link FileHandler} de Java escribe en el archivo 0 hasta que pasa de
- * {@link #LIMIT_BYTES}; entonces lo renombra a 1 (el 1 a 2...) y empieza otro 0. Como mucho hay
- * {@link #FILES} archivos: el más viejo se borra. Así el registro nunca pasa de 5 MB.
+ * <p>Como mucho hay {@link #FILES} archivos de {@link #LIMIT_BYTES} bytes; el más viejo se borra.
  */
 public final class LogSetup {
 
@@ -59,7 +56,7 @@ public final class LogSetup {
         handler.setFormatter(new LineFormatter());
         handler.setLevel(Level.ALL);
 
-        Logger root = Logger.getLogger(""); // el padre de todos los loggers
+        Logger root = Logger.getLogger("");
         root.setLevel(level);
         root.addHandler(handler);
         return handler;

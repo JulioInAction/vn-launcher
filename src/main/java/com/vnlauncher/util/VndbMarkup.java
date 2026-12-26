@@ -10,10 +10,8 @@ import java.util.regex.Pattern;
  */
 public final class VndbMarkup {
 
-    // (?s) = el punto también encaja con saltos de línea (un spoiler puede ocupar varios párrafos).
-    // (?i) = sin distinguir mayúsculas/minúsculas.
-    // .*? = "perezoso": coge lo MÍNIMO posible, para que dos spoilers seguidos no se traguen
-    //       el texto que hay entre ellos.
+    // (?s): un spoiler puede ocupar varios párrafos. .*? para que dos spoilers seguidos no se
+    // traguen el texto que hay entre ellos.
     private static final Pattern SPOILER = Pattern.compile("(?is)\\[spoiler].*?\\[/spoiler]");
     // [url=LO_QUE_SEA]texto[/url] -> nos quedamos con el grupo 1 (el texto visible)
     private static final Pattern URL = Pattern.compile("(?is)\\[url=[^]]*](.*?)\\[/url]");

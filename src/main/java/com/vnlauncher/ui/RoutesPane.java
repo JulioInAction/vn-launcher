@@ -38,9 +38,6 @@ import java.util.function.Consumer;
  * Sección "Rutas" de la ficha: título, botón para añadir y la lista de rutas en el orden
  * recomendado. Cada fila: asa para arrastrar, número, avatar de la heroína, nombre/notas,
  * estado (desplegable con aspecto de pastilla) y botón de editar. Clic derecho: más opciones.
- *
- * <p>Es un componente hecho en código (extiende VBox) en vez de FXML: así VnDetailController
- * no crece sin control y este panel se puede entender por separado.
  */
 class RoutesPane extends VBox {
 
@@ -286,7 +283,7 @@ class RoutesPane extends VBox {
         // de la elección. Por eso: con la lista abierta, se guarda al cerrarla; con la lista
         // cerrada (rueda del ratón, teclado), se guarda en el momento.
         // Los listeners se añaden DESPUÉS de setValue para que el valor inicial no cuente.
-        boolean[] saved = {false}; // array: una lambda no puede reasignar una variable local
+        boolean[] saved = {false};
         Runnable commit = () -> {
             RouteStatus chosen = status.getValue();
             if (!saved[0] && chosen != null && chosen != route.status()) {
@@ -329,14 +326,7 @@ class RoutesPane extends VBox {
     }
 
     /**
-     * Arrastrar y soltar para reordenar. Funciona con eventos:
-     * <ol>
-     *   <li>DragDetected: el usuario empieza a arrastrar una fila → guardamos su id en el
-     *       "portapapeles" del arrastre (Dragboard).</li>
-     *   <li>DragOver: pasa por encima de otra fila → aceptamos y marcamos con una línea
-     *       si se soltará encima o debajo de ella.</li>
-     *   <li>DragDropped: la suelta → calculamos la nueva posición y se la pedimos al servicio.</li>
-     * </ol>
+     * Arrastrar y soltar para reordenar: el id de la fila viaja en el Dragboard.
      */
     private void enableDragAndDrop(HBox row, Route route, int index) {
         row.setOnDragDetected(event -> {

@@ -10,7 +10,6 @@ import java.util.Optional;
 
 /**
  * Ajustes de la aplicación como pares clave/valor (tabla setting).
- * Es la forma más simple de guardar opciones sueltas sin crear una columna por cada una.
  */
 public class SettingsRepository {
 
@@ -25,13 +24,12 @@ public class SettingsRepository {
              PreparedStatement ps = conn.prepareStatement("SELECT value FROM setting WHERE key = ?")) {
             ps.setString(1, key);
             try (ResultSet rs = ps.executeQuery()) {
-                // Optional.ofNullable: si la fila existe pero value es NULL, también "vacío"
                 return rs.next() ? Optional.ofNullable(rs.getString(1)) : Optional.empty();
             }
         }
     }
 
-    /** Crea o sobrescribe el ajuste (UPSERT, como en VnRepository). */
+    /** Crea o sobrescribe el ajuste. */
     public void put(String key, String value) throws SQLException {
         try (Connection conn = db.getConnection();
              PreparedStatement ps = conn.prepareStatement(

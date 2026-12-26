@@ -2,10 +2,6 @@ package com.vnlauncher.api;
 
 /**
  * Error al hablar con VNDB: sin conexión, respuesta de error, JSON inesperado...
- *
- * <p>Es una excepción comprobada (extends Exception) a propósito: un fallo de red es algo
- * NORMAL en una app de escritorio (wifi caído, VNDB en mantenimiento), y el compilador
- * obliga a quien llama a decidir qué hacer en vez de dejar que reviente.
  */
 public class VndbException extends Exception {
 

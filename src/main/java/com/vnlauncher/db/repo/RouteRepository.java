@@ -34,7 +34,6 @@ public class RouteRepository {
     /** Inserta una ruta nueva (con id null) y la devuelve con el id que ha generado la BD. */
     public Route insert(Route route) throws SQLException {
         try (Connection conn = db.getConnection();
-             // RETURN_GENERATED_KEYS: pedimos a JDBC que nos devuelva el id AUTOINCREMENT creado.
              PreparedStatement ps = conn.prepareStatement("""
                      INSERT INTO route (vn_id, character_id, name, recommended_order, status, notes, completed_at)
                      VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -118,8 +117,7 @@ public class RouteRepository {
     }
 
     /**
-     * Recuento de rutas por VN con una sola consulta. GROUP BY agrupa las filas de cada vn_id;
-     * SUM(status = 'COMPLETED') cuenta las completadas porque en SQLite una comparación vale 1 o 0.
+     * Recuento de rutas por VN, con una sola consulta.
      */
     public Map<String, RouteSummary> summariesByVn() throws SQLException {
         try (Connection conn = db.getConnection();
@@ -143,7 +141,6 @@ public class RouteRepository {
 
     /**
      * Primera ruta "En curso" según el orden recomendado, con el nombre de su heroína.
-     * LEFT JOIN (y no JOIN) para que también salgan las rutas sin heroína (character_id NULL).
      */
     public Optional<CurrentRoute> findCurrent(String vnId) throws SQLException {
         try (Connection conn = db.getConnection();
@@ -166,10 +163,10 @@ public class RouteRepository {
 
     /** Rellena los 6 parámetros editables empezando en la posición {@code first}. */
     private static void bindEditableColumns(PreparedStatement ps, int first, Route route) throws SQLException {
-        ps.setString(first, route.characterId());           // setString(null) guarda NULL
+        ps.setString(first, route.characterId());
         ps.setString(first + 1, route.name());
         ps.setInt(first + 2, route.recommendedOrder());
-        ps.setString(first + 3, route.status().name());     // "PENDING", "IN_PROGRESS"...
+        ps.setString(first + 3, route.status().name());
         ps.setString(first + 4, route.notes());
         if (route.completedAt() == null) {
             ps.setNull(first + 5, Types.INTEGER);
@@ -187,7 +184,7 @@ public class RouteRepository {
                 rs.getString("character_id"),
                 rs.getString("name"),
                 rs.getInt("recommended_order"),
-                RouteStatus.valueOf(rs.getString("status")), // "IN_PROGRESS" -> RouteStatus.IN_PROGRESS
+                RouteStatus.valueOf(rs.getString("status")),
                 rs.getString("notes"),
                 completedAt);
     }

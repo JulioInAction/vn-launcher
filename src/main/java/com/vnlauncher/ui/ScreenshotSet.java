@@ -41,9 +41,7 @@ final class ScreenshotSet {
     private final Image[] thumbnails;
     private final List<IntConsumer> thumbnailListeners = new ArrayList<>();
     /**
-     * Imágenes grandes ya creadas, por "índice@ancho". LinkedHashMap con accessOrder = true ordena
-     * de la menos a la más usada; removeEldestEntry tira la menos usada al pasar del tope (una
-     * caché LRU en tres líneas).
+     * Imágenes grandes ya creadas, por "índice@ancho": una caché LRU.
      */
     private final Map<String, Image> large = new LinkedHashMap<>(16, 0.75f, true) {
         @Override

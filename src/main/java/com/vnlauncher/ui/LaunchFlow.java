@@ -112,7 +112,6 @@ final class LaunchFlow {
             return;
         }
         Runnable retry = () -> run(target, vnId, title, false, onLaunched, onFailed);
-        // "switch" con flechas (Java 14+): no hace falta break y el compilador avisa si falta un caso
         switch (launchError.reason()) {
             // Nunca se eligió el .exe: no es un error, se pide directamente
             case NO_EXECUTABLE -> choose(target, vnId, title, null, retry);
@@ -144,7 +143,6 @@ final class LaunchFlow {
 
     /** "No se encuentra el juego" (o su configuración): true si el usuario quiere buscar el .exe. */
     private boolean askExecutableMoved(Target target, String title, Path missing) {
-        // TextFlow: un párrafo con trozos de distinto estilo (el título en negrita)
         Text bold = new Text(title);
         bold.getStyleClass().add("text-strong");
         Text rest = new Text(" " + Messages.text("launch.points_to_missing"));
@@ -229,7 +227,6 @@ final class LaunchFlow {
                 chooser.setInitialDirectory(parent.toFile());
             }
         }
-        // showOpenDialog bloquea hasta que el usuario elige o cancela; null = canceló
         return chooser.showOpenDialog(owner.getScene().getWindow());
     }
 }

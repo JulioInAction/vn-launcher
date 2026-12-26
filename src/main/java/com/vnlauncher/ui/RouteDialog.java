@@ -140,8 +140,7 @@ final class RouteDialog {
         }
         dialog.button("cancel", Messages.text("routedialog.cancelar"), ModalDialog.ButtonKind.SECONDARY);
         Button save = dialog.button("save", Messages.text("routedialog.guardar"), ModalDialog.ButtonKind.PRIMARY);
-        // "Guardar" desactivado mientras el nombre esté vacío. Es un "binding": JavaFX recalcula la
-        // condición automáticamente cada vez que cambia el texto.
+        // "Guardar" desactivado mientras el nombre esté vacío
         save.disableProperty().bind(
                 Bindings.createBooleanBinding(() -> nameField.getText().isBlank(), nameField.textProperty()));
         javafx.application.Platform.runLater(nameField::requestFocus);

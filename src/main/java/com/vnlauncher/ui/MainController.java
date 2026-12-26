@@ -61,7 +61,6 @@ public class MainController implements Navigator {
         this.relauncher = relauncher;
     }
 
-    /** FXMLLoader llama a initialize() automáticamente cuando ya ha rellenado los campos @FXML. */
     @FXML
     private void initialize() {
         // appRoot es el nodo raíz de la escena: el tema se aplica poniéndole (o no) la clase tema-claro
@@ -75,9 +74,7 @@ public class MainController implements Navigator {
     }
 
     /**
-     * El PlaytimeTracker avisa cuando un juego se abre o se cierra. Esos avisos llegan desde SU
-     * hilo, no desde el de la interfaz: Platform.runLater(...) encarga el trabajo al hilo de la
-     * interfaz, que es el único que puede tocar los controles.
+     * El PlaytimeTracker avisa desde su propio hilo: de ahí el Platform.runLater.
      */
     private void listenToPlaytime() {
         context.playtimeTracker().addListener(new PlaytimeTracker.Listener() {
@@ -95,7 +92,6 @@ public class MainController implements Navigator {
 
     private void notifyPlaytime(String vnId) {
         sidebar.refresh();
-        // "instanceof con patrón" (Java 16+): comprueba el tipo y ya lo da convertido en "aware"
         if (currentController instanceof PlaytimeAware aware) {
             aware.playtimeChanged(vnId);
         }

@@ -14,10 +14,8 @@ import java.util.Optional;
  * Que solo haya una VN Launcher abierta a la vez. Dos ventanas sobre la misma base de datos se
  * pisarían los cambios, y restaurar una copia con otra ventana abierta la dejaría a medias.
  *
- * <p>Se hace con un bloqueo del sistema operativo sobre un archivo (vn-launcher.lock): solo un
- * proceso puede tenerlo. Si la app se cierra de golpe, el sistema lo suelta solo, así que nunca
- * queda "atascado" (cosa que sí pasaría con un simple archivo que se crea al abrir y se borra al
- * cerrar).
+ * <p>Es un bloqueo del sistema operativo sobre un archivo (vn-launcher.lock): si la app se cierra de
+ * golpe, el sistema lo suelta solo.
  */
 public final class SingleInstance implements AutoCloseable {
 

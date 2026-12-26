@@ -31,7 +31,6 @@ import java.nio.file.Path;
  *       (o un hueco vacío si no se da nombre),</li>
  *   <li>si es sensible, se difumina y lleva una etiqueta, hasta que se llame a setRevealed(true).</li>
  * </ul>
- * StackPane apila sus hijos uno encima de otro: imagen abajo, etiqueta "Sensible" encima.
  *
  * <p>Aquí no hay ningún color: el fondo de las iniciales es una clase CSS (avatar-1 ... avatar-6)
  * cuyos colores define styles.css para cada tema.
@@ -80,12 +79,9 @@ public class CoverView extends StackPane {
         setClip(clip);
 
         if (imageUrl != null) {
-            // Parámetros: url, ancho, alto, conservar proporción, suavizado, cargar en segundo plano.
-            // Pedir ya el tamaño final ahorra memoria: no guardamos la imagen original entera.
-            // Se pide a la resolución REAL de la pantalla (con Windows al 150 %, 1,5 veces más
-            // píxeles) y se muestra al tamaño lógico con fitWidth/fitHeight: así no se amplía una
-            // imagen pequeña, que se vería borrosa. preserveRatio: la imagen se ve ENTERA dentro del
-            // marco; si su proporción no coincide, queda una franja del color de fondo.
+            // Se carga ya al tamaño final y a la resolución real de la pantalla (con Windows al 150 %,
+            // 1,5 veces más píxeles): una imagen pequeña ampliada se vería borrosa. Se ve entera dentro
+            // del marco; si su proporción no coincide, queda una franja del color de fondo.
             double scale = outputScale();
             imageView.setImage(new Image(imageUrl, width * scale, height * scale, true, true, true));
             imageView.setFitWidth(width);
@@ -210,7 +206,6 @@ public class CoverView extends StackPane {
 
     /**
      * Clase CSS de color para un nombre: el mismo nombre da siempre la misma clase.
-     * hashCode() convierte el texto en un número; floorMod lo deja entre 0 y 5 (aunque sea negativo).
      */
     static String avatarClass(String name) {
         return "avatar-" + (Math.floorMod(name.hashCode(), AVATAR_COLORS) + 1);

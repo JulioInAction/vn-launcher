@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Menú de clic derecho de una portada de la biblioteca (fase 9): lo que se hace a menudo sin abrir
+ * Menú de clic derecho de una portada de la biblioteca: lo que se hace a menudo sin abrir
  * la ficha.
  * <ul>
  *   <li>Jugar (o «Elegir ejecutable…» si aún no tiene; desactivado si está abierto o si su
@@ -161,7 +161,7 @@ final class LibraryTileMenu {
                 Messages.text("tilemenu.no_ha_podido_guardar_cambio"));
     }
 
-    /** Trabajo con la base de datos que puede lanzar SQLException (un Runnable normal no puede). */
+    /** Trabajo con la base de datos que puede lanzar SQLException. */
     @FunctionalInterface
     private interface SqlWork {
         void run() throws java.sql.SQLException;

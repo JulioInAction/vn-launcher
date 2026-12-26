@@ -15,7 +15,6 @@ import java.util.Map;
 /**
  * Código compartido por los repositorios que leen VNs: convertir una fila de la tabla vn
  * en un objeto VisualNovel y cargar sus desarrolladores.
- * Package-private: es un detalle interno de la capa de base de datos.
  */
 final class VnRows {
 
@@ -44,8 +43,7 @@ final class VnRows {
     }
 
     /**
-     * Trampa clásica de JDBC: getDouble() devuelve 0.0 cuando la columna es NULL.
-     * Para distinguir "0" de "sin dato" hay que preguntar a wasNull() justo después.
+     * getDouble() devuelve 0.0 cuando la columna es NULL; wasNull() los distingue.
      */
     static Double getNullableDouble(ResultSet rs, String column) throws SQLException {
         double value = rs.getDouble(column);
@@ -64,9 +62,6 @@ final class VnRows {
     /**
      * Carga los desarrolladores de VARIAS VNs con una sola consulta y los agrupa por vn_id.
      *
-     * <p>Evita el "problema N+1": si para mostrar 100 VNs hiciéramos 1 consulta para la lista
-     * y luego 1 consulta de desarrolladores por cada VN, serían 101 consultas.
-     *
      * @param whereSql condición sobre vd (vn_developer), p. ej. "vd.vn_id = ?"
      * @param params   valores para los "?" de whereSql
      */
@@ -82,12 +77,11 @@ final class VnRows {
         Map<String, List<Developer>> byVn = new HashMap<>();
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (int i = 0; i < params.length; i++) {
-                ps.setObject(i + 1, params[i]); // los índices de JDBC empiezan en 1
+                ps.setObject(i + 1, params[i]);
             }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Developer dev = new Developer(rs.getString("id"), rs.getString("name"), rs.getString("original"));
-                    // computeIfAbsent: si aún no hay lista para esa VN, la crea; luego añade.
                     byVn.computeIfAbsent(rs.getString("vn_id"), k -> new ArrayList<>()).add(dev);
                 }
             }

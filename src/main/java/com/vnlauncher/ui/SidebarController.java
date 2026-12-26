@@ -381,9 +381,7 @@ public class SidebarController {
     }
 
     /**
-     * Actualiza el contador de peticiones cada 2 segundos. Un Timeline es un temporizador de
-     * JavaFX: sus KeyFrame se ejecutan en el hilo de la interfaz, así que puede tocar los Label.
-     * (recentCount() no bloquea nunca; ver RateLimiter.)
+     * Actualiza el contador de peticiones cada 2 segundos (recentCount() no bloquea, ver RateLimiter).
      */
     private void startVndbCounter() {
         Runnable update = () -> {

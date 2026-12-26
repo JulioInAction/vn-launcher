@@ -17,9 +17,7 @@ public final class Views {
     /**
      * Carga un FXML de este paquete usando el controlador indicado.
      *
-     * <p>Por defecto FXMLLoader crea el controlador llamando a su constructor vacío. Nuestros
-     * controladores reciben sus dependencias (servicios) por constructor, así que lo creamos
-     * nosotros y, con la "controller factory", le decimos a FXMLLoader que use ese objeto.
+     * <p>Los controladores reciben sus servicios por constructor, así que FXMLLoader no puede crearlos.
      */
     public static Parent load(String fxml, Object controller) {
         URL url = Views.class.getResource(fxml);

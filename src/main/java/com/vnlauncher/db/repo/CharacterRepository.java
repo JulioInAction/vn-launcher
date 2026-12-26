@@ -24,11 +24,10 @@ public class CharacterRepository {
 
     /**
      * Guarda los personajes de una VN y la marca como "personajes ya descargados", todo en una
-     * transacción. Si se cortara a medias, la VN seguiría sin marcar y se volverían a pedir:
-     * nunca quedamos con la marca puesta y los personajes a medias.
+     * transacción: si se corta a medias, se volverán a pedir.
      *
      * <p>Los enlaces vn_character de esta VN se reemplazan enteros (borrar + insertar).
-     * Los personajes en sí no se borran: podrían estar en otra VN o tener rutas (Fase 4).
+     * Los personajes en sí no se borran: podrían estar en otra VN o tener rutas.
      */
     public void saveForVn(String vnId, List<VnCharacter> characters, Instant fetchedAt) throws SQLException {
         db.inTransaction(conn -> {
@@ -67,8 +66,6 @@ public class CharacterRepository {
                     VnRows.setNullableDouble(upsert, 6, c.imageSexual());
                     VnRows.setNullableDouble(upsert, 7, c.imageViolence());
                     upsert.setLong(8, fetchedAt.getEpochSecond());
-                    // addBatch: acumula la sentencia y la manda junto con las demás al final
-                    // (executeBatch). Con muchos personajes es más rápido que ejecutar una a una.
                     upsert.addBatch();
 
                     insertLink.setString(1, vnId);
@@ -102,7 +99,6 @@ public class CharacterRepository {
 
     /**
      * Personajes guardados de una VN: primero los que no son spoiler, luego por nombre.
-     * (En SQLite una comparación como "spoiler > 0" vale 0 o 1, así que se puede ordenar por ella.)
      */
     public List<VnCharacter> findByVn(String vnId) throws SQLException {
         try (Connection conn = db.getConnection();

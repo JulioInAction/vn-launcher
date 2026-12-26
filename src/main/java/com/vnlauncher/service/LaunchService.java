@@ -24,10 +24,6 @@ import java.util.Optional;
  *   <li>Con un perfil concreto de LE: {@code LEProc.exe -runas <GUID> C:\Juegos\VN\game.exe}</li>
  * </ul>
  * Siempre con la carpeta del juego como directorio de trabajo.
- *
- * <p>Pasamos cada parte del comando como un elemento separado de la lista (no un único String
- * "LEProc.exe -run C:\Mis Juegos\..."): así ProcessBuilder se encarga de las comillas y las rutas
- * con espacios funcionan sin problemas.
  */
 public class LaunchService {
 

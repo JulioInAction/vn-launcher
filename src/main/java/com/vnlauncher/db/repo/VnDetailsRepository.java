@@ -95,8 +95,7 @@ public class VnDetailsRepository {
 
     /**
      * Etiquetas (de mayor a menor puntuación) y capturas (en su orden). A igual puntuación, las
-     * etiquetas salen en el orden en que se guardaron, que es el de VNDB: rowid es el número de fila
-     * interno de SQLite y crece con cada INSERT.
+     * etiquetas salen en el orden de VNDB: rowid crece con cada INSERT.
      */
     public VnDetails findByVn(String vnId) throws SQLException {
         try (Connection conn = db.getConnection();

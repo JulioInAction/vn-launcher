@@ -28,10 +28,6 @@ public class VnRepository {
     /**
      * Guarda la VN y sus desarrolladores (inserta o actualiza), todo en una transacción.
      *
-     * <p>Usa "UPSERT" de SQLite: {@code INSERT ... ON CONFLICT(id) DO UPDATE}. Si la VN no existe
-     * se inserta; si ya existe, se actualizan sus columnas con los valores nuevos ("excluded" es la
-     * fila que intentábamos insertar). Así no hay que consultar antes si existe.
-     *
      * <p>Hay columnas que el UPDATE NO toca a propósito: characters_fetched_at (es nuestro control
      * de caché). Y image_path solo se conserva si la URL de la portada no ha cambiado: si VNDB
      * cambió la portada, la ruta local ya no vale y se pone a NULL para que se descargue la nueva.

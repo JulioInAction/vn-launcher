@@ -52,19 +52,15 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * "Inyección de dependencias" manual: aquí se crean UNA vez todos los objetos compartidos
- * (base de datos, cliente de VNDB, servicios...) y se conectan entre sí pasándolos por constructor.
- *
- * <p>Ventaja frente a usar singletons estáticos: cada clase declara en su constructor lo que
- * necesita, y en los tests podemos construirlas con dependencias falsas o temporales.
+ * Crea una vez los objetos compartidos (base de datos, cliente de VNDB, servicios...) y los conecta
+ * entre sí por constructor.
  */
 public final class AppContext {
 
     private static final System.Logger LOG = System.getLogger(AppContext.class.getName());
 
     /**
-     * VNDB permite 200 peticiones cada 5 minutos. Nos quedamos en 190 como margen de seguridad
-     * (por si VNDB cuenta alguna petición que nosotros no, p. ej. de otra herramienta tuya).
+     * VNDB permite 200 peticiones cada 5 minutos; 190 deja margen por si cuenta alguna que aquí no.
      */
     private static final int VNDB_MAX_REQUESTS = 190;
     private static final Duration VNDB_WINDOW = Duration.ofMinutes(5);
@@ -100,8 +96,6 @@ public final class AppContext {
     /** Si falló la copia de antes de actualizar (se avisa al abrir la ventana); si no, null. */
     private final Exception preMigrationBackupError;
 
-    // Constructor con muchos parámetros: es el precio de la inyección manual. Si crece demasiado,
-    // se podría agrupar (p. ej. un record con los servicios), pero así se ve todo de un vistazo.
     private AppContext(AppPaths paths, Database database, HttpClient httpClient, ExecutorService background,
                        CatalogService catalogService, LibraryService libraryService,
                        ImageCacheService imageCache, ContentFilter contentFilter,
@@ -127,7 +121,6 @@ public final class AppContext {
         this.launchService = launchService;
         this.rateLimiter = rateLimiter;
         this.playtimeTracker = playtimeTracker;
-        // Solo combina servicios que ya existen: se crea aquí y no hace falta otro parámetro más
         this.refreshService = new RefreshService(catalogService, libraryService, characterService,
                 vnDetailsService);
         this.coverService = coverService;
@@ -140,12 +133,9 @@ public final class AppContext {
         this.cacheCleanupService = cacheCleanupService;
         this.updateService = updateService;
         this.linksBackfillService = linksBackfillService;
-        // Solo combina servicios que ya existen (como refreshService): se crea aquí
         this.folderScanService = new FolderScanService(catalogService, libraryService, launchService::setExecutable);
-        // Solo necesita el cliente HTTP, que ya existe: se crea aquí
         this.updateInstaller = new UpdateInstaller(httpClient, null, UpdateInstaller.systemLauncher());
         this.preMigrationBackupError = preMigrationBackupError;
-        // Solo necesita la caché de imágenes: se crea aquí, como RefreshService
         this.screenshotService = new ScreenshotService(imageCache);
     }
 
@@ -176,7 +166,6 @@ public final class AppContext {
         }
         database.migrate();
 
-        // Un único HttpClient para toda la app: reutiliza conexiones y es seguro entre hilos.
         HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(10))
                 .followRedirects(HttpClient.Redirect.NORMAL)
@@ -188,11 +177,8 @@ public final class AppContext {
         RateLimiter rateLimiter = new RateLimiter(maxRequests, VNDB_WINDOW, InstantSource.system(), sleeper);
         VndbClient vndb = new VndbClient(httpClient, rateLimiter, sleeper, VndbClient.DEFAULT_BASE_URI);
 
-        // Hilos virtuales (Java 21+): muy baratos, uno por tarea. Ideales para trabajo que pasa
-        // casi todo el tiempo esperando (red, disco). Además no impiden que la app se cierre.
         ExecutorService background = Executors.newVirtualThreadPerTaskExecutor();
 
-        // Repositorios (SQL) y servicios (lógica) que los usan.
         VnRepository vnRepository = new VnRepository(database);
         LibraryRepository libraryRepository = new LibraryRepository(database);
         ImageCacheService imageCache = new ImageCacheService(httpClient, paths);

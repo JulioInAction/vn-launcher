@@ -164,7 +164,6 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
         setUpCoverSize();
         addButton.setGraphic(Icons.plus());
         addButton.setGraphicTextGap(10);
-        // Un "listener" se ejecuta cada vez que cambia la propiedad (aquí, marcar/desmarcar).
         // El ojo: solo dura la sesión; no toca el ajuste de difuminado
         revealToggle.selectedProperty().addListener((obs, oldValue, selected) -> {
             showReveal(selected);
@@ -440,11 +439,6 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
 
     /**
      * Descarga las portadas que falten mostrando el progreso ("Descargando portadas · 3 de 8").
-     *
-     * <p>Aquí no basta con BackgroundTasks: hace falta informar del avance DURANTE el trabajo. Un
-     * Task de JavaFX tiene updateMessage/updateProgress, que se pueden llamar desde el hilo de
-     * fondo; enlazando (bind) la etiqueta y la barra a messageProperty/progressProperty, JavaFX
-     * las actualiza en el hilo de la interfaz él solo.
      */
     private void downloadCovers() {
         LibraryService library = ctx.libraryService();

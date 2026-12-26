@@ -8,9 +8,9 @@ import java.nio.file.Path;
 import java.util.function.Predicate;
 
 /**
- * ¿Siguen ahí el ejecutable del juego y su programa de configuración? (fase 7: ejecutables
- * perdidos). Un juego movido, desinstalado o en un disco que no está conectado deja la ruta
- * apuntando a nada: la biblioteca lo marca con «No encontrado» y la ficha avisa.
+ * ¿Siguen ahí el ejecutable del juego y su programa de configuración? Un juego movido,
+ * desinstalado o en un disco que no está conectado deja la ruta apuntando a nada: la biblioteca
+ * lo marca con «No encontrado» y la ficha avisa.
  *
  * <p>Mira el disco, así que se llama en segundo plano (una unidad de red lenta podría tardar).
  *

@@ -71,7 +71,6 @@ public class CoverService {
      * </ul>
      */
     static List<CoverOption> toOptions(List<ReleaseDto> releases, String vnId) {
-        // LinkedHashMap: no repite claves y recuerda el orden de inserción
         Map<String, CoverOption> byId = new LinkedHashMap<>();
         for (ReleaseDto release : releases) {
             if (release.images() == null) {

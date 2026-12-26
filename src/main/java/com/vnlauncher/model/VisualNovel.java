@@ -36,10 +36,6 @@ public record VisualNovel(
         List<VnRelation> relations,
         boolean linksFetched
 ) {
-    /**
-     * Constructor compacto de record: se ejecuta antes de asignar los campos.
-     * Lo usamos para hacer una copia inmutable de la lista (así nadie puede modificarla desde fuera).
-     */
     public VisualNovel {
         developers = developers == null ? List.of() : List.copyOf(developers);
         relations = relations == null ? List.of() : List.copyOf(relations);

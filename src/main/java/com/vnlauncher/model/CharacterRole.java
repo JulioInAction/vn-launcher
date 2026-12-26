@@ -1,8 +1,7 @@
 package com.vnlauncher.model;
 
 /**
- * Papel de un personaje en una VN. Un enum en vez de un String: el compilador comprueba
- * que no escribimos "primay", y en un switch nos avisa si falta algún caso.
+ * Papel de un personaje en una VN.
  *
  * <p>Están ordenados de más a menos importante; {@link #ordinal()} sirve para compararlos.
  */
@@ -18,7 +17,7 @@ public enum CharacterRole {
     }
 
     public static CharacterRole fromApi(String value) {
-        return valueOf(value.toUpperCase()); // lanza IllegalArgumentException si no existe
+        return valueOf(value.toUpperCase());
     }
 
     /** true si este rol es más importante que el otro (MAIN gana a PRIMARY, etc.). */

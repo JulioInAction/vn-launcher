@@ -76,7 +76,6 @@ public class PlaytimeTracker {
     private final PlaySessionRepository sessions;
     private final ProcessScanner scanner;
     private final InstantSource clock;
-    // Colecciones "concurrentes": se usan desde varios hilos (tick, interfaz, tareas de fondo)
     private final Map<String, Tracked> active = new ConcurrentHashMap<>();
     private final List<Listener> listeners = new CopyOnWriteArrayList<>();
     private ScheduledExecutorService scheduler;
@@ -119,8 +118,8 @@ public class PlaytimeTracker {
     }
 
     /**
-     * OJO: si una tarea programada con scheduleWithFixedDelay lanza una excepción, el executor
-     * NO la vuelve a ejecutar nunca más (y en silencio). Por eso se captura todo aquí.
+     * Si una tarea programada con scheduleWithFixedDelay lanza una excepción, el executor no la
+     * vuelve a ejecutar, y en silencio. Por eso se captura todo aquí.
      */
     private void safeTick() {
         try {

@@ -28,8 +28,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Punto de entrada. JavaFX llama a start() en el "hilo de la interfaz" (FX Application Thread):
- * todo lo que toque componentes gráficos debe ejecutarse en ese hilo.
+ * Punto de entrada.
  */
 public class Main extends Application {
 
@@ -94,8 +93,6 @@ public class Main extends Application {
         }
 
         try {
-            // ExternalOpener abre una URL en el navegador del sistema (showDocument) y una carpeta en el explorador.
-            // Se lo pasamos al controlador como una función, para no atarlo a la clase Application.
             MainController controller = new MainController(context,
                     url -> ExternalOpener.open(url, getHostServices()::showDocument), theme, Relauncher::start);
             Parent root = Views.load("main-view.fxml", controller);
@@ -121,7 +118,6 @@ public class Main extends Application {
             pending.ifPresent(outcome -> StartupNotices.afterPendingOperation(root, outcome));
             DebugFailures.afterStartup(context); // solo con -Dvnlauncher.debug.fallo=fx|tarea|hilo
         } catch (Exception e) {
-            // Un error aquí suele ser un fallo en el FXML (fx:id mal escrito, etc.)
             ErrorReporter.showStartupError(Messages.text("main.interface_failed"), e);
             Platform.exit();
         }

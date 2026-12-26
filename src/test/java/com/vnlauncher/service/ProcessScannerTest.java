@@ -27,7 +27,8 @@ class ProcessScannerTest {
         assumeTrue(Files.isExecutable(source), "No se encuentra " + source + " en este sistema");
 
         Path gameDir = Files.createDirectories(tempDir.resolve("Mis Juegos/Juego"));
-        Path exe = Files.copy(source, gameDir.resolve(windows ? "game.exe" : "game"));
+        // En Linux conserva el nombre: en algunas distribuciones sleep es un binario múltiple que se guía por él
+        Path exe = Files.copy(source, gameDir.resolve(windows ? "game.exe" : "sleep"));
         exe.toFile().setExecutable(true);
         Path otherDir = Files.createDirectories(tempDir.resolve("Otra carpeta"));
 

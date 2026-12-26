@@ -53,8 +53,7 @@ public class CatalogService {
     private final VndbClient vndb;
     /**
      * Caché en memoria de los datos del panel: volver a seleccionar un resultado no repite la
-     * petición. ConcurrentHashMap porque se llena desde hilos en segundo plano. Dura lo que dure
-     * la app abierta (no se guarda en disco: son datos que cambian y solo sirven para curiosear).
+     * petición. No se guarda en disco.
      */
     private final Map<String, VnExtras> extrasCache = new ConcurrentHashMap<>();
     /**
@@ -164,7 +163,7 @@ public class CatalogService {
         return vndb.vnById(vnId).map(CatalogService::toModel);
     }
 
-    /** DTO → modelo. Package-private (sin "public") para poder testearlo desde el mismo paquete. */
+    /** DTO → modelo. */
     static VisualNovel toModel(VnDto dto) {
         ImageDto image = dto.image();
         List<ProducerDto> producers = dto.developers() == null ? List.of() : dto.developers();

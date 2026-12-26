@@ -2,7 +2,7 @@
 #
 # · Al subir una etiqueta vX.Y.Z: pasa los tests, crea el instalador, calcula su SHA-256 y deja una
 #   release EN BORRADOR con el .exe y su .sha256. Nadie recibe el aviso de actualización hasta que
-#   tú la publiques en GitHub.
+#   se publique en GitHub.
 # · A mano (Actions → Release → Run workflow): hace lo mismo, pero no crea ninguna release; deja el
 #   instalador como artefacto de la ejecución, para probarlo.
 #
@@ -125,7 +125,7 @@ jobs:
           echo "---- Notas de la release ----"
           cat release-notes.md
 
-      # Borrador: lo revisas en GitHub y lo publicas tú. /releases/latest no devuelve borradores,
+      # Borrador: se revisa y se publica a mano. /releases/latest no devuelve borradores,
       # así que hasta entonces la app no avisa a nadie.
       - name: Crear la release en borrador
         if: github.ref_type == 'tag'

@@ -76,9 +76,6 @@ import java.util.stream.Collectors;
  * <p>Ficha de una VN de la biblioteca (vn-detail-*.png): cabecera con la portada, el título,
  * los chips de estado y estanterías, «Jugar» con «Opciones del juego» y «⋯», los datos en una línea,
  * las etiquetas, la descripción y la galería; debajo, las rutas y los personajes principales.
- *
- * <p>Recibe el AppContext entero en vez de cada servicio por separado porque usa casi todos;
- * con ocho parámetros en el constructor se volvía ilegible.
  */
 public class VnDetailController implements PlaytimeAware, ShelvesAware {
 
@@ -124,7 +121,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
     private static final String WAITING = Messages.text("detail.waiting");
     private static final String REFRESHED = Messages.text("detail.refreshed");
 
-    // --- Ejecutable perdido (fase 7)
+    // --- Ejecutable perdido
     private static final String PLAY = Messages.text("detail.play");
     private static final String CHOOSE_EXE = Messages.text("detail.choose_exe");
     private static final String EXE_MISSING_TITLE = Messages.text("detail.exe_missing_title");
@@ -727,7 +724,7 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
                 Messages.text("detail.no_ha_podido_guardar_estanteria"));
     }
 
-    /** Trabajo con las estanterías que puede lanzar SQLException (un Runnable normal no puede). */
+    /** Trabajo con las estanterías que puede lanzar SQLException. */
     @FunctionalInterface
     private interface ShelfWork {
         void run() throws java.sql.SQLException;
@@ -770,7 +767,6 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
 
     /** Recarga los datos de juego: última partida y tiempo total (en segundo plano). */
     private void reloadPlayData() {
-        // Un record local: solo existe dentro de este método, para devolver dos valores juntos
         record PlayData(Optional<Loaded> loaded, long seconds) {
         }
         BackgroundTasks.run(ctx.background(),
@@ -1119,7 +1115,6 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
         boolean showSpoilers = showSpoilersCheck.isSelected();
         boolean showSensitive = showSensitiveCheck.isSelected();
         boolean routeActions = DetailLayout.sections(mode).characterRoutes();
-        // Ids de los personajes que ya tienen alguna ruta (un Set para buscar rápido)
         Set<String> withRoute = routes.stream()
                 .map(Route::characterId)
                 .filter(Objects::nonNull)

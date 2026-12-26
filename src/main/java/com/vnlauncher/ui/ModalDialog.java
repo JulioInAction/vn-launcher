@@ -41,7 +41,6 @@ import javafx.stage.Window;
  */
 class ModalDialog {
 
-    /** Tipos de botón: dónde va y qué estilo tiene. */
     /**
      * Tipos de botón: dónde va y qué estilo tiene. DANGER y LINK van abajo a la izquierda, como
      * enlaces (rojo para "Eliminar ruta", color de acento para "Volver a la de VNDB").
@@ -116,7 +115,6 @@ class ModalDialog {
         stage.setScene(scene);
         if (owner != null && owner.getScene() != null) {
             stage.initOwner(owner.getScene().getWindow());
-            // WINDOW_MODAL: bloquea la ventana principal mientras el diálogo está abierto
             stage.initModality(Modality.WINDOW_MODAL);
         }
     }

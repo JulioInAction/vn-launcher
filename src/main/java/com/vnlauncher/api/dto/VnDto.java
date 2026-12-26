@@ -25,7 +25,6 @@ public record VnDto(
         ImageDto image,
         List<ProducerDto> developers,
         // Campos "ligeros" para el panel de la búsqueda: vienen en la misma petición.
-        // @JsonProperty: en el JSON se llaman con guion bajo y en Java preferimos camelCase.
         String olang,
         @JsonProperty("length_minutes") Integer lengthMinutes,
         @JsonProperty("length_votes") Integer lengthVotes,

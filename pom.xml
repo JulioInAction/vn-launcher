@@ -32,8 +32,8 @@
 
     <dependencies>
         <!-- JavaFX: controls arrastra a javafx-graphics y javafx-base.
-             El pom de OpenJFX detecta el sistema operativo y descarga los nativos correctos
-             (Windows en tu PC, Linux en el mío), así que no hay que indicar "classifier". -->
+             El pom de OpenJFX descarga los nativos del sistema en el que se compila: no hace falta
+             indicar "classifier". -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>

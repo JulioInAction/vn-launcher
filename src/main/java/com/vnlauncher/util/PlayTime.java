@@ -9,7 +9,7 @@ public final class PlayTime {
     /** Formato largo para la ficha: "36 h 20 min", "45 min", "0 min". */
     public static String format(long seconds) {
         long hours = seconds / 3600;
-        long minutes = (seconds % 3600) / 60;   // % = resto de la división
+        long minutes = (seconds % 3600) / 60;
         if (hours == 0) {
             return Messages.format("playtime.minutes", minutes);
         }

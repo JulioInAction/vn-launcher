@@ -174,7 +174,7 @@ public class ShelfRepository {
             for (int i = 0; i < ids.size(); i++) {
                 ps.setInt(1, i);
                 ps.setLong(2, ids.get(i));
-                ps.addBatch(); // todas las actualizaciones de golpe
+                ps.addBatch();
             }
             ps.executeBatch();
         }

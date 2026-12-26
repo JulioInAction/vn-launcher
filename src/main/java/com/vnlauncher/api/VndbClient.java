@@ -28,9 +28,7 @@ import java.util.Optional;
  * Cliente de la API v2 (Kana) de VNDB. Solo sabe hablar HTTP + JSON: no toca la base de datos
  * ni la interfaz; devuelve DTOs y el servicio decide qué hacer con ellos.
  *
- * <p><b>Métodos síncronos (bloqueantes).</b> {@code searchVn} no vuelve hasta tener la respuesta.
- * Es más fácil de leer y testear que una cadena de CompletableFuture, y NUNCA se llama desde
- * el hilo de JavaFX: la interfaz lo ejecuta en segundo plano (ver SearchController).
+ * <p>Es síncrono: llamar siempre en segundo plano.
  *
  * <p>Todas las peticiones pasan por el {@link RateLimiter}, y si aun así VNDB responde
  * 429 (Too Many Requests) se reintenta con esperas crecientes: 10 s, 20 s, 40 s.
@@ -206,12 +204,10 @@ public class VndbClient {
 
     /**
      * Hace un POST a un endpoint de VNDB ("vn", "character"...) y convierte la respuesta.
-     * Es genérico para reutilizarlo en las próximas fases con otros DTOs.
      */
     <T> VndbResponse<T> post(String endpoint, VndbQuery query, Class<T> itemType) throws VndbException {
         HttpRequest request = HttpRequest.newBuilder(baseUri.resolve(endpoint))
                 .header("Content-Type", "application/json")
-                // Identificarse con un nombre de cliente genérico es de buena educación con APIs públicas.
                 .header("User-Agent", "vn-launcher/0.1")
                 .timeout(Duration.ofSeconds(30))
                 .POST(HttpRequest.BodyPublishers.ofString(toJson(query)))
@@ -226,7 +222,6 @@ public class VndbClient {
             }
             if (status == 429 && attempt < MAX_RETRIES) {
                 // Espera exponencial: 10 s * 2^intento -> 10, 20, 40 s.
-                // Multiplicar el Duration evita hacer cuentas a mano con milisegundos.
                 Duration delay = FIRST_RETRY_DELAY.multipliedBy(1L << attempt);
                 LOG.log(System.Logger.Level.WARNING,
                         "VNDB respondió 429 (demasiadas peticiones); reintento en {0} s", delay.toSeconds());
@@ -248,8 +243,6 @@ public class VndbClient {
             // El detalle técnico se conserva como "causa" de la excepción para el registro.
             throw new VndbException(Messages.text("vndb.no_pudo_conectar_vndb_comprueba"), e);
         } catch (InterruptedException e) {
-            // Si alguien interrumpe el hilo (p. ej. al cerrar la app), restauramos la marca de
-            // interrupción para que el código de más arriba también se entere.
             Thread.currentThread().interrupt();
             throw new VndbException(Messages.text("vndb.peticion_vndb_interrumpida"), e);
         }
@@ -274,8 +267,6 @@ public class VndbClient {
     }
 
     private <T> VndbResponse<T> parse(String json, Class<T> itemType) throws VndbException {
-        // Por el "borrado de tipos" de Java, VndbResponse<VnDto>.class no existe.
-        // Construimos el tipo genérico completo para que Jackson sepa qué hay en "results".
         JavaType type = mapper.getTypeFactory().constructParametricType(VndbResponse.class, itemType);
         try {
             return mapper.readValue(json, type);

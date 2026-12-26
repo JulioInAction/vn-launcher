@@ -19,10 +19,7 @@ import java.util.List;
 /**
  * Punto de acceso a la base de datos SQLite: abre conexiones y aplica las migraciones.
  *
- * <p><b>Una conexión por operación.</b> En vez de compartir una única Connection en toda la app,
- * cada repositorio pedirá una con {@link #getConnection()} dentro de un try-with-resources.
- * Con SQLite abrir una conexión es barato (es abrir un fichero), y así evitamos problemas
- * cuando varios hilos (descargas en segundo plano, la interfaz...) usan la BD a la vez.
+ * <p>Cada operación abre su propia conexión: en SQLite es barato y evita problemas entre hilos.
  */
 public class Database {
 
@@ -62,8 +59,7 @@ public class Database {
     public Connection getConnection() throws SQLException {
         Connection conn = DriverManager.getConnection(url);
         try (Statement st = conn.createStatement()) {
-            // SQLite trae las claves foráneas DESACTIVADAS por defecto, y es un ajuste
-            // por conexión: si no lo hacemos aquí, los REFERENCES y ON DELETE CASCADE se ignoran.
+            // SQLite trae las claves foráneas desactivadas, y el ajuste es por conexión.
             st.execute("PRAGMA foreign_keys = ON");
             // Si otro hilo está escribiendo, esperar hasta 5 s en vez de fallar con "database is locked".
             st.execute("PRAGMA busy_timeout = 5000");
@@ -71,16 +67,14 @@ public class Database {
         return conn;
     }
 
-    /** Trabajo con la BD que puede lanzar SQLException (las lambdas normales no pueden). */
+    /** Trabajo con la BD que puede lanzar SQLException. */
     @FunctionalInterface
     public interface SqlWork {
         void run(Connection conn) throws SQLException;
     }
 
     /**
-     * Ejecuta varias sentencias como UNA transacción: o se aplican todas o ninguna.
-     * Ejemplo: guardar una VN y sus desarrolladores; si falla a medias, no queda una VN
-     * sin desarrolladores o con los de antes mezclados.
+     * Ejecuta varias sentencias en una transacción: o se aplican todas o ninguna.
      */
     public void inTransaction(SqlWork work) throws SQLException {
         try (Connection conn = getConnection()) {
@@ -196,8 +190,7 @@ public class Database {
      */
     public void migrateTo(int version) throws SQLException {
         try (Connection conn = getConnection()) {
-            // WAL (write-ahead log) permite leer mientras otro hilo escribe. A diferencia de
-            // foreign_keys, este modo se guarda en el fichero, basta activarlo una vez.
+            // WAL permite leer mientras otro hilo escribe. Se guarda en el fichero: basta activarlo una vez.
             try (Statement st = conn.createStatement()) {
                 st.execute("PRAGMA journal_mode = WAL");
             }
@@ -210,8 +203,7 @@ public class Database {
     }
 
     private void applyMigration(Connection conn, int version, String resource) throws SQLException {
-        // Transacción: o se aplica la migración entera o nada. Si un CREATE falla a medias,
-        // el rollback deja la BD como estaba y no quedamos con un esquema "medio hecho".
+        // La migración se aplica entera o nada.
         conn.setAutoCommit(false);
         try (Statement st = conn.createStatement()) {
             for (String sql : splitStatements(readResource(resource))) {
@@ -229,7 +221,6 @@ public class Database {
     }
 
     private static String readResource(String name) {
-        // getResourceAsStream relativo a esta clase: busca en com/vnlauncher/db/<name>
         try (InputStream in = Database.class.getResourceAsStream(name)) {
             if (in == null) {
                 throw new IllegalStateException("No se encuentra el recurso " + name);
@@ -241,13 +232,12 @@ public class Database {
     }
 
     /**
-     * JDBC ejecuta una sentencia cada vez, así que partimos el script por ';'.
-     * Antes quitamos los comentarios "--". Es un parser sencillo: no soportaría ';' dentro
-     * de textos o triggers, pero nuestros scripts de migración no los usan.
+     * JDBC ejecuta una sentencia cada vez, así que el script se parte por ';'. No soporta ';' dentro
+     * de textos o triggers; las migraciones no los usan.
      */
     static List<String> splitStatements(String script) {
         StringBuilder withoutComments = new StringBuilder();
-        for (String line : script.split("\\R")) {   // \R = cualquier salto de línea (\n o \r\n)
+        for (String line : script.split("\\R")) {
             int comment = line.indexOf("--");
             withoutComments.append(comment >= 0 ? line.substring(0, comment) : line).append('\n');
         }

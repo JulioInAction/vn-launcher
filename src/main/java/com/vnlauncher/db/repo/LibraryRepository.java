@@ -33,8 +33,7 @@ public class LibraryRepository {
     }
 
     /**
-     * Añade una VN (que ya debe estar en la tabla vn). Si ya estaba, no hace nada:
-     * "ON CONFLICT DO NOTHING" evita el error de clave duplicada y conserva la fecha original.
+     * Añade una VN (que ya debe estar en la tabla vn). Si ya estaba, conserva la fecha original.
      */
     public void add(String vnId, Instant addedAt) throws SQLException {
         try (Connection conn = db.getConnection();
@@ -65,7 +64,7 @@ public class LibraryRepository {
         }
     }
 
-    /** Toda la biblioteca ordenada por título (COLLATE NOCASE = sin distinguir mayúsculas). */
+    /** Toda la biblioteca ordenada por título. */
     public List<LibraryEntry> findAll() throws SQLException {
         try (Connection conn = db.getConnection();
              PreparedStatement ps = conn.prepareStatement(
@@ -108,7 +107,7 @@ public class LibraryRepository {
              PreparedStatement ps = conn.prepareStatement(
                      "UPDATE library_entry SET exe_path = ?, use_locale_emulator = ? WHERE vn_id = ?")) {
             ps.setString(1, exePath);
-            ps.setInt(2, useLocaleEmulator ? 1 : 0); // SQLite no tiene BOOLEAN: 0/1
+            ps.setInt(2, useLocaleEmulator ? 1 : 0);
             ps.setString(3, vnId);
             ps.executeUpdate();
         }

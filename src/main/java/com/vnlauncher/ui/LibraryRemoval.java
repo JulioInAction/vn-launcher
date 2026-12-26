@@ -45,7 +45,7 @@ final class LibraryRemoval {
         onStart.run();
         BackgroundTasks.runAndHandle(ctx.background(), () -> {
                     ctx.libraryService().remove(vnId);
-                    return null; // Callable debe devolver algo; aquí no hay nada útil que devolver
+                    return null;
                 },
                 ignored -> onRemoved.run(),
                 error -> {

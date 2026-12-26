@@ -44,16 +44,6 @@ import java.util.stream.Collectors;
  * Vista "Buscar": campo de búsqueda, resultados como tarjetas y un panel con los detalles del
  * resultado elegido.
  *
- * <p>Regla de oro de JavaFX: el hilo de la interfaz (FX Application Thread) solo debe hacer
- * trabajo rápido. Si hiciéramos la petición HTTP aquí directamente, la ventana se quedaría
- * congelada ("No responde") hasta tener la respuesta. Por eso usamos un Task de JavaFX
- * (envuelto en {@link BackgroundTasks}):
- * <ul>
- *   <li>el trabajo se ejecuta en un hilo en segundo plano (NO puede tocar la interfaz);</li>
- *   <li>el resultado (o el error) se recibe después en el hilo de la interfaz, y ahí sí
- *       podemos actualizar la lista y las etiquetas.</li>
- * </ul>
- *
  * <p>Peticiones a VNDB: la búsqueda es UNA petición que ya trae los datos ligeros del panel
  * (duración, valoración, idiomas...). Las etiquetas, capturas y relaciones se piden aparte al
  * seleccionar un resultado (1 petición, que se guarda en una caché en memoria).

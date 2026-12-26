@@ -43,7 +43,7 @@
     -vn-chip-on-text: #121318;
     -vn-track: #30333E;
     /* -vn-watermark ya no se usa: la marca de agua es una imagen (images/watermark-pink*.png) con
-       opacidad 0.07, que da este mismo color. Se mantiene porque figura en design.md. */
+       opacidad 0.07, que da este mismo color. */
     -vn-watermark: rgba(242, 160, 181, 0.07);
     -vn-overlay: rgba(18, 19, 24, 0.55);
     -vn-danger: #FF8F85;                        /* errores y acciones destructivas */
@@ -64,7 +64,7 @@
     -vn-viewer-control-hover: rgba(255, 255, 255, 0.14);
     -vn-viewer-control-border: rgba(255, 255, 255, 0.18);
 
-    /* Variables propias, no están en design.md: sombra de los diálogos y fondos de las
+    /* Sombra de los diálogos y fondos de las
        iniciales cuando no hay imagen */
     -vn-shadow: rgba(0, 0, 0, 0.55);
     /* Botón principal deshabilitado: el rosa mezclado al 50 % con el fondo (antes se hacía con
@@ -923,7 +923,7 @@
     -fx-text-fill: -vn-danger;
 }
 
-/* ---- Ejecutable perdido (fase 7): aviso de la ficha e insignia de la portada */
+/* ---- Ejecutable perdido: aviso de la ficha e insignia de la portada */
 .exe-notice {
     -fx-background-color: -vn-danger-bg;
     -fx-background-radius: 12;
@@ -994,7 +994,7 @@
     -fx-text-fill: -vn-text;
 }
 
-/* Fase 7: el archivo ya no está */
+/* El archivo ya no está */
 .path-field.missing {
     -fx-border-color: -vn-danger;
 }

@@ -18,7 +18,7 @@ import java.util.stream.Stream;
  * Termina, al arrancar y ANTES de abrir la base de datos, lo que se dejó preparado con la app
  * abierta: restaurar una copia ({@link RestoreService}) o importar un perfil ({@link ProfileService}).
  *
- * <p>¿Por qué al arrancar y no "en caliente"? Con la app abierta hay conexiones, tareas en segundo
+ * <p>No se hace en caliente: con la app abierta hay conexiones, tareas en segundo
  * plano y pantallas con datos de la base vieja; cambiarla debajo de todo eso es fácil de hacer mal.
  * Al arrancar no hay nada abierto todavía: el cambio es solo mover archivos.
  *

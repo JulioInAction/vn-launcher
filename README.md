@@ -137,8 +137,8 @@ Uninstalling the app doesn't delete this folder.
 These documents are in Spanish.
 
 - [`CHANGELOG.md`](CHANGELOG.md): changes in each version
-- [`docs/development.md`](docs/development.md): how it works under the hood (playtime, backups, profiles, search…)
-- [`docs/design.md`](docs/design.md): the visual guide, with colours, typography and components
+- [`docs/development.md`](docs/development.md): notes on the less obvious parts (playtime, backups, VNDB…)
+- [`docs/design.md`](docs/design.md): colours, fonts and sizes
 
 ## License
 

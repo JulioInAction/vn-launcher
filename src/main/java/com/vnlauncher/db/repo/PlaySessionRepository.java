@@ -85,7 +85,7 @@ public class PlaySessionRepository {
 
     /**
      * Cierra las sesiones que quedaron "en curso" porque el launcher se cerró de golpe. Se llama al
-     * arrancar. Como fin se usa el último latido (COALESCE: el primer valor que no sea NULL).
+     * arrancar. Como fin se usa el último latido.
      *
      * @return cuántas sesiones se han cerrado
      */

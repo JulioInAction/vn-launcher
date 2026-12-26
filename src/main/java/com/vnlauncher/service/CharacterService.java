@@ -68,7 +68,7 @@ public class CharacterService {
     private void fetchAndSave(String vnId) throws VndbException, SQLException {
         List<VnCharacter> fetched = vndb.primaryCharactersOfVn(vnId).stream()
                 .map(dto -> toModel(dto, vnId))
-                .flatMap(Optional::stream) // quita los Optional vacíos
+                .flatMap(Optional::stream)
                 .filter(vc -> vc.role() == CharacterRole.PRIMARY)
                 .toList();
         repository.saveForVn(vnId, fetched, clock.instant());

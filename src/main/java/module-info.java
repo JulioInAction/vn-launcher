@@ -1,7 +1,3 @@
-/**
- * Descriptor del módulo. Declara de qué módulos dependemos ("requires")
- * y qué paquetes dejamos ver a otros módulos ("exports"/"opens").
- */
 module com.vnlauncher {
     requires javafx.controls;
     requires javafx.fxml;
@@ -10,22 +6,17 @@ module com.vnlauncher {
     // escriben en él automáticamente cuando este módulo está presente.
     requires java.logging;
 
-    // java.sql = API de JDBC (Connection, PreparedStatement...).
     requires java.sql;
-    // El driver de SQLite no tiene module-info propio; Java lo trata como
-    // "módulo automático" con este nombre. Lo necesitamos para que
-    // DriverManager lo encuentre en el module path.
+    // Módulo automático (el driver no trae module-info): DriverManager lo busca en el module path
     requires org.xerial.sqlitejdbc;
 
-    // Cliente HTTP del JDK (java.net.http.HttpClient) y Jackson para el JSON.
     requires java.net.http;
     requires com.fasterxml.jackson.databind;
 
     // JavaFX crea la clase Application por reflexión: necesita ver el paquete.
     exports com.vnlauncher.app to javafx.graphics;
 
-    // FXMLLoader instancia los controladores y rellena los campos @FXML
-    // (aunque sean privados) por reflexión. "opens" permite esa reflexión.
+    // FXMLLoader rellena los campos @FXML por reflexión
     opens com.vnlauncher.ui to javafx.fxml;
     // styles.css pide un skin propio (-fx-skin: SharpScrollPaneSkin) y javafx.controls lo crea por
     // reflexión: necesita ver el paquete.

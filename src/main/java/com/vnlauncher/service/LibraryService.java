@@ -25,8 +25,8 @@ import java.util.function.BiConsumer;
 /**
  * Lógica de la biblioteca: añadir/quitar VNs y mantener sus portadas descargadas.
  *
- * <p>Fíjate en que añadir una VN NO hace ninguna petición a la API de VNDB: los datos
- * ya vienen completos del resultado de búsqueda. Solo se descarga la portada (servidor de imágenes).
+ * <p>Añadir una VN no gasta peticiones de la API: los datos ya vienen del resultado de búsqueda.
+ * Solo se descarga la portada (servidor de imágenes).
  */
 public class LibraryService {
 
@@ -37,7 +37,7 @@ public class LibraryService {
     private final RouteRepository routeRepository;
     private final PlaySessionRepository sessionRepository;
     private final ImageCacheService imageCache;
-    private final Clock clock; // inyectado para que los tests puedan fijar la hora
+    private final Clock clock;
 
     public LibraryService(VnRepository vnRepository, LibraryRepository libraryRepository,
                           RouteRepository routeRepository, PlaySessionRepository sessionRepository,
@@ -131,12 +131,12 @@ public class LibraryService {
         libraryRepository.updateStatusOverride(vnId, status);
     }
 
-    /** Toda la biblioteca con el estado de cada VN (el fijado a mano, o el calculado). */
     /** Las secuelas y precuelas oficiales de las novelas de la biblioteca, para ordenarla por sagas. */
     public Map<String, List<VnRelation>> sagaLinks() throws SQLException {
         return vnRepository.libraryRelations();
     }
 
+    /** Toda la biblioteca con el estado de cada VN (el fijado a mano, o el calculado). */
     public List<LibraryItem> findAllWithStatus() throws SQLException {
         // Una consulta para las rutas de todas las VNs y otra para los tiempos (no una por VN)
         Map<String, RouteSummary> routes = routeRepository.summariesByVn();
@@ -156,7 +156,6 @@ public class LibraryService {
         return items.stream()
                 .map(LibraryItem::entry)
                 .filter(e -> e.lastPlayedAt() != null)
-                // Comparator.comparing(...).reversed(): de la más reciente a la más antigua
                 .sorted(Comparator.comparing(LibraryEntry::lastPlayedAt).reversed())
                 .limit(limit)
                 .toList();

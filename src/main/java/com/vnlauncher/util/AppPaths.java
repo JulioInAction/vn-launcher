@@ -10,7 +10,7 @@ import java.nio.file.Path;
  *
  * <p>En Windows usamos %LOCALAPPDATA%\VNLauncher (p. ej. C:\Users\tu\AppData\Local\VNLauncher):
  * es la carpeta pensada para datos de programa del usuario que no se sincronizan.
- * En otros sistemas (mi entorno de pruebas es Linux) caemos en ~/.vnlauncher.
+ * En otros sistemas, ~/.vnlauncher.
  *
  * <p>Se puede forzar otra carpeta con la propiedad de sistema {@code vnlauncher.home}
  * (p. ej. {@code java -Dvnlauncher.home=C:\temp\vn ...}). Ojo: con {@code mvn javafx:run}
@@ -44,8 +44,6 @@ public final class AppPaths {
             Files.createDirectories(imagesDir());
             Files.createDirectories(coversDir());
         } catch (IOException e) {
-            // UncheckedIOException: si no podemos crear la carpeta de datos la app no puede funcionar,
-            // no tiene sentido obligar a cada llamador a capturar una excepción comprobada.
             throw new UncheckedIOException("No se pudo crear la carpeta de datos " + root, e);
         }
     }

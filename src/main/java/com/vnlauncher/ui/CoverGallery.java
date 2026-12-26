@@ -49,7 +49,7 @@ final class CoverGallery {
             + "A1.5 1.5 0 0 1 2.5 14 V6 A1.5 1.5 0 0 1 4 4.5 Z M2.5 12.5 L7 9 L10.5 12 L13 10 L17.5 13.5 "
             + "M12.5 7.2 A1.2 1.2 0 1 0 12.51 7.2";
 
-    /** Lo que se puede elegir. "sealed": solo pueden existir estos cuatro tipos. */
+    /** Lo que se puede elegir. */
     private sealed interface Choice permits VndbMain, VndbImage, CurrentFile, NewFile {
     }
 

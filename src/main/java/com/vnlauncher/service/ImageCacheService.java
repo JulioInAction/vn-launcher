@@ -95,7 +95,6 @@ public class ImageCacheService {
         if (!Files.isDirectory(paths.imagesDir())) {
             return 0;
         }
-        // Files.walk recorre la carpeta y todas sus subcarpetas; hay que cerrar el Stream (try)
         try (var files = Files.walk(paths.imagesDir())) {
             return files.filter(Files::isRegularFile).mapToLong(file -> {
                 try {

@@ -162,6 +162,8 @@ class MessagesTest {
 
     @Test
     void numbersAndTimesFollowTheLanguage() {
+        // Formats guarda sus formatos al cargarse: si lo hiciera ahora, se quedaría en inglés para los demás tests
+        Formats.DATE.toString();
         Messages.use(Language.ENGLISH);
         try {
             assertEquals("2.4 MB", Formats.fileSize(2_516_582));

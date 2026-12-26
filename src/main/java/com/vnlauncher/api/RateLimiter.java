@@ -13,13 +13,8 @@ import java.util.concurrent.ConcurrentLinkedDeque;
  * Limitador de peticiones con "ventana deslizante": como mucho {@code maxRequests}
  * peticiones en cualquier intervalo de duración {@code window}.
  *
- * <p>Funcionamiento: guardamos el instante de cada petición en una cola (la más antigua delante).
- * Antes de cada petición tiramos los instantes que ya salieron de la ventana; si quedan menos
- * de {@code maxRequests}, adelante. Si no, esperamos justo hasta que la más antigua caduque.
- *
- * <p>Se diferencia de "contar 200 y resetear cada 5 minutos" (ventana fija) en que con
- * ventana fija podrías hacer 200 peticiones al final de un bloque y otras 200 al principio
- * del siguiente: 400 en pocos segundos, y VNDB te cortaría.
+ * <p>No es una ventana fija (contar y poner a cero cada 5 minutos): esa dejaría pasar 400 peticiones
+ * seguidas en el cambio de bloque, y VNDB cortaría.
  */
 public class RateLimiter {
 
@@ -27,7 +22,7 @@ public class RateLimiter {
 
     private final int maxRequests;
     private final Duration window;
-    private final InstantSource clock;   // "dame la hora actual"; en tests, un reloj falso
+    private final InstantSource clock;
     private final Sleeper sleeper;
     private final Deque<Instant> recent = new ConcurrentLinkedDeque<>();
 
@@ -44,10 +39,8 @@ public class RateLimiter {
     /**
      * Peticiones hechas dentro de la ventana actual (p. ej. en los últimos 5 minutos).
      *
-     * <p>NO es synchronized a propósito: acquire() puede pasar minutos esperando con el candado
-     * cogido, y este método se llama desde la interfaz para el contador del menú lateral. Si
-     * esperara al candado, la ventana se congelaría. Por eso la cola es una ConcurrentLinkedDeque,
-     * que se puede recorrer con seguridad mientras otro hilo la modifica.
+     * <p>No es synchronized a propósito: acquire() puede pasar minutos con el candado cogido y la
+     * interfaz llama a este método. Por eso la cola es una ConcurrentLinkedDeque.
      */
     public int recentCount() {
         Instant windowStart = clock.instant().minus(window);
@@ -74,16 +67,13 @@ public class RateLimiter {
     /**
      * Bloquea el hilo actual hasta que se pueda hacer una petición, y la registra.
      *
-     * <p>Es {@code synchronized}: si varios hilos piden permiso a la vez, entran de uno en uno.
-     * Mientras uno espera dentro, los demás esperan a la puerta; está bien así, porque
-     * de todas formas tampoco podrían hacer su petición antes.
+     * <p>Los hilos entran de uno en uno; mientras uno espera, los demás tampoco podrían hacer su petición.
      */
     public synchronized void acquire() throws InterruptedException {
         while (true) {
             Instant now = clock.instant();
             Instant windowStart = now.minus(window);
 
-            // Quitar las peticiones que ya no cuentan (anteriores o iguales al inicio de la ventana)
             while (!recent.isEmpty() && !recent.peekFirst().isAfter(windowStart)) {
                 recent.pollFirst();
             }
@@ -93,7 +83,6 @@ public class RateLimiter {
                 return;
             }
 
-            // Ventana llena: esperar hasta que caduque la petición más antigua y volver a comprobar.
             Duration wait = Duration.between(now, recent.peekFirst().plus(window));
             LOG.log(System.Logger.Level.INFO,
                     "Límite de VNDB alcanzado; esperando {0} s", wait.toSeconds() + 1);
