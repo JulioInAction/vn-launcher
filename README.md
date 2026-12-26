@@ -6,17 +6,11 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/JulioInAction/vn-launcher/releases/latest">
-    <img src="https://img.shields.io/github/v/release/JulioInAction/vn-launcher?label=latest%20version&color=F2A0B5" alt="Latest version">
-  </a>
-  <a href="https://github.com/JulioInAction/vn-launcher/releases">
-    <img src="https://img.shields.io/github/downloads/JulioInAction/vn-launcher/total?label=downloads" alt="Downloads">
-  </a>
+  <a href="https://github.com/JulioInAction/vn-launcher/releases/latest"><img src="https://img.shields.io/github/v/release/JulioInAction/vn-launcher?label=latest%20version&color=F2A0B5" alt="Latest version"></a>
+  <a href="https://github.com/JulioInAction/vn-launcher/releases"><img src="https://img.shields.io/github/downloads/JulioInAction/vn-launcher/total?label=downloads" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/platform-Windows-0078D4" alt="Platform: Windows">
   <img src="https://img.shields.io/badge/Java-26-ED8B00" alt="Java 26">
-  <a href="LICENSE">
-    <img src="https://img.shields.io/github/license/JulioInAction/vn-launcher?label=license" alt="License">
-  </a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/JulioInAction/vn-launcher?label=license" alt="License"></a>
 </p>
 
 <p align="center">
