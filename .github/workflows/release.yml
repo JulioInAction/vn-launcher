@@ -106,6 +106,20 @@ jobs:
           Write-Host "$hash  $name"
           Get-ChildItem dist | Format-Table Name, Length | Out-Host
 
+      # Con la 1.2.0, que es la última que borraba la carpeta entera (issue #13)
+      - name: Comprobar que no borra archivos del usuario
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download v1.2.0 -p "*.exe" -D old
+          if ($LASTEXITCODE -ne 0) { throw "No se ha podido descargar la 1.2.0." }
+          $new = "dist/VN-Launcher-$env:VERSION.exe"
+          $old = "old/VN-Launcher-1.2.0.exe"
+          ./tools/installer-test/test-installer.ps1 -Installer $new
+          ./tools/installer-test/test-installer.ps1 -Installer $new -Previous $old
+          ./tools/installer-test/test-installer.ps1 -Installer $new -Previous $old -PreviousFolder "C:\Visual Novels"
+
       # Las notas de la release son la sección «## [X.Y.Z]» del CHANGELOG.md.
       - name: Sacar las notas del CHANGELOG
         if: github.ref_type == 'tag'

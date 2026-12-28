@@ -3,6 +3,15 @@
 Todos los cambios importantes de VN Launcher. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones, [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Arreglos
+- **Desinstalar ya no borra tus archivos.** Si al instalar elegías una carpeta con otras cosas, desinstalar o
+  actualizar VN Launcher la borraba entera. Ahora solo se borra lo que puso el instalador, y actualizar desde una
+  versión anterior tampoco toca lo demás.
+- La aplicación se instala siempre en `%LOCALAPPDATA%\VN Launcher`; ya no se elige la carpeta. Si la tenías en otra,
+  al actualizar se quedan allí `VN Launcher.exe`, `app` y `runtime`: ya no se usan y puedes borrarlos a mano.
+
 ## [1.2.0] - 2026-12-22
 
 ### Novedades

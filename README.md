@@ -66,8 +66,8 @@ finished and, if needed, launches the game with Locale Emulator so Japanese text
 2. The installer isn't signed, so Windows SmartScreen will warn you the first time: click
    "More info" and then "Run anyway".
 
-It installs for your user only, without asking for administrator rights, and ships with its own Java,
-so you don't need to install anything else. To update, just install the new version over the old one:
+It installs for your user only (in `%LOCALAPPDATA%\VN Launcher`), without asking for administrator rights,
+and ships with its own Java, so you don't need to install anything else. To update, just install the new version over the old one:
 your data stays where it was.
 
 ### Locale Emulator (optional)

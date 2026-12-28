@@ -12,8 +12,8 @@
 # Acceso directo en el escritorio, preguntando antes al usuario
 --win-shortcut
 --win-shortcut-prompt
-# Permite elegir la carpeta de instalación
---win-dir-chooser
+# Para que desinstalar no borre archivos del usuario (issue #13). Por lo mismo, no se deja elegir la carpeta
+--resource-dir src/packaging/windows/wix
 # Identificador FIJO del programa: así un instalador con una versión mayor sustituye al anterior
 # en vez de instalarse al lado. No cambiarlo nunca.
 --win-upgrade-uuid 1ee7f435-83be-4ac3-97cb-e248c39c94e8
