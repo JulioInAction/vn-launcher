@@ -3,6 +3,15 @@
 Todos los cambios importantes de VN Launcher. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones, [SemVer](https://semver.org/lang/es/).
 
+## [1.2.1] - 2026-12-28
+
+### Arreglos
+- **Desinstalar ya no borra tus archivos.** Si al instalar elegías una carpeta con otras cosas, desinstalar o
+  actualizar VN Launcher la borraba entera. Ahora solo se borra lo que puso el instalador, y actualizar desde una
+  versión anterior tampoco toca lo demás.
+- La aplicación se instala siempre en `%LOCALAPPDATA%\VN Launcher`; ya no se elige la carpeta. Si la tenías en otra,
+  al actualizar se quedan allí `VN Launcher.exe`, `app` y `runtime`: ya no se usan y puedes borrarlos a mano.
+
 ## [1.2.0] - 2026-12-22
 
 ### Novedades
@@ -72,6 +81,7 @@ La 0.1.0 ya incluía la búsqueda en VNDB, la biblioteca, los personajes, las ru
 Emulator opcional), el tiempo de juego, los temas claro y oscuro y el instalador para Windows. La
 instalación de la 1.0.0 sustituye a la de la 0.1.0 y conserva tus datos.
 
+[1.2.1]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.2.1
 [1.2.0]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.2.0
 [1.1.0]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.1.0
 [1.0.1]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.0.1

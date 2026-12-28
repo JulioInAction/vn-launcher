@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sustituye al os-condition.wxf de jpackage para que desinstalar no vacíe la carpeta de instalación (issue #13). -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <Condition Message="!(loc.OsConditionMessage)">
+      <![CDATA[Installed OR (VersionNT >= $(var.JpExecutableOSVersion))]]>
+    </Condition>
+    <ComponentGroup Id="FragmentOsCondition"/>
+
+    <!-- Sin esta propiedad, WixRemoveFoldersEx no borra nada. El nombre lo genera jpackage. -->
+    <CustomAction Id="VnKeepUserFiles" Property="RM_RF48431AECBD69377EA800D62616352F20" Value="{}"/>
+
+    <!-- Al actualizar se desinstala la versión vieja, que antes de la 1.2.1 sí vacía la carpeta que lee del registro.
+         Se borra ese valor antes, y si no se puede, la instalación se para. -->
+    <CustomAction Id="VnSetForgetOldFolders" Property="WixQuietExecCmdLine"
+      Value="&quot;[SystemFolder]cmd.exe&quot; /d /s /c &quot;(for /f &quot;delims=&quot; %k in ('reg query &quot;HKCU\Software\VN Launcher\VN Launcher&quot;') do reg delete &quot;%k&quot; /v RM_RF48431AECBD69377EA800D62616352F20 /f) &amp; reg query &quot;HKCU\Software\VN Launcher\VN Launcher&quot; /s /v RM_RF48431AECBD69377EA800D62616352F20 &amp;&amp; exit 1 || exit 0&quot;"/>
+    <CustomAction Id="VnForgetOldFolders" BinaryKey="WixCA" DllEntry="WixQuietExec" Execute="immediate" Return="check"/>
+
+    <InstallExecuteSequence>
+      <Custom Action="VnKeepUserFiles" Before="WixRemoveFoldersEx"/>
+      <Custom Action="VnSetForgetOldFolders" Before="VnForgetOldFolders">NOT Installed</Custom>
+      <Custom Action="VnForgetOldFolders" Before="RemoveExistingProducts">NOT Installed</Custom>
+    </InstallExecuteSequence>
+  </Fragment>
+</Wix>
