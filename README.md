@@ -6,7 +6,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/JulioInAction/vn-launcher/releases/latest"><img src="https://img.shields.io/badge/latest%20version-v1.2.0-F2A0B5" alt="Latest version"></a>
+  <a href="https://github.com/JulioInAction/vn-launcher/releases/latest"><img src="https://img.shields.io/badge/latest%20version-v1.2.1-F2A0B5" alt="Latest version"></a>
   <a href="https://github.com/JulioInAction/vn-launcher/releases"><img src="https://img.shields.io/github/downloads/JulioInAction/vn-launcher/total?label=downloads" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/platform-Windows-0078D4" alt="Platform: Windows">
   <img src="https://img.shields.io/badge/Java-26-ED8B00" alt="Java 26">
