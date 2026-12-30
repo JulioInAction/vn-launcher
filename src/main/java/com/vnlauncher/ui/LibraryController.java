@@ -73,8 +73,8 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
     private static final System.Logger LOG = System.getLogger(LibraryController.class.getName());
 
     /**
-     * Portadas en proporción 2:3 (design.md, "Medidas"). Cada una se carga UNA vez al tamaño máximo y se
-     * reduce al elegido (deslizador de Ctrl + rueda): así cambiar el tamaño en vivo no vuelve a leer imágenes.
+     * Portadas en proporción 2:3 cada una se carga UNA vez al tamaño máximo y se
+     * reduce al elegido  así cambiar el tamaño en vivo no vuelve a leer imágenes.
      */
     private static final double COVER_LOAD_WIDTH = CoverSize.MAX;
     private static final double COVER_LOAD_HEIGHT = CoverSize.height(CoverSize.MAX);

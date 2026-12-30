@@ -21,12 +21,7 @@ import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.ContentDisplay;
-import javafx.scene.control.Label;
-import javafx.scene.control.ProgressBar;
-import javafx.scene.control.TextField;
-import javafx.scene.control.Tooltip;
+import javafx.scene.control.*;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.HBox;
@@ -51,21 +46,18 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
-/**
- * Pantalla de Ajustes (docs/design/mockups/settings-*.png). Cada cambio se guarda al momento en la
- * tabla setting (no hay botón "Guardar").
- */
 public class SettingsController {
 
     private static final System.Logger LOG = System.getLogger(SettingsController.class.getName());
+    @FXML
+    private ScrollPane settingsScroll;
 
-    /** Lo que se carga en segundo plano al abrir la pantalla. */
+    /** Segundo plano al abrir la pantalla. */
     private record Loaded(Optional<Path> lePath, boolean showSpoilers, BlurLevel blur, long cacheBytes,
                           boolean weeklyBackups, List<BackupInfo> backups, NamePreference names) {
     }
 
     private static final String NO_BACKUPS = Messages.text("settings.no_backups");
-    /** «Antes de actualizar a 1.0.0 · 2,4 MB» */
     private static final String BACKUP_DETAILS = "%s · %s";
     private static final String RESTORE = Messages.text("settings.restore");
     private static final String GAME_RUNNING_TITLE = Messages.text("settings.game_running_title");
@@ -181,7 +173,8 @@ public class SettingsController {
             if (!focused) {
                 saveLocaleEmulatorPath();
             }
-        });
+        }
+        );
 
         // --- Valores guardados (en segundo plano: lee la BD y mide la caché)
         BackgroundTasks.run(ctx.background(),

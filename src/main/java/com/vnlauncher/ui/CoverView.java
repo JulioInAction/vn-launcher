@@ -37,9 +37,7 @@ import java.nio.file.Path;
  */
 public class CoverView extends StackPane {
 
-    /** Radio del desenfoque. 63 es el máximo que admite GaussianBlur. */
     private static final double BLUR_RADIUS = 63;
-    /** Número de colores de avatar definidos en styles.css (.avatar-1 ... .avatar-6). */
     private static final int AVATAR_COLORS = 6;
 
     private final ImageView imageView = new ImageView();
@@ -174,6 +172,7 @@ public class CoverView extends StackPane {
     public void setRevealed(boolean revealed) {
         boolean hide = sensitive && !revealed;
         imageView.setEffect(hide ? new GaussianBlur(BLUR_RADIUS) : null);
+        imageView.setCache(hide);
         sensitiveBadge.setVisible(hide);
     }
 

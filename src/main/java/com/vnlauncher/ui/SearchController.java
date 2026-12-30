@@ -70,6 +70,10 @@ public class SearchController {
      * pide el del último en el que se para.
      */
     private static final javafx.util.Duration EXTRAS_DELAY = javafx.util.Duration.millis(250);
+    @FXML
+    private ScrollPane searchScroll;
+    @FXML
+    private VBox previewCard;
 
     /** Lo que devuelve la tarea de búsqueda: resultados + ids que ya están en la biblioteca. */
     private record SearchResult(List<SearchHit> hits, Set<String> inLibrary) {
