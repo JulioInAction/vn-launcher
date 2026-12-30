@@ -38,9 +38,9 @@ import java.util.concurrent.TimeUnit;
 public class PlaytimeTracker {
 
     private static final System.Logger LOG = System.getLogger(PlaytimeTracker.class.getName());
-
     static final Duration POLL = Duration.ofSeconds(5);
     static final Duration STARTUP_GRACE = Duration.ofSeconds(30);
+    static final Duration SUSPENDED_AFTER = Duration.ofSeconds(60);
     static final Duration GAP_TOLERANCE = Duration.ofSeconds(15);
     /** Cada cuánto se guarda el "latido" en la BD (no hace falta escribir cada 5 s). */
     static final Duration HEARTBEAT_EVERY = Duration.ofSeconds(30);
@@ -55,13 +55,14 @@ public class PlaytimeTracker {
 
     /** Estado de un juego que estamos vigilando. Solo lo modifica tick() (synchronized). */
     private static final class Tracked {
-        final long sessionId;
+        long sessionId;
         final String vnId;
         final Path gameDir;
         final Process process;   // puede ser null (tests) o no ser el juego en sí (LEProc, cmd)
-        final Instant startedAt;
+        Instant startedAt;
         Instant lastSeen;        // null = todavía no se ha visto el juego abierto
         Instant lastHeartbeat;
+        Duration playedBefore = Duration.ZERO;
 
         Tracked(long sessionId, LaunchedGame game) {
             this.sessionId = sessionId;
@@ -135,6 +136,10 @@ public class PlaytimeTracker {
         for (Tracked t : List.copyOf(active.values())) {
             boolean alive = scanner.anyRunningIn(t.gameDir) || (t.process != null && t.process.isAlive());
             if (alive) {
+                Instant previous = t.lastSeen != null ? t.lastSeen : t.startedAt;
+                if (Duration.between(previous, now).compareTo(SUSPENDED_AFTER) > 0) {
+                    splitSession(t, previous, now);
+                }
                 t.lastSeen = now;
                 if (!Duration.between(t.lastHeartbeat, now).minus(HEARTBEAT_EVERY).isNegative()) {
                     sessions.heartbeat(t.sessionId, now);
@@ -151,9 +156,17 @@ public class PlaytimeTracker {
                 end(t, Duration.ZERO);
             } else if (!Duration.between(t.lastSeen, now).minus(GAP_TOLERANCE).isNegative()) {
                 sessions.finish(t.sessionId, t.lastSeen);
-                end(t, Duration.between(t.startedAt, t.lastSeen));
+                end(t, t.playedBefore.plus(Duration.between(t.startedAt, t.lastSeen)));
             }
         }
+    }
+
+    private void splitSession (Tracked t, Instant suspendedAt, Instant resumedAt) throws SQLException {
+        sessions.finish(t.sessionId, suspendedAt);
+        t.sessionId = sessions.start(t.vnId, resumedAt);
+        t.playedBefore = t.playedBefore.plus(Duration.between(t.startedAt, suspendedAt));
+        t.startedAt = resumedAt;
+        t.lastHeartbeat = resumedAt;
     }
 
     private void end(Tracked t, Duration played) {
