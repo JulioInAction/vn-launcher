@@ -19,206 +19,190 @@
      explicación de la izquierda y no el botón ("Exam...").
      maxHeight="-Infinity" en los HBox de los controles: si la explicación ocupa varias líneas, la
      fila es más alta, y sin esto el control se estiraría hasta abajo en vez de quedar centrado. -->
-<ScrollPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.vnlauncher.ui.SettingsController"
-            fitToWidth="true" styleClass="plain-scroll">
 
-    <VBox spacing="20" styleClass="page-content" maxWidth="1000">
-        <Label text="%settingsview.ajustes" styleClass="page-title"/>
+<ScrollPane fx:id="settingsScroll" fitToWidth="true" styleClass="plain-scroll" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vnlauncher.ui.SettingsController">
+
+    <VBox maxWidth="1000" spacing="20" styleClass="page-content">
+        <Label styleClass="page-title" text="%settingsview.ajustes" />
 
         <!-- ================================================= Locale Emulator -->
         <VBox styleClass="card, settings-card">
-            <Label text="%settingsview.locale_emulator" styleClass="settings-card-title"/>
+            <Label styleClass="settings-card-title" text="%settingsview.locale_emulator" />
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="%settingsview.ruta_leproc_exe" styleClass="settings-label"/>
-                    <Label text="%settingsview.usa_novelas_marcadas_para_abrirse"
-                           styleClass="settings-desc" wrapText="true"/>
-                    <Label fx:id="leStatusLabel"/>
+                    <Label styleClass="settings-label" text="%settingsview.ruta_leproc_exe" />
+                    <Label styleClass="settings-desc" text="%settingsview.usa_novelas_marcadas_para_abrirse" wrapText="true" />
+                    <Label fx:id="leStatusLabel" />
                 </VBox>
-                <TextField fx:id="lePathField" styleClass="mono" prefWidth="340"
-                           promptText="C:\Herramientas\Locale Emulator\LEProc.exe"/>
-                <Button text="%settingsview.examinar" onAction="#onBrowseLocaleEmulator" minWidth="-Infinity"/>
+                <TextField fx:id="lePathField" prefWidth="340" promptText="C:\Herramientas\Locale Emulator\LEProc.exe" styleClass="mono" />
+                <Button minWidth="-Infinity" onAction="#onBrowseLocaleEmulator" text="%settingsview.examinar" />
             </HBox>
         </VBox>
 
         <!-- ================================================= Apariencia -->
         <VBox styleClass="card, settings-card">
-            <Label text="%settingsview.apariencia" styleClass="settings-card-title"/>
+            <Label styleClass="settings-card-title" text="%settingsview.apariencia" />
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="%settingsview.tema" styleClass="settings-label"/>
+                    <Label styleClass="settings-label" text="%settingsview.tema" />
                 </VBox>
-                <HBox fx:id="themeBox" maxHeight="-Infinity"/>
+                <HBox fx:id="themeBox" maxHeight="-Infinity" />
             </HBox>
-            <Region styleClass="divider"/>
+            <Region styleClass="divider" />
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="%settings.language" styleClass="settings-label"/>
-                    <Label text="%settings.language_desc" styleClass="settings-desc" wrapText="true"/>
+                    <Label styleClass="settings-label" text="%settings.language" />
+                    <Label styleClass="settings-desc" text="%settings.language_desc" wrapText="true" />
                 </VBox>
-                <HBox fx:id="languageBox" maxHeight="-Infinity"/>
+                <HBox fx:id="languageBox" maxHeight="-Infinity" />
             </HBox>
-            <Region styleClass="divider"/>
+            <Region styleClass="divider" />
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="%settingsview.nombres_novelas" styleClass="settings-label"/>
-                    <Label text="%settingsview.original_es_idioma_novela_localizado"
-                           styleClass="settings-desc" wrapText="true"/>
+                    <Label styleClass="settings-label" text="%settingsview.nombres_novelas" />
+                    <Label styleClass="settings-desc" text="%settingsview.original_es_idioma_novela_localizado" wrapText="true" />
                 </VBox>
-                <HBox fx:id="namesBox" maxHeight="-Infinity"/>
+                <HBox fx:id="namesBox" maxHeight="-Infinity" />
             </HBox>
         </VBox>
 
         <!-- ================================================= Contenido -->
         <VBox styleClass="card, settings-card">
-            <Label text="%settingsview.contenido" styleClass="settings-card-title"/>
+            <Label styleClass="settings-card-title" text="%settingsview.contenido" />
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="%settingsview.mostrar_spoilers" styleClass="settings-label"/>
-                    <Label text="%settingsview.personajes_etiquetas_vndb_marca_como"
-                           styleClass="settings-desc" wrapText="true"/>
+                    <Label styleClass="settings-label" text="%settingsview.mostrar_spoilers" />
+                    <Label styleClass="settings-desc" text="%settingsview.personajes_etiquetas_vndb_marca_como" wrapText="true" />
                 </VBox>
-                <HBox fx:id="spoilersBox" maxHeight="-Infinity"/>
+                <HBox fx:id="spoilersBox" maxHeight="-Infinity" />
             </HBox>
-            <Region styleClass="divider"/>
+            <Region styleClass="divider" />
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="%settingsview.difuminar_imagenes" styleClass="settings-label"/>
-                    <Label text="%settingsview.segun_valoracion_cada_imagen_vndb"
-                           styleClass="settings-desc" wrapText="true"/>
+                    <Label styleClass="settings-label" text="%settingsview.difuminar_imagenes" />
+                    <Label styleClass="settings-desc" text="%settingsview.segun_valoracion_cada_imagen_vndb" wrapText="true" />
                 </VBox>
-                <HBox fx:id="blurBox" maxHeight="-Infinity"/>
+                <HBox fx:id="blurBox" maxHeight="-Infinity" />
             </HBox>
         </VBox>
 
         <!-- ================================================= Carpetas de juegos -->
         <VBox styleClass="card, settings-card">
-            <Label text="%settingsview.scan_title" styleClass="settings-card-title"/>
-            <Label text="%settingsview.scan_desc" styleClass="settings-desc" wrapText="true"/>
-            <VBox fx:id="scanFoldersBox" spacing="8"/>
-            <HBox spacing="10" alignment="CENTER_LEFT">
-                <Button fx:id="scanAddButton" text="%settings.scan_add" onAction="#onScanAdd" minWidth="-Infinity"/>
-                <Button fx:id="scanAgainButton" text="%settings.scan_again" onAction="#onScanAgain" minWidth="-Infinity"/>
+            <Label styleClass="settings-card-title" text="%settingsview.scan_title" />
+            <Label styleClass="settings-desc" text="%settingsview.scan_desc" wrapText="true" />
+            <VBox fx:id="scanFoldersBox" spacing="8" />
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Button fx:id="scanAddButton" minWidth="-Infinity" onAction="#onScanAdd" text="%settings.scan_add" />
+                <Button fx:id="scanAgainButton" minWidth="-Infinity" onAction="#onScanAgain" text="%settings.scan_again" />
             </HBox>
         </VBox>
 
         <!-- ================================================= Datos -->
         <VBox styleClass="card, settings-card">
-            <Label text="%settingsview.datos" styleClass="settings-card-title"/>
+            <Label styleClass="settings-card-title" text="%settingsview.datos" />
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="%settingsview.carpeta_datos" styleClass="settings-label"/>
-                    <Label text="%settingsview.base_datos_todas_imagenes_descargadas" styleClass="settings-desc"
-                           wrapText="true"/>
+                    <Label styleClass="settings-label" text="%settingsview.carpeta_datos" />
+                    <Label styleClass="settings-desc" text="%settingsview.base_datos_todas_imagenes_descargadas" wrapText="true" />
                 </VBox>
                 <!-- Con una ruta larga se corta por el principio ("…\Local\VNLauncher"): lo que
                      interesa es el final. La ruta entera, en el tooltip. -->
-                <Label fx:id="dataDirLabel" styleClass="mono-text" maxWidth="420" textOverrun="LEADING_ELLIPSIS"/>
-                <Button text="%settingsview.abrir_carpeta" onAction="#onOpenDataFolder" minWidth="-Infinity"/>
+                <Label fx:id="dataDirLabel" maxWidth="420" styleClass="mono-text" textOverrun="LEADING_ELLIPSIS" />
+                <Button minWidth="-Infinity" onAction="#onOpenDataFolder" text="%settingsview.abrir_carpeta" />
             </HBox>
-            <Region styleClass="divider"/>
+            <Region styleClass="divider" />
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="%settingsview.cache_imagenes" styleClass="settings-label"/>
-                    <Label text="%settingsview.portadas_e_imagenes_personajes_si"
-                           styleClass="settings-desc" wrapText="true"/>
+                    <Label styleClass="settings-label" text="%settingsview.cache_imagenes" />
+                    <Label styleClass="settings-desc" text="%settingsview.portadas_e_imagenes_personajes_si" wrapText="true" />
                 </VBox>
-                <Label fx:id="cacheSizeLabel" styleClass="settings-value" minWidth="-Infinity"/>
-                <Button fx:id="clearCacheButton" text="%settingsview.vaciar_cache" onAction="#onClearCache" minWidth="-Infinity"/>
+                <Label fx:id="cacheSizeLabel" minWidth="-Infinity" styleClass="settings-value" />
+                <Button fx:id="clearCacheButton" minWidth="-Infinity" onAction="#onClearCache" text="%settingsview.vaciar_cache" />
             </HBox>
         </VBox>
 
         <!-- ================================================= Cuenta de VNDB (aún no disponible) -->
         <VBox styleClass="card, settings-card, settings-disabled">
-            <HBox spacing="10" alignment="CENTER_LEFT">
-                <Label text="%settingsview.cuenta_vndb" styleClass="settings-card-title"/>
-                <Label text="%settingsview.proximamente" styleClass="badge"/>
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label styleClass="settings-card-title" text="%settingsview.cuenta_vndb" />
+                <Label styleClass="badge" text="%settingsview.proximamente" />
             </HBox>
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="%settingsview.token_api" styleClass="settings-label"/>
-                    <Label text="%settingsview.opcional_servira_para_sincronizar_tu"
-                           styleClass="settings-desc" wrapText="true"/>
+                    <Label styleClass="settings-label" text="%settingsview.token_api" />
+                    <Label styleClass="settings-desc" text="%settingsview.opcional_servira_para_sincronizar_tu" wrapText="true" />
                 </VBox>
-                <TextField promptText="%settingsview.pega_aqui_tu_token" prefWidth="280" minWidth="-Infinity" disable="true"/>
-                <Button text="%settingsview.conectar" disable="true" minWidth="-Infinity"/>
+                <TextField disable="true" minWidth="-Infinity" prefWidth="280" promptText="%settingsview.pega_aqui_tu_token" />
+                <Button disable="true" minWidth="-Infinity" text="%settingsview.conectar" />
             </HBox>
         </VBox>
 
         <!-- ================================================= Perfil y copias de seguridad (ajustes-1-0) -->
         <VBox styleClass="card, settings-card">
-            <Label text="%settingsview.perfil_copias_seguridad" styleClass="settings-card-title"/>
+            <Label styleClass="settings-card-title" text="%settingsview.perfil_copias_seguridad" />
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="%settingsview.exportar_perfil" styleClass="settings-label"/>
-                    <Label text="%settingsview.biblioteca_rutas_tiempo_juego_estanterias"
-                           styleClass="settings-desc" wrapText="true"/>
+                    <Label styleClass="settings-label" text="%settingsview.exportar_perfil" />
+                    <Label styleClass="settings-desc" text="%settingsview.biblioteca_rutas_tiempo_juego_estanterias" wrapText="true" />
                 </VBox>
-                <Button fx:id="exportButton" text="%settingsview.exportar" onAction="#onExportProfile" minWidth="-Infinity"/>
+                <Button fx:id="exportButton" minWidth="-Infinity" onAction="#onExportProfile" text="%settingsview.exportar" />
             </HBox>
-            <Region styleClass="divider"/>
+            <Region styleClass="divider" />
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="%settingsview.importar_perfil" styleClass="settings-label"/>
-                    <Label text="%settingsview.sustituye_tu_perfil_actual_archivo"
-                           styleClass="settings-desc" wrapText="true"/>
+                    <Label styleClass="settings-label" text="%settingsview.importar_perfil" />
+                    <Label styleClass="settings-desc" text="%settingsview.sustituye_tu_perfil_actual_archivo" wrapText="true" />
                 </VBox>
-                <Button fx:id="importButton" text="%settingsview.importar" onAction="#onImportProfile" minWidth="-Infinity"/>
+                <Button fx:id="importButton" minWidth="-Infinity" onAction="#onImportProfile" text="%settingsview.importar" />
             </HBox>
-            <Region styleClass="divider"/>
+            <Region styleClass="divider" />
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="%settingsview.copias_automaticas" styleClass="settings-label"/>
-                    <Label text="%settingsview.copia_cada_semana_antes_actualizar"
-                           styleClass="settings-desc" wrapText="true"/>
+                    <Label styleClass="settings-label" text="%settingsview.copias_automaticas" />
+                    <Label styleClass="settings-desc" text="%settingsview.copia_cada_semana_antes_actualizar" wrapText="true" />
                 </VBox>
-                <HBox fx:id="weeklyBackupsBox" maxHeight="-Infinity"/>
+                <HBox fx:id="weeklyBackupsBox" maxHeight="-Infinity" />
             </HBox>
             <!-- Las copias que hay (las pone SettingsController) -->
-            <VBox fx:id="backupList" styleClass="backup-list"/>
+            <VBox fx:id="backupList" styleClass="backup-list" />
             <HBox>
-                <Button text="%settingsview.abrir_carpeta_copias" onAction="#onOpenBackupsFolder" minWidth="-Infinity"/>
+                <Button minWidth="-Infinity" onAction="#onOpenBackupsFolder" text="%settingsview.abrir_carpeta_copias" />
             </HBox>
         </VBox>
 
         <!-- ================================================= Registro de errores (ajustes-1-0) -->
         <VBox styleClass="card, settings-card">
-            <Label text="%settingsview.registro_errores" styleClass="settings-card-title"/>
+            <Label styleClass="settings-card-title" text="%settingsview.registro_errores" />
             <HBox styleClass="settings-row">
                 <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
-                    <Label text="%settingsview.archivo_registro" styleClass="settings-label"/>
-                    <Label text="%settingsview.si_algo_falla_detalle_queda"
-                           styleClass="settings-desc" wrapText="true"/>
+                    <Label styleClass="settings-label" text="%settingsview.archivo_registro" />
+                    <Label styleClass="settings-desc" text="%settingsview.si_algo_falla_detalle_queda" wrapText="true" />
                 </VBox>
-                <Button fx:id="openLogsButton" text="%settingsview.abrir_carpeta_registros" onAction="#onOpenLogsFolder"
-                        minWidth="-Infinity"/>
-                <Button fx:id="copySystemInfoButton" text="%settingsview.copiar_informacion_sistema"
-                        onAction="#onCopySystemInfo" minWidth="-Infinity"/>
+                <Button fx:id="openLogsButton" minWidth="-Infinity" onAction="#onOpenLogsFolder" text="%settingsview.abrir_carpeta_registros" />
+                <Button fx:id="copySystemInfoButton" minWidth="-Infinity" onAction="#onCopySystemInfo" text="%settingsview.copiar_informacion_sistema" />
             </HBox>
         </VBox>
 
         <!-- ================================================= Acerca de -->
-        <VBox styleClass="card, settings-card" spacing="10">
-            <Label text="%settingsview.acerca" styleClass="settings-card-title"/>
+        <VBox spacing="10" styleClass="card, settings-card">
+            <Label styleClass="settings-card-title" text="%settingsview.acerca" />
             <TextFlow>
-                <Text fx:id="appNameText" styleClass="text-strong"/>
-                <Text fx:id="versionText" styleClass="text-flow-normal"/>
+                <Text fx:id="appNameText" styleClass="text-strong" />
+                <Text fx:id="versionText" styleClass="text-flow-normal" />
             </TextFlow>
             <!-- Aviso de versión nueva, o «Tienes la última versión · comprobado hoy a las 18:07» con
                  «Comprobar ahora», y el interruptor de la comprobación al arrancar (SettingsController) -->
-            <VBox fx:id="updatesBox" spacing="12"/>
+            <VBox fx:id="updatesBox" spacing="12" />
             <HBox alignment="BASELINE_LEFT">
-                <Label text="%settingsview.datos_novelas"/>
-                <Hyperlink text="VNDB.org" onAction="#onOpenVndb"/>
+                <Label text="%settingsview.datos_novelas" />
+                <Hyperlink onAction="#onOpenVndb" text="VNDB.org" />
             </HBox>
             <HBox alignment="BASELINE_LEFT">
-                <Label text="%settingsview.usa"/>
-                <Hyperlink text="Locale Emulator" onAction="#onOpenLocaleEmulator"/>
-                <Label text="%settingsview.lgpl_3_0_para_abrir"/>
+                <Label text="%settingsview.usa" />
+                <Hyperlink onAction="#onOpenLocaleEmulator" text="Locale Emulator" />
+                <Label text="%settingsview.lgpl_3_0_para_abrir" />
             </HBox>
-            <Label text="%settingsview.fuentes_inter_zen_kaku_gothic"/>
+            <Label text="%settingsview.fuentes_inter_zen_kaku_gothic" />
         </VBox>
     </VBox>
 </ScrollPane>
