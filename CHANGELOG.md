@@ -3,7 +3,16 @@
 Todos los cambios importantes de VN Launcher. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones, [SemVer](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [1.2.2] - 2026-12-30
+
+### Arreglos
+
+- Scroll suavizado y todos los menus se desplazan con más fluidez.
+- La descarga de actualizaciones ya no se corta a los 30 segundos en conexiones más lentas.
+- El tiempo que el PC pasa suspendido ya no cuenta como tiempo de juego.
+- Un perfil importado ya no puede hacer que se borren o sobreescriban archivos fuera de las carpetas de imágenes.
+
+## [1.2.1] - 2026-12-28
 
 ### Arreglos
 - **Desinstalar ya no borra tus archivos.** Si al instalar elegías una carpeta con otras cosas, desinstalar o
@@ -81,6 +90,8 @@ La 0.1.0 ya incluía la búsqueda en VNDB, la biblioteca, los personajes, las ru
 Emulator opcional), el tiempo de juego, los temas claro y oscuro y el instalador para Windows. La
 instalación de la 1.0.0 sustituye a la de la 0.1.0 y conserva tus datos.
 
+[1.2.2]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.2.2
+[1.2.1]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.2.1
 [1.2.0]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.2.0
 [1.1.0]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.1.0
 [1.0.1]: https://github.com/JulioInAction/vn-launcher/releases/tag/v1.0.1
