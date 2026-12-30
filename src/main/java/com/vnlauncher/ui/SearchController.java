@@ -133,8 +133,6 @@ public class SearchController {
         resultsArea.setVisible(false);
         resultsArea.setManaged(false);
         renderPreview();
-        BetterScroll.install(searchScroll);
-        BetterScroll.install(previewScroll);
     }
 
     // =========================================================== buscar

@@ -207,7 +207,6 @@ public class LibraryController implements PlaytimeAware, ShelvesAware {
                 },
                 error -> sortBox.valueProperty().addListener((obs, oldValue, chosen) -> onSortChosen(chosen)));
         sortBox.valueProperty().addListener((obs, oldValue, sort) -> render());
-        BetterScroll.install(libraryScroll);
     }
 
     /**

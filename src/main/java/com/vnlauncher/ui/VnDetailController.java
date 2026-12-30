@@ -309,7 +309,6 @@ public class VnDetailController implements PlaytimeAware, ShelvesAware {
             loadDetails();
             loadCharacters();
         }
-        BetterScroll.install(scroll);
     }
 
     // =========================================================== vista previa y biblioteca

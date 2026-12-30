@@ -13,37 +13,42 @@ final class BetterScroll {
 
     static void install (ScrollPane pane) {
         BetterScroll scroll = new BetterScroll();
-        pane.getContent().addEventHandler(ScrollEvent.SCROLL, event -> {
-            double where;
-            double hidden = pane.getContent().getLayoutBounds().getHeight() -
-                    pane.getViewportBounds().getHeight();
-            double scrollAdvance = 80 / hidden;
+        pane.contentProperty().subscribe(content -> {
+            if (content != null) {
+                content.addEventHandler(ScrollEvent.SCROLL, event -> {
+                    double where;
+                    double hidden = pane.getContent().getLayoutBounds().getHeight() -
+                            pane.getViewportBounds().getHeight();
+                    double scrollAdvance = 80 / hidden;
 
-            if (hidden <= 0) {
-                return;
+                    if (hidden <= 0) {
+                        return;
+                    }
+
+                    if (scroll.timeline.getStatus() == Timeline.Status.RUNNING) {
+                        where = scroll.endOfScroll;
+                    } else {
+                        where = pane.getVvalue();
+                    }
+
+                    if (event.getDeltaY() < 0) {
+                        scroll.endOfScroll = where + scrollAdvance;
+                    } else  {
+                        scroll.endOfScroll = where - scrollAdvance;
+                    }
+
+                    scroll.endOfScroll = Math.clamp(scroll.endOfScroll, 0, 1);
+
+                    KeyValue value = new KeyValue(pane.vvalueProperty(), scroll.endOfScroll);
+                    KeyFrame frame = new KeyFrame(Duration.millis(300), value);
+                    scroll.timeline.stop();
+                    scroll.timeline = new Timeline(frame);
+                    scroll.timeline.play();
+
+                    event.consume();
+                });
+
             }
-
-            if (scroll.timeline.getStatus() == Timeline.Status.RUNNING) {
-                where = scroll.endOfScroll;
-            } else {
-                where = pane.getVvalue();
-            }
-
-            if (event.getDeltaY() < 0) {
-                scroll.endOfScroll = where + scrollAdvance;
-            } else  {
-                scroll.endOfScroll = where - scrollAdvance;
-            }
-
-            scroll.endOfScroll = Math.clamp(scroll.endOfScroll, 0, 1);
-
-            KeyValue value = new KeyValue(pane.vvalueProperty(), scroll.endOfScroll);
-            KeyFrame frame = new KeyFrame(Duration.millis(300), value);
-            scroll.timeline.stop();
-            scroll.timeline = new Timeline(frame);
-            scroll.timeline.play();
-
-            event.consume();
         });
     }
 }
