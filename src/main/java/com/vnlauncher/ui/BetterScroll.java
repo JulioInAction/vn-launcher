@@ -19,9 +19,8 @@ final class BetterScroll {
                     double where;
                     double hidden = pane.getContent().getLayoutBounds().getHeight() -
                             pane.getViewportBounds().getHeight();
-                    double scrollAdvance = 80 / hidden;
 
-                    if (hidden <= 0) {
+                    if (hidden <= 0 || event.getDeltaY() == 0) {
                         return;
                     }
 
@@ -31,13 +30,11 @@ final class BetterScroll {
                         where = pane.getVvalue();
                     }
 
-                    if (event.getDeltaY() < 0) {
-                        scroll.endOfScroll = where + scrollAdvance;
-                    } else  {
-                        scroll.endOfScroll = where - scrollAdvance;
-                    }
+                    scroll.endOfScroll = Math.clamp(where - event.getDeltaY() * 2 / hidden, 0, 1);
 
-                    scroll.endOfScroll = Math.clamp(scroll.endOfScroll, 0, 1);
+                    if (scroll.endOfScroll == pane.getVvalue()) {
+                        return;
+                    }
 
                     KeyValue value = new KeyValue(pane.vvalueProperty(), scroll.endOfScroll);
                     KeyFrame frame = new KeyFrame(Duration.millis(200), value);

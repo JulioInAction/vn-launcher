@@ -203,7 +203,6 @@ public class SettingsController {
                             save(() -> ctx.settingsService().setWeeklyBackups(now)));
                 },
                 Messages.text("settings.no_han_podido_cargar_ajustes"));
-        BetterScroll.install(settingsScroll);
     }
 
     // =========================================================== Carpetas de juegos
