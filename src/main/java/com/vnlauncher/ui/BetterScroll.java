@@ -40,7 +40,7 @@ final class BetterScroll {
                     scroll.endOfScroll = Math.clamp(scroll.endOfScroll, 0, 1);
 
                     KeyValue value = new KeyValue(pane.vvalueProperty(), scroll.endOfScroll);
-                    KeyFrame frame = new KeyFrame(Duration.millis(300), value);
+                    KeyFrame frame = new KeyFrame(Duration.millis(200), value);
                     scroll.timeline.stop();
                     scroll.timeline = new Timeline(frame);
                     scroll.timeline.play();
