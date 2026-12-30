@@ -55,6 +55,10 @@ public class ImageCacheService {
      * La usan download() y las portadas elegidas en la galería, que van fuera de images/.
      */
     public void downloadTo(String url, Path target) throws IOException, InterruptedException {
+        if (!cachedInFolder(paths.imagesDir(), target) && !cachedInFolder(paths.coversDir(), target)) {
+            throw new IOException("La imagen quedaría fuera de la carpeta de imágenes: " + target);
+        }
+
         Files.createDirectories(target.getParent());
 
         // Se descarga a un fichero temporal ".part" y al terminar se renombra. Si la descarga
@@ -135,5 +139,19 @@ public class ImageCacheService {
             return path.substring(dot).toLowerCase();
         }
         return ".jpg";
+    }
+
+    private static boolean cachedInFolder (Path folder, Path file) {
+        Path root = folder.toAbsolutePath().normalize();
+        Path target = file.toAbsolutePath().normalize();
+        return target.startsWith(root) && !target.equals(root);
+    }
+
+    public void delete(String relativePath) throws IOException {
+        Path file = resolve(relativePath);
+        if (!cachedInFolder(paths.imagesDir(), file)) {
+            throw new IOException("La imagen está fuera de la caché: " + relativePath);
+        }
+        Files.deleteIfExists(file);
     }
 }

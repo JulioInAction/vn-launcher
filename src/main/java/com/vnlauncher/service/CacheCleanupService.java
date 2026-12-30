@@ -4,7 +4,6 @@ import com.vnlauncher.db.Database;
 import com.vnlauncher.model.VnScreenshot;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -157,7 +156,7 @@ public class CacheCleanupService {
     /** Ya está borrado de la base de datos: si un archivo no se puede quitar, solo se apunta en el registro. */
     private void deleteQuietly(String relativePath) {
         try {
-            Files.deleteIfExists(images.resolve(relativePath));
+            images.delete(relativePath);
         } catch (IOException | RuntimeException e) {
             LOG.log(System.Logger.Level.WARNING, "No se pudo borrar " + relativePath, e);
         }
