@@ -42,7 +42,11 @@ public class UpdateInstaller {
     private static final System.Logger LOG = System.getLogger(UpdateInstaller.class.getName());
 
     static final String TEMP_PREFIX = "vn-launcher-update";
-    private static final Duration TIMEOUT = Duration.ofSeconds(30);
+    /**
+     * DOWNLOAD_TIMEOUT es el tiempo que tiene el instalador para descargar la update
+     */
+    private static final Duration DOWNLOAD_TIMEOUT = Duration.ofMinutes(60);
+    private static final Duration SHA_TIMEOUT = Duration.ofSeconds(30);
     private static final int BUFFER = 64 * 1024;
     /** Cada cuánto, como mucho, se avisa del progreso (para no inundar la interfaz). */
     private static final long PROGRESS_EVERY_NANOS = 100_000_000L;
@@ -209,7 +213,7 @@ public class UpdateInstaller {
 
     /** El hash que dice el {@code .sha256}: el primer «trozo» del archivo ({@code <hash>  <nombre>}). */
     private String fetchChecksum(URI uri) throws IOException, InterruptedException {
-        HttpResponse<InputStream> response = http.send(request(uri), HttpResponse.BodyHandlers.ofInputStream());
+        HttpResponse<InputStream> response = http.send(request(uri, SHA_TIMEOUT), HttpResponse.BodyHandlers.ofInputStream());
         try (InputStream body = response.body()) {
             if (response.statusCode() != 200) {
                 throw new UpdateException(Messages.text("updater.no_ha_encontrado_huella_sha"));
@@ -239,7 +243,7 @@ public class UpdateInstaller {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("Java siempre trae SHA-256", e); // no puede pasar
         }
-        HttpResponse<InputStream> response = http.send(request(uri), HttpResponse.BodyHandlers.ofInputStream());
+        HttpResponse<InputStream> response = http.send(request(uri, DOWNLOAD_TIMEOUT), HttpResponse.BodyHandlers.ofInputStream());
         long written = 0;
         long lastReport = System.nanoTime();
         try (InputStream body = response.body()) {
@@ -279,10 +283,10 @@ public class UpdateInstaller {
         return new UpdateException(Messages.text("updater.descarga_esta_danada_no_pesa"));
     }
 
-    private static HttpRequest request(URI uri) {
+    private static HttpRequest request(URI uri, Duration duration) {
         return HttpRequest.newBuilder(uri)
                 .header("User-Agent", "vn-launcher")
-                .timeout(TIMEOUT)
+                .timeout(duration)
                 .GET()
                 .build();
     }
